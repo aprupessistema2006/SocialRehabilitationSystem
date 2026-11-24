@@ -1,4 +1,4 @@
-﻿const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwb7IjeCQHs_VCsSfRg1Ee8J6nj6KF3BIMih2Qpv6j2KGoERpCfQzOMRXAizmQWAOkt1Q/exec";
+﻿const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwkf5wtI_CWMZKmkREx0LslfN0-o5vwS-JvA2m49u5PB59VMQqEld8uT8xiXIDKIavZ0A/exec";
 const ACCESS_PASSWORD = "VainodeSAC123*";
 const APP_VERSION = "2.0.11";
 const APP_VERSION_KEY = "srs_app_version";
