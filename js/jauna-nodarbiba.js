@@ -6,6 +6,11 @@
 };
 var SP_ORDER=['nv','goal','problem','task'];
 var spState={k:null, sel:{nv:null,goal:null,problem:null,task:null}, open:null, autoTimer:null};
+var spFormDirty=false;
+var SP_LEAVE_MSG='Nodarbība nav saglabāta. Vai esi pārliecināts, ka vēlies aizvērt nesaglabātu? Visi dati tiks zaudēti!';
+function markDirty(){ spFormDirty=true; }
+function clearDirty(){ spFormDirty=false; }
+function confirmLeaveNav(){ if(!spFormDirty) return true; if(confirm(SP_LEAVE_MSG)){ clearDirty(); return true; } return false; }
 var PRESET_KEY='srs_activity_presets';
 var PRESET_FIELDS=['reflection','motivation','process','mood','evaluation','implementation','comment'];
 var CFG_DEFAULTS_JAUNA = {
@@ -42,7 +47,7 @@ async function populateCfgSelects(settings){
 async function initJauna(){
   var u=requireUser(); var emp=byId('employee'); if(emp) emp.value=u.name||'';
   var date=byId('activityDate'); if(date && !date.value){ var d=new Date(); var dd=String(d.getDate()).padStart(2,'0'), mm=String(d.getMonth()+1).padStart(2,'0'); date.value=d.getFullYear()+'-'+mm+'-'+dd; }
-  byId('clearForm').addEventListener('click', function(){ if(confirm('Notīrīt formu?')) location.reload(); });
+  byId('clearForm').addEventListener('click', function(){ if(confirm('Notīrīt formu?')){ clearDirty(); location.reload(); } });
   try{
     var res=await Promise.all([api('getKlienti'), api('getKaskade'), api('getIestatijumi')]);
     var kRes=res[0], cRes=res[1], sRes=res[2];
@@ -52,7 +57,27 @@ async function initJauna(){
   }catch(e){ setMsg('formAlert','Neizdevās ielādēt datus.','alert-error'); }
   initCascadePickers();
   initPresets();
+  initUnsavedGuard();
   byId('activityForm').addEventListener('submit', async function(e){ e.preventDefault(); await saveJauna(u); });
+}
+
+function initUnsavedGuard(){
+  var form=byId('activityForm');
+  if(form){
+    form.addEventListener('input', markDirty);
+    form.addEventListener('change', markDirty);
+  }
+  // Sidebar nav + logout + Atcelt link: confirm before leaving if unsaved changes exist.
+  var links=document.querySelectorAll('.sidebar-nav a, .sidebar-footer a, .form-actions a');
+  Array.prototype.forEach.call(links, function(a){
+    a.addEventListener('click', function(e){
+      if(!confirmLeaveNav()){ e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+  });
+  // Tab close / refresh / back navigation.
+  window.addEventListener('beforeunload', function(e){
+    if(spFormDirty){ e.preventDefault(); e.returnValue=''; return ''; }
+  });
 }
 
 function initCascadePickers(){
@@ -384,6 +409,7 @@ function clearFrom(k, includeSelf){
 
 function onSelect(k, item, isAuto){
   console.log('onSelect:', k, item.id, 'isAuto:', isAuto, 'spState.open before:', spState.open);
+  markDirty();
   spState.sel[k]={id:item.id, text:item.nosaukums};
   var hv=byId(SP[k].val); if(hv) hv.value=item.nosaukums;
   SP[k].auto=!!isAuto;
@@ -507,6 +533,7 @@ async function saveJauna(u){
       employee_id:u.id, darbinieks:u.name};
 var res=await api('saveNodarbiba', payload);
     if(res.ok){
+      clearDirty();
       setMsg('formAlert','Nodarbība saglabāta. Veidne tiek aizpildīta...','');
       try{
         var vres = await api('fillVeidne', payload);
@@ -561,6 +588,7 @@ function renderPresets(){
 function fillPreset(name){
   var presets=loadPresets(); var pr=presets.find(function(p){ return p.name===name; }); if(!pr) return;
   PRESET_FIELDS.forEach(function(f){ var el=byId(f); if(el) el.value=pr[f]||''; });
+  markDirty();
   setMsg('formAlert','Predlogs „'+esc(name)+'” lietots.', '');
 }
 function saveCurrentAsPreset(){
@@ -575,6 +603,7 @@ function saveCurrentAsPreset(){
 function clearPresetFields(){
   PRESET_FIELDS.forEach(function(f){ var el=byId(f); if(el) el.value=''; });
   var el=byId('activityPreset'); if(el) el.value='';
+  markDirty();
   setMsg('formAlert','Lauki notīrīti.', '');
 }
 function initPresets(){
