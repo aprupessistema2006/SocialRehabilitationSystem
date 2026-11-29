@@ -69,7 +69,227 @@ function initCascadePickers(){
   var at=byId('autoModeToggle'); if(at){ at.checked=spAuto; at.addEventListener('change', function(){ spAuto=!!at.checked; renderAllPickers(); }); }
   document.querySelectorAll('[data-open]').forEach(function(b){ b.addEventListener('click', function(){ var k=b.getAttribute('data-open'); if(!byId(triggerId(k)).classList.contains('is-locked')) openPicker(k); else{ var p=SP[k].parent; if(p) openPicker(p); } }); });
   document.querySelectorAll('.step-chip').forEach(function(b){ b.addEventListener('click', function(){ if(b.classList.contains('is-locked')) return; var k=SP_ORDER[parseInt(b.getAttribute('data-step'),10)-1]; if(k) openPicker(k); }); });
+  initModalDragResize();
   renderAllPickers();
+}
+
+var spModalState = {
+  isDragging: false,
+  isResizing: false,
+  dragStartX: 0,
+  dragStartY: 0,
+  dialogStartX: 0,
+  dialogStartY: 0,
+  dialogStartW: 0,
+  dialogStartH: 0,
+  resizeDir: null
+};
+
+function initModalDragResize(){
+  var dialog = document.querySelector('.sp-modal-dialog');
+  var header = document.querySelector('.sp-modal-head');
+  if(!dialog || !header) return;
+
+  var resizeHandles = dialog.querySelectorAll('.sp-modal-resize');
+  
+  function getClientCoords(e){
+    if(e.touches && e.touches.length){
+      return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }
+    if(e.changedTouches && e.changedTouches.length){
+      return { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+    }
+    return { x: e.clientX, y: e.clientY };
+  }
+
+  function clampPosition(x, y, w, h){
+    var vpW = window.innerWidth;
+    var vpH = window.innerHeight;
+    var padding = 24;
+    var maxX = vpW - w - padding;
+    var maxY = vpH - h - padding;
+    var minX = padding;
+    var minY = padding;
+    return {
+      x: Math.max(minX, Math.min(maxX, x)),
+      y: Math.max(minY, Math.min(maxY, y))
+    };
+  }
+
+  function clampSize(w, h){
+    var vpW = window.innerWidth;
+    var vpH = window.innerHeight;
+    var padding = 48;
+    var minW = 520;
+    var minH = 380;
+    var maxW = Math.min(980, vpW - padding);
+    var maxH = Math.min(920, vpH - padding);
+    return {
+      w: Math.max(minW, Math.min(maxW, w)),
+      h: Math.max(minH, Math.min(maxH, h))
+    };
+  }
+
+  function applyDialogGeometry(x, y, w, h){
+    dialog.style.left = x + 'px';
+    dialog.style.top = y + 'px';
+    dialog.style.width = w + 'px';
+    dialog.style.height = h + 'px';
+    dialog.style.maxWidth = 'none';
+    dialog.style.maxHeight = 'none';
+    dialog.style.margin = '0';
+    dialog.style.transform = 'none';
+  }
+
+  function centerDialog(){
+    var vpW = window.innerWidth;
+    var vpH = window.innerHeight;
+    var rect = dialog.getBoundingClientRect();
+    var w = rect.width;
+    var h = rect.height;
+    var x = (vpW - w) / 2;
+    var y = (vpH - h) / 2;
+    applyDialogGeometry(x, y, w, h);
+  }
+
+  function onDragStart(e){
+    var target = e.target;
+    if(target.closest('.sp-modal-close') || target.closest('.sp-search') || target.closest('.sp-clear') || target.closest('.sp-link') || target.closest('button')) return;
+    
+    var coords = getClientCoords(e);
+    spModalState.isDragging = true;
+    spModalState.dragStartX = coords.x;
+    spModalState.dragStartY = coords.y;
+    var rect = dialog.getBoundingClientRect();
+    spModalState.dialogStartX = rect.left;
+    spModalState.dialogStartY = rect.top;
+    header.classList.add('dragging');
+    document.body.style.userSelect = 'none';
+    e.preventDefault();
+  }
+
+  function onDragMove(e){
+    if(!spModalState.isDragging) return;
+    var coords = getClientCoords(e);
+    var dx = coords.x - spModalState.dragStartX;
+    var dy = coords.y - spModalState.dragStartY;
+    var newX = spModalState.dialogStartX + dx;
+    var newY = spModalState.dialogStartY + dy;
+    var rect = dialog.getBoundingClientRect();
+    var clamped = clampPosition(newX, newY, rect.width, rect.height);
+    applyDialogGeometry(clamped.x, clamped.y, rect.width, rect.height);
+    e.preventDefault();
+  }
+
+  function onDragEnd(e){
+    if(!spModalState.isDragging) return;
+    spModalState.isDragging = false;
+    header.classList.remove('dragging');
+    document.body.style.userSelect = '';
+  }
+
+  function onResizeStart(e, dir){
+    var coords = getClientCoords(e);
+    spModalState.isResizing = true;
+    spModalState.resizeDir = dir;
+    spModalState.dragStartX = coords.x;
+    spModalState.dragStartY = coords.y;
+    var rect = dialog.getBoundingClientRect();
+    spModalState.dialogStartX = rect.left;
+    spModalState.dialogStartY = rect.top;
+    spModalState.dialogStartW = rect.width;
+    spModalState.dialogStartH = rect.height;
+    document.body.style.userSelect = 'none';
+    e.target.classList.add('active');
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
+  function onResizeMove(e){
+    if(!spModalState.isResizing) return;
+    var coords = getClientCoords(e);
+    var dx = coords.x - spModalState.dragStartX;
+    var dy = coords.y - spModalState.dragStartY;
+    var dir = spModalState.resizeDir;
+    var newX = spModalState.dialogStartX;
+    var newY = spModalState.dialogStartY;
+    var newW = spModalState.dialogStartW;
+    var newH = spModalState.dialogStartH;
+
+    if(dir === 'e' || dir === 'se' || dir === 'ne'){
+      newW = spModalState.dialogStartW + dx;
+    }
+    if(dir === 'w' || dir === 'sw' || dir === 'nw'){
+      newW = spModalState.dialogStartW - dx;
+      newX = spModalState.dialogStartX + dx;
+    }
+    if(dir === 's' || dir === 'se' || dir === 'sw'){
+      newH = spModalState.dialogStartH + dy;
+    }
+    if(dir === 'n' || dir === 'ne' || dir === 'nw'){
+      newH = spModalState.dialogStartH - dy;
+      newY = spModalState.dialogStartY + dy;
+    }
+
+    var clampedSize = clampSize(newW, newH);
+    var clampedPos = clampPosition(newX, newY, clampedSize.w, clampedSize.h);
+    applyDialogGeometry(clampedPos.x, clampedPos.y, clampedSize.w, clampedSize.h);
+    e.preventDefault();
+  }
+
+  function onResizeEnd(e){
+    if(!spModalState.isResizing) return;
+    spModalState.isResizing = false;
+    spModalState.resizeDir = null;
+    document.body.style.userSelect = '';
+    var handles = dialog.querySelectorAll('.sp-modal-resize');
+    handles.forEach(function(h){ h.classList.remove('active'); });
+  }
+
+  header.addEventListener('pointerdown', onDragStart);
+  header.addEventListener('touchstart', onDragStart, { passive: false });
+
+  resizeHandles.forEach(function(handle){
+    var dir = null;
+    if(handle.classList.contains('sp-resize-se')) dir = 'se';
+    else if(handle.classList.contains('sp-resize-sw')) dir = 'sw';
+    else if(handle.classList.contains('sp-resize-ne')) dir = 'ne';
+    else if(handle.classList.contains('sp-resize-nw')) dir = 'nw';
+    else if(handle.classList.contains('sp-resize-e')) dir = 'e';
+    else if(handle.classList.contains('sp-resize-w')) dir = 'w';
+    else if(handle.classList.contains('sp-resize-s')) dir = 's';
+    else if(handle.classList.contains('sp-resize-n')) dir = 'n';
+    if(dir){
+      handle.addEventListener('pointerdown', function(e){ onResizeStart(e, dir); });
+      handle.addEventListener('touchstart', function(e){ onResizeStart(e, dir); }, { passive: false });
+    }
+  });
+
+  document.addEventListener('pointermove', onDragMove);
+  document.addEventListener('pointermove', onResizeMove);
+  document.addEventListener('touchmove', onDragMove, { passive: false });
+  document.addEventListener('touchmove', onResizeMove, { passive: false });
+
+  document.addEventListener('pointerup', onDragEnd);
+  document.addEventListener('pointerup', onResizeEnd);
+  document.addEventListener('touchend', onDragEnd);
+  document.addEventListener('touchend', onResizeEnd);
+  document.addEventListener('touchcancel', onDragEnd);
+  document.addEventListener('touchcancel', onResizeEnd);
+
+  window.addEventListener('resize', function(){
+    if(spState.open){
+      centerDialog();
+    }
+  });
+
+  var originalOpenPicker = openPicker;
+  openPicker = function(k){
+    originalOpenPicker(k);
+    setTimeout(function(){
+      centerDialog();
+    }, 0);
+  };
 }
 
 function triggerId(k){ return 'spTrigger'+cap(k); }
@@ -95,6 +315,17 @@ function closePicker(k){
   if(!spState.open && !k) return; var ok=spState.open; spState.open=null;
   var modal=byId('spModal'); if(modal){ modal.hidden=true; modal.setAttribute('aria-hidden','true'); }
   document.body.classList.remove('sp-modal-open');
+  var dialog = document.querySelector('.sp-modal-dialog');
+  if(dialog){
+    dialog.style.left = '';
+    dialog.style.top = '';
+    dialog.style.width = '';
+    dialog.style.height = '';
+    dialog.style.maxWidth = '';
+    dialog.style.maxHeight = '';
+    dialog.style.margin = '';
+    dialog.style.transform = '';
+  }
   renderAllPickers(); updateSummary(); updateStepper();
   if(ok){ var t=byId(triggerId(ok)); if(t) t.focus(); }
 }
