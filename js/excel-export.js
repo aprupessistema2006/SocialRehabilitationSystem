@@ -1,5 +1,6 @@
 /* Eksports uz Excel (.xlsx).
-   Primāri: 1:1 veidne (fillVeidneMany) — tāds pats izskats kā jauna-nodarbiba.html.
+   Primāri: 1:1 veidne (fillVeidne) — katram ierakstam ATSEVIŠĶS fails,
+   nosaukts ar klienta vārdu un datumu (tāds pats izskats kā jauna-nodarbiba.html).
    Rezerves variants: klientpusē ģenerēts vienkāršs XLSX, ja serveris neizdodas. */
 function __srsDownloadB64(b64, filename, mime){
   try{
@@ -14,6 +15,19 @@ function __srsDownloadB64(b64, filename, mime){
     setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
   }catch(e){ console.error('__srsDownloadB64 failed', e); }
 }
+function __srsFmtDate(v){
+  var s=String(v==null?'':v).trim(); if(!s) return '';
+  if(/^\d{2}\.\d{2}\.\d{4}$/.test(s)) return s;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s)){ var p=s.split('-'); return p[2]+'.'+p[1]+'.'+p[0]; }
+  var m=s.match(/^(\d{4})-(\d{2})-(\d{2})/); if(m) return m[3]+'.'+m[2]+'.'+m[1];
+  var d=new Date(s); if(!isNaN(d)){ var dd=('0'+d.getDate()).slice(-2), mm=('0'+(d.getMonth()+1)).slice(-2); return dd+'.'+mm+'.'+d.getFullYear(); }
+  return s;
+}
+function __srsVeidneFileName(rec){
+  var name=String((rec&&rec.klients)||'Klients').replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,'_').replace(/_+/g,'_').replace(/^_+|_+$/g,'') || 'Klients';
+  var d=__srsFmtDate((rec&&rec.datums)||''); if(!d){ var dt=new Date(); d=('0'+dt.getDate()).slice(-2)+'.'+('0'+(dt.getMonth()+1)).slice(-2)+'.'+dt.getFullYear(); }
+  return name+'_Nodarbibas_veidne_'+d+'.xlsx';
+}
 
 async function exportNodarbibasToExcel(nodarbibas, filename){
   if(!nodarbibas || !nodarbibas.length){
@@ -21,22 +35,34 @@ async function exportNodarbibasToExcel(nodarbibas, filename){
     return;
   }
 
-  // 1) 1:1 veidne caur serveri (viens lapas eksemplārs uz katru ierakstu)
-  try{
-    var res = await api('fillVeidneMany', { records: nodarbibas });
-    if(res && res.ok && res.fileBase64){
-      __srsDownloadB64(res.fileBase64, res.fileName || filename || ('nodarbibas_'+new Date().toISOString().slice(0,10)+'.xlsx'), res.mimeType || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      return;
+  // 1) 1:1 veidne: katram ierakstam ATSEVIŠĶS fails (klienta vārds + datums)
+  var anyOk=false, firstErr=null;
+  for(var i=0;i<nodarbibas.length;i++){
+    var rec=nodarbibas[i];
+    try{
+      var res=await api('fillVeidne', rec);
+      if(res && res.ok && res.fileBase64){
+        __srsDownloadB64(res.fileBase64, res.fileName || __srsVeidneFileName(rec), res.mimeType || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        anyOk=true;
+      }else if(!firstErr){
+        firstErr = res ? (res.reason||res.exportWarning||res.err||'nav 1:1 faila') : 'nav servera atbildes';
+      }
+    }catch(e){
+      if(!firstErr) firstErr = (e && (e.reason||e.message)) || String(e) || 'klaida';
     }
-    var why = res ? (res.reason || res.exportWarning || res.err || 'nav 1:1 faila') : 'nav servera atbildes';
-    try{ alert('1:1 veidnes eksports neizdevās ('+why+'). Tiek lejupielādēts vienkāršs variants.\n\nJa iemesls ir "nepareizs_pieprasījums", tad deployment vēl nesatur fillVeidneMany — izdari Deploy → New version.'); }catch(eAlert){}
-    console.warn('[SRS][export] fillVeidneMany neizdevās:', why, res);
-  }catch(e){
-    try{ alert('1:1 eksporta kļūda: '+(e&&(e.reason||e.message||e))+'\nTiek lejupielādēts vienkāršs variants.'); }catch(eAlert){}
-    console.warn('[SRS][export] fillVeidneMany kļūda, mēģinu rezerves variantu:', e);
+    // neliela pauze starp lejupielādēm, lai pārlūks nebloķē masveida lejupielādi
+    if(i < nodarbibas.length-1){ try{ await new Promise(function(r){ setTimeout(r, 500); }); }catch(eP){} }
   }
 
-  // 2) Rezerves variants: klientpusē ģenerēts vienkāršs XLSX
+  if(anyOk){
+    if(firstErr){ try{ alert('Daļa ierakstu neizdevās eksportēt ('+firstErr+'). Pārējie lejupielādēti.'); }catch(eA){} }
+    return;
+  }
+
+  // 2) Neizdevās neviens 1:1 fails -> paziņojums + vienkāršs rezerves variants
+  try{ alert('1:1 veidnes eksports neizdevās ('+(firstErr||'nezināms')+'). Tiek lejupielādēts vienkāršs variants.'); }catch(eA){}
+
+  // 3) Rezerves variants: klientpusē ģenerēts vienkāršs XLSX
   var cfg = await getCfg();
   function lab(key, value){ return cfgLabel(cfg, key, value) || value || ''; }
   var headers=[
