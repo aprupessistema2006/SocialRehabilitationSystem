@@ -38,7 +38,7 @@ async function exportNodarbibasToExcel(nodarbibas, filename){
     rowHeights.push(Math.max(needHeight, 16));
   }
 
-  var cellStyle={ alignment:{ wrapText:true, vertical:'top', horizontal:'left' } };
+  var cellStyle={ alignment:{ wrapText:true, vertical:'bottom', horizontal:'left' } };
   var range=XLSX.utils.decode_range(ws['!ref']||'A1');
   for(var R=range.s.r;R<=range.e.r;R++){
     for(var C=range.s.c;C<=range.e.c;C++){
