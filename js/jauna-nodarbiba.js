@@ -82,7 +82,8 @@ var spModalState = {
   dialogStartY: 0,
   dialogStartW: 0,
   dialogStartH: 0,
-  resizeDir: null
+  resizeDir: null,
+  activePointerId: null
 };
 
 function initModalDragResize(){
@@ -105,7 +106,7 @@ function initModalDragResize(){
   function clampPosition(x, y, w, h){
     var vpW = window.innerWidth;
     var vpH = window.innerHeight;
-    var padding = 24;
+    var padding = 12;
     var maxX = vpW - w - padding;
     var maxY = vpH - h - padding;
     var minX = padding;
@@ -119,9 +120,9 @@ function initModalDragResize(){
   function clampSize(w, h){
     var vpW = window.innerWidth;
     var vpH = window.innerHeight;
-    var padding = 48;
-    var minW = 520;
-    var minH = 380;
+    var padding = 24;
+    var minW = 480;
+    var minH = 360;
     var maxW = Math.min(980, vpW - padding);
     var maxH = Math.min(920, vpH - padding);
     return {
@@ -131,10 +132,10 @@ function initModalDragResize(){
   }
 
   function applyDialogGeometry(x, y, w, h){
-    dialog.style.left = x + 'px';
-    dialog.style.top = y + 'px';
-    dialog.style.width = w + 'px';
-    dialog.style.height = h + 'px';
+    dialog.style.left = Math.round(x) + 'px';
+    dialog.style.top = Math.round(y) + 'px';
+    dialog.style.width = Math.round(w) + 'px';
+    dialog.style.height = Math.round(h) + 'px';
     dialog.style.maxWidth = 'none';
     dialog.style.maxHeight = 'none';
     dialog.style.margin = '0';
@@ -159,6 +160,7 @@ function initModalDragResize(){
     
     var coords = getClientCoords(e);
     spModalState.isDragging = true;
+    spModalState.activePointerId = e.pointerId;
     spModalState.dragStartX = coords.x;
     spModalState.dragStartY = coords.y;
     var rect = dialog.getBoundingClientRect();
@@ -166,11 +168,12 @@ function initModalDragResize(){
     spModalState.dialogStartY = rect.top;
     header.classList.add('dragging');
     document.body.style.userSelect = 'none';
+    try { header.setPointerCapture(e.pointerId); } catch(err) {}
     e.preventDefault();
   }
 
   function onDragMove(e){
-    if(!spModalState.isDragging) return;
+    if(!spModalState.isDragging || e.pointerId !== spModalState.activePointerId) return;
     var coords = getClientCoords(e);
     var dx = coords.x - spModalState.dragStartX;
     var dy = coords.y - spModalState.dragStartY;
@@ -183,15 +186,18 @@ function initModalDragResize(){
   }
 
   function onDragEnd(e){
-    if(!spModalState.isDragging) return;
+    if(!spModalState.isDragging || e.pointerId !== spModalState.activePointerId) return;
     spModalState.isDragging = false;
+    spModalState.activePointerId = null;
     header.classList.remove('dragging');
     document.body.style.userSelect = '';
+    try { header.releasePointerCapture(e.pointerId); } catch(err) {}
   }
 
   function onResizeStart(e, dir){
     var coords = getClientCoords(e);
     spModalState.isResizing = true;
+    spModalState.activePointerId = e.pointerId;
     spModalState.resizeDir = dir;
     spModalState.dragStartX = coords.x;
     spModalState.dragStartY = coords.y;
@@ -202,12 +208,13 @@ function initModalDragResize(){
     spModalState.dialogStartH = rect.height;
     document.body.style.userSelect = 'none';
     e.target.classList.add('active');
+    try { e.target.setPointerCapture(e.pointerId); } catch(err) {}
     e.preventDefault();
     e.stopPropagation();
   }
 
   function onResizeMove(e){
-    if(!spModalState.isResizing) return;
+    if(!spModalState.isResizing || e.pointerId !== spModalState.activePointerId) return;
     var coords = getClientCoords(e);
     var dx = coords.x - spModalState.dragStartX;
     var dy = coords.y - spModalState.dragStartY;
@@ -239,12 +246,14 @@ function initModalDragResize(){
   }
 
   function onResizeEnd(e){
-    if(!spModalState.isResizing) return;
+    if(!spModalState.isResizing || e.pointerId !== spModalState.activePointerId) return;
     spModalState.isResizing = false;
     spModalState.resizeDir = null;
+    spModalState.activePointerId = null;
     document.body.style.userSelect = '';
     var handles = dialog.querySelectorAll('.sp-modal-resize');
     handles.forEach(function(h){ h.classList.remove('active'); });
+    try { e.target.releasePointerCapture(e.pointerId); } catch(err) {}
   }
 
   header.addEventListener('pointerdown', onDragStart);
@@ -279,7 +288,7 @@ function initModalDragResize(){
   document.addEventListener('touchcancel', onResizeEnd);
 
   window.addEventListener('resize', function(){
-    if(spState.open){
+    if(spState.open && !spModalState.isDragging && !spModalState.isResizing){
       centerDialog();
     }
   });
