@@ -428,7 +428,7 @@ function renderBreadcrumbHtml(k){
 function renderBreadcrumb(k){ return renderBreadcrumbHtml(k); }
 function short(s,n){ s=String(s||''); return s.length>n? s.slice(0,n-1)+'…' : s; }
 
-function renderModalList(k){ renderList(k); }
+function renderModalList(k){ console.log('renderModalList for:', k, 'items:', SP[k].items); renderList(k); }
 function renderList(k){
   var list=byId(spState.open===k?'spModalList':('spList'+cap(k))), count=byId(spState.open===k?'spModalCount':('spCount'+cap(k))); if(!list) return;
   var def=SP[k], items=def.items||[];
