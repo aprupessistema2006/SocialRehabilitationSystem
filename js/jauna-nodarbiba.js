@@ -147,6 +147,7 @@ function initModalDragResize(){
     var rect = dialog.getBoundingClientRect();
     var w = rect.width;
     var h = rect.height;
+    if(!w || !h) return;
     var x = (vpW - w) / 2;
     var y = (vpH - h) / 2;
     applyDialogGeometry(x, y, w, h);
@@ -286,9 +287,11 @@ function initModalDragResize(){
   var originalOpenPicker = openPicker;
   openPicker = function(k){
     originalOpenPicker(k);
-    setTimeout(function(){
-      centerDialog();
-    }, 0);
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        centerDialog();
+      });
+    });
   };
 }
 
