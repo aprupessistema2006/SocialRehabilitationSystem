@@ -402,10 +402,14 @@ function onSelect(k, item, isAuto){
       }
     } else {
     renderAllPickers(); updateSummary(); updateStepper();
-    // Last step - close modal
+    // Last step - close modal completely (including wrapper)
     spState.open=null;
-    var modal=byId('spModalDialog'); if(modal){modal.hidden=true; modal.setAttribute('aria-hidden','true');}
-    var backdrop=byId('spModalBackdrop'); if(backdrop){backdrop.hidden=true; backdrop.setAttribute('aria-hidden','true');}
+    var modalWrapper=byId('spModal');
+    var modal=byId('spModalDialog');
+    var backdrop=byId('spModalBackdrop');
+    if(modalWrapper){ modalWrapper.hidden=true; modalWrapper.setAttribute('aria-hidden','true'); }
+    if(modal){ modal.hidden=true; modal.setAttribute('aria-hidden','true'); }
+    if(backdrop){ backdrop.hidden=true; backdrop.setAttribute('aria-hidden','true'); }
     document.body.classList.remove('sp-modal-open');
   }
   if(justOpen){ var t=byId(triggerId(justOpen)); if(t) t.focus(); }
