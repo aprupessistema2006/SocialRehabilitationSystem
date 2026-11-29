@@ -573,7 +573,7 @@
    ============================================================ */
 .theme-toggle{
   position:fixed;
-  top:16px;
+  bottom:16px;
   right:16px;
   z-index:2147483000;
   width:46px;
@@ -594,6 +594,7 @@
 }
 .theme-toggle:hover{background:rgba(168,85,247,0.26);border-color:rgba(168,85,247,0.55);transform:translateY(-1px);}
 .theme-toggle:active{transform:translateY(0) scale(0.97);}
+.session-indicator{right:74px;}
 [data-theme="light"] .theme-toggle{
   background:#ffffff;
   border:1px solid #d0d5dd;
@@ -602,5 +603,5 @@
 }
 [data-theme="light"] .theme-toggle:hover{background:#f6f3ff;border-color:#c9c2e0;}
 @media(max-width:640px){
-  .theme-toggle{top:10px;right:10px;width:40px;height:40px;font-size:18px;border-radius:12px;}
+  .theme-toggle{bottom:10px;right:10px;width:40px;height:40px;font-size:18px;border-radius:12px;}
 }
