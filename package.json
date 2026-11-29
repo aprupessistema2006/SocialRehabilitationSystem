@@ -1,5 +1,13 @@
 {
+  "scripts": {
+    "test:modal": "playwright test tests/modal-diagnostics.spec.js --reporter=line",
+    "test:modal:local": "TEST_BASE_URL=http://localhost:3000 playwright test tests/modal-diagnostics.spec.js --reporter=line",
+    "test:modal:live": "TEST_BASE_URL=https://aprupessistema2006.github.io/SocialRehabilitationSystem playwright test tests/modal-diagnostics.spec.js --reporter=line",
+    "serve": "npx serve ."
+  },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "serve": "^14.2.8",
     "xlsx": "^0.18.5"
   }
 }
