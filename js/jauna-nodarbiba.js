@@ -331,6 +331,7 @@ function openPicker(k){
   setTimeout(function(){ if(ms) ms.focus(); }, 40);
 }
 function closePicker(k){
+  console.log('closePicker called, spState.open:', spState.open, 'k:', k);
   if(!spState.open && !k) return; var ok=spState.open; spState.open=null;
   var modalWrapper=byId('spModal');
   var modal=byId('spModalDialog');

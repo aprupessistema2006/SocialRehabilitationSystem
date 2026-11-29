@@ -79,7 +79,7 @@ body.sp-modal-open{overflow:hidden;}
     0 30px 90px rgba(0,0,0,.62),
     0 0 0 1px rgba(168,85,247,.08),
     0 0 60px rgba(168,85,247,.15);
-  overflow:hidden;
+  overflow:visible;
   animation:spPop .18s ease;
   will-change:transform,left,top,width,height;
 }
