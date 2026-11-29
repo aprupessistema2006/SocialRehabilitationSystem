@@ -61,6 +61,7 @@ function initCascadePickers(){
   SP_ORDER.forEach(function(k){ bindPicker(k); });
   var modalBackdrop=byId('spModalBackdrop');
   var modalDialog=byId('spModalDialog');
+  if(modalBackdrop){ modalBackdrop.addEventListener('click', function(){ closePicker(spState.open); }); }
   if(modalDialog){ modalDialog.addEventListener('click', function(e){ if(e.target && e.target.getAttribute('data-modal-close')) closePicker(spState.open); }); }
   var ms=byId('spModalSearch'); if(ms){ ms.addEventListener('input', function(){ if(spState.open){ SP[spState.open].search=ms.value||''; renderList(spState.open); } }); }
   var mc=byId('spModalClear'); if(mc){ mc.addEventListener('click', function(){ if(spState.open){ SP[spState.open].search=''; if(ms){ms.value=''; ms.focus();} renderList(spState.open); } }); }
