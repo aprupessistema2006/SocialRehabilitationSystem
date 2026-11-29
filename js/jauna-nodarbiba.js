@@ -310,7 +310,7 @@ function triggerId(k){ return 'spTrigger'+cap(k); }
 function cap(k){ return k==='nv'?'Nv':k.charAt(0).toUpperCase()+k.slice(1); }
 function bindPicker(k){
   var trig=byId(triggerId(k)); if(!trig) return;
-  trig.addEventListener('click', function(){ if(trig.classList.contains('is-locked')){ if(SP[k].parent) focusOrOpen(SP[k].parent); return; } openPicker(k); });
+  trig.addEventListener('click', function(e){ console.log('CLICK:', k, 'target:', e.target.className, 'currentTarget:', e.currentTarget.id); if(trig.classList.contains('is-locked')){ if(SP[k].parent) focusOrOpen(SP[k].parent); return; } openPicker(k); });
 }
 function focusOrOpen(k){ if(byId(triggerId(k)).classList.contains('is-locked')) return; openPicker(k); }
 function openPicker(k){
