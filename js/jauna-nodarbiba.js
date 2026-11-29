@@ -60,11 +60,11 @@ function initCascadePickers(){
   SP_ORDER.forEach(function(k){ bindPicker(k); });
   var modalBackdrop=byId('spModalBackdrop');
   var modalDialog=byId('spModalDialog');
-  if(modalDialog){ modalDialog.addEventListener('click', function(e){ if(e.target && e.target.getAttribute('data-modal-close')) closePicker(); }); }
+  if(modalDialog){ modalDialog.addEventListener('click', function(e){ if(e.target && e.target.getAttribute('data-modal-close')) requestClose(); }); }
   var ms=byId('spModalSearch'); if(ms){ ms.addEventListener('input', function(){ if(spState.open){ SP[spState.open].search=ms.value||''; renderList(spState.open); } }); }
   var mc=byId('spModalClear'); if(mc){ mc.addEventListener('click', function(){ if(spState.open){ SP[spState.open].search=''; if(ms){ms.value=''; ms.focus();} renderList(spState.open); } }); }
-['spModalClose','spModalCancel'].forEach(function(id){ var b=byId(id); if(b) b.addEventListener('click', function(){ closePicker(); }); });
-  document.addEventListener('keydown', function(e){ if(!spState.open) return; if(e.key==='Escape'){ e.preventDefault(); closePicker(); } if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); moveFocus(spState.open, e.key==='ArrowDown'?1:-1); } if(e.key==='Enter' && document.activeElement && document.activeElement.classList.contains('sp-option')){ e.preventDefault(); document.activeElement.click(); } });
+  ['spModalClose','spModalCancel'].forEach(function(id){ var b=byId(id); if(b) b.addEventListener('click', function(){ requestClose(); }); });
+  document.addEventListener('keydown', function(e){ if(!spState.open) return; if(e.key==='Escape'){ e.preventDefault(); requestClose(); } if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); moveFocus(spState.open, e.key==='ArrowDown'?1:-1); } if(e.key==='Enter' && document.activeElement && document.activeElement.classList.contains('sp-option')){ e.preventDefault(); document.activeElement.click(); } });
   var rs=byId('resetCascade'); if(rs) rs.addEventListener('click', function(){ clearFrom('nv', true); openPicker('nv'); });
   document.querySelectorAll('[data-open]').forEach(function(b){ b.addEventListener('click', function(){ var k=b.getAttribute('data-open'); if(!byId(triggerId(k)).classList.contains('is-locked')) openPicker(k); else{ var p=SP[k].parent; if(p) openPicker(p); } }); });
   document.querySelectorAll('.step-chip').forEach(function(b){ b.addEventListener('click', function(){ if(b.classList.contains('is-locked')) return; var k=SP_ORDER[parseInt(b.getAttribute('data-step'),10)-1]; if(k) openPicker(k); }); });
@@ -328,6 +328,11 @@ function openPicker(k){
   document.body.classList.add('sp-modal-open');
   // Flexbox handles centering automatically - no manual positioning needed
   setTimeout(function(){ if(ms) ms.focus(); console.log('openPicker done, spState.open after:', spState.open); }, 40);
+}
+function requestClose(k){
+  if(!spState.open) return;
+  if(!confirm('Vai tiešām vēlies aizvērt? Visi dati nesaglabāsies!')) return;
+  closePicker(k);
 }
 function closePicker(k){
   console.log('closePicker called, spState.open:', spState.open, 'k:', k);

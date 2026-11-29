@@ -122,10 +122,12 @@ body.sp-modal-open{overflow:hidden;}
 
 /* Scrollable content area */
 .sp-modal-body{
-  flex:1 1 auto;
-  overflow:auto;
+  flex:1 1 0;
+  overflow-y:auto;
+  overflow-x:hidden;
   overscroll-behavior:contain;
   min-height:0;
+  -webkit-overflow-scrolling:touch;
 }
 .sp-modal-body::-webkit-scrollbar{width:10px;}
 .sp-modal-body::-webkit-scrollbar-thumb{background:rgba(168,85,247,.28);border-radius:999px;border:2px solid rgba(15,10,30,.8);}
@@ -200,8 +202,8 @@ body.sp-modal-open{overflow:hidden;}
 .sp-link{background:none;border:none;color:#c084fc;font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:0;text-decoration:underline;text-decoration-color:rgba(192,132,252,.35);text-underline-offset:2px;}
 .sp-link:hover{color:#e9d5ff;}
 
-.sp-list{padding:10px 14px 14px;overscroll-behavior:contain;}
-.sp-modal-list{flex:1;min-height:220px;max-height:none;overflow:auto;}
+.sp-list{padding:10px 14px 14px;}
+.sp-modal-list{min-height:0;max-height:none;overflow:visible;overscroll-behavior:auto;}
 .sp-list::-webkit-scrollbar{width:10px;}
 .sp-list::-webkit-scrollbar-thumb{background:rgba(168,85,247,.28);border-radius:999px;border:2px solid rgba(15,10,30,.8);}
 .sp-option{width:100%;display:flex;align-items:flex-start;gap:12px;padding:13px 14px;margin-bottom:8px;border-radius:14px;border:1px solid rgba(168,85,247,.16);background:rgba(139,92,246,.06);color:#f8fafc;text-align:left;cursor:pointer;transition:all .15s;font:inherit;}
