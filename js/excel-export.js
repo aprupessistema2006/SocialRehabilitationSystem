@@ -1,9 +1,39 @@
-/* Eksports uz Excel (.xlsx) - klientpusē, bez achtera maiņām */
+/* Eksports uz Excel (.xlsx).
+   Primāri: 1:1 veidne (fillVeidneMany) — tāds pats izskats kā jauna-nodarbiba.html.
+   Rezerves variants: klientpusē ģenerēts vienkāršs XLSX, ja serveris neizdodas. */
+function __srsDownloadB64(b64, filename, mime){
+  try{
+    var byteChars = atob(b64);
+    var byteNums = new Array(byteChars.length);
+    for(var i=0;i<byteChars.length;i++) byteNums[i]=byteChars.charCodeAt(i);
+    var blob = new Blob([new Uint8Array(byteNums)], {type: mime || 'application/octet-stream'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename || 'veidne.xlsx';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }catch(e){ console.error('__srsDownloadB64 failed', e); }
+}
+
 async function exportNodarbibasToExcel(nodarbibas, filename){
   if(!nodarbibas || !nodarbibas.length){
     var el=byId('pageMsg'); if(el){ el.textContent='Nav datu eksportam.'; el.style.display='block'; }
     return;
   }
+
+  // 1) 1:1 veidne caur serveri (viens lapas eksemplārs uz katru ierakstu)
+  try{
+    var res = await api('fillVeidneMany', { records: nodarbibas });
+    if(res && res.ok && res.fileBase64){
+      __srsDownloadB64(res.fileBase64, res.fileName || filename || ('nodarbibas_'+new Date().toISOString().slice(0,10)+'.xlsx'), res.mimeType || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      return;
+    }
+    console.warn('[SRS][export] fillVeidneMany neizdevās, mēģinu rezerves variantu:', res && (res.reason||res.exportWarning||res.err));
+  }catch(e){
+    console.warn('[SRS][export] fillVeidneMany kļūda, mēģinu rezerves variantu:', e);
+  }
+
+  // 2) Rezerves variants: klientpusē ģenerēts vienkāršs XLSX
   var cfg = await getCfg();
   function lab(key, value){ return cfgLabel(cfg, key, value) || value || ''; }
   var headers=[
@@ -20,19 +50,17 @@ async function exportNodarbibasToExcel(nodarbibas, filename){
   });
   var ws=XLSX.utils.aoa_to_sheet(wsData);
 
-  /* Šūnu stilizēšana: tekstu slāpts, rindas augstums pielāgojas platumam */
   var maxCols=headers.length;
   var colWidths=[];
   for(var c=0;c<maxCols;c++){ colWidths[c]=10; }
   var rowHeights=[];
-  var headerRowHeight=30;
-  rowHeights.push(headerRowHeight);
+  rowHeights.push(30);
   for(var r=1;r<wsData.length;r++){
     var needHeight=16;
-    for(var c=0;c<maxCols;c++){
-      var cell=String(wsData[r][c]||'');
-      if(cell.length>colWidths[c]) colWidths[c]=Math.min(cell.length, 60);
-      var lines=Math.ceil(cell.length / Math.max(colWidths[c], 8));
+    for(var c2=0;c2<maxCols;c2++){
+      var cell=String(wsData[r][c2]||'');
+      if(cell.length>colWidths[c2]) colWidths[c2]=Math.min(cell.length, 60);
+      var lines=Math.ceil(cell.length / Math.max(colWidths[c2], 8));
       if(lines>1 && needHeight < lines*14+6) needHeight=lines*14+6;
     }
     rowHeights.push(Math.max(needHeight, 16));
@@ -57,32 +85,3 @@ async function exportNodarbibasToExcel(nodarbibas, filename){
   XLSX.utils.book_append_sheet(wb, ws, 'Nodarbības');
   XLSX.writeFile(wb, filename||'nodarbibas_'+new Date().toISOString().slice(0,10)+'.xlsx');
 }
-document.addEventListener('DOMContentLoaded', function(){
-  var btnSel=byId('exportSelectedBtn');
-  var btnAll=byId('exportExcelBtn');
-  if(btnSel){
-    btnSel.addEventListener('click', async function(){
-      var nodarbibas = window._hist || [];
-      if(!nodarbibas.length){
-        var msg=byId('pageMsg'); if(msg){ msg.textContent='Nav datu eksportam.'; msg.style.display='block'; }
-        return;
-      }
-      var data = window._selectedClients && window._selectedClients.size ? nodarbibas.filter(function(r){ return window._selectedClients.has(r.klients); }) : nodarbibas;
-      if(!data.length){
-        var msg=byId('pageMsg'); if(msg){ msg.textContent='Nav datu atlāsajiem klientiem.'; msg.style.display='block'; }
-        return;
-      }
-      await exportNodarbibasToExcel(data, 'nodarbibu_klienti_'+new Date().toISOString().slice(0,10)+'.xlsx');
-    });
-  }
-  if(btnAll){
-    btnAll.addEventListener('click', async function(){
-      var nodarbibas = window._hist || [];
-      if(!nodarbibas.length){
-        var msg=byId('pageMsg'); if(msg){ msg.textContent='Nav datu eksportam.'; msg.style.display='block'; }
-        return;
-      }
-      await exportNodarbibasToExcel(nodarbibas, 'nodarbibu_visiem_'+new Date().toISOString().slice(0,10)+'.xlsx');
-    });
-  }
-});
