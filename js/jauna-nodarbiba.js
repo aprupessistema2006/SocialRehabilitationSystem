@@ -6,7 +6,6 @@
 };
 var SP_ORDER=['nv','goal','problem','task'];
 var spState={k:null, sel:{nv:null,goal:null,problem:null,task:null}, open:null, autoTimer:null};
-var spAuto=false;
 var PRESET_KEY='srs_activity_presets';
 var PRESET_FIELDS=['reflection','motivation','process','mood','evaluation','implementation','comment'];
 var CFG_DEFAULTS_JAUNA = {
@@ -68,7 +67,6 @@ function initCascadePickers(){
   ['spModalClose','spModalCancel'].forEach(function(id){ var b=byId(id); if(b) b.addEventListener('click', function(){ closePicker(spState.open); }); });
   document.addEventListener('keydown', function(e){ if(!spState.open) return; if(e.key==='Escape'){ e.preventDefault(); closePicker(spState.open); } if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); moveFocus(spState.open, e.key==='ArrowDown'?1:-1); } if(e.key==='Enter' && document.activeElement && document.activeElement.classList.contains('sp-option')){ e.preventDefault(); document.activeElement.click(); } });
   var rs=byId('resetCascade'); if(rs) rs.addEventListener('click', function(){ clearFrom('nv', true); openPicker('nv'); });
-  var at=byId('autoModeToggle'); if(at){ at.checked=spAuto; at.addEventListener('change', function(){ spAuto=!!at.checked; renderAllPickers(); }); }
   document.querySelectorAll('[data-open]').forEach(function(b){ b.addEventListener('click', function(){ var k=b.getAttribute('data-open'); if(!byId(triggerId(k)).classList.contains('is-locked')) openPicker(k); else{ var p=SP[k].parent; if(p) openPicker(p); } }); });
   document.querySelectorAll('.step-chip').forEach(function(b){ b.addEventListener('click', function(){ if(b.classList.contains('is-locked')) return; var k=SP_ORDER[parseInt(b.getAttribute('data-step'),10)-1]; if(k) openPicker(k); }); });
   initModalDragResize();
@@ -390,12 +388,9 @@ function onSelect(k, item, isAuto){
       if(SP[nk].items.length===0){
         setNote(nk, 'Šim izvēlētajam solim nav pieejamu nākamo opciju.');
       } else if(SP[nk].items.length===1){
-        if(spAuto){
-          if(spState.autoTimer) clearTimeout(spState.autoTimer);
-          spState.autoTimer=setTimeout(function(){ onSelect(nk, SP[nk].items[0], true); }, 180);
-        } else {
-          setTimeout(function(){ openPicker(nk); }, 80);
-        }
+        // Smart auto: if only 1 option, auto-select but show briefly so user sees it
+        if(spState.autoTimer) clearTimeout(spState.autoTimer);
+        spState.autoTimer=setTimeout(function(){ onSelect(nk, SP[nk].items[0], true); }, 180);
       } else {
         setTimeout(function(){ openPicker(nk); }, 80);
       }
