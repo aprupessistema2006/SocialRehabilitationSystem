@@ -28,8 +28,11 @@ async function exportNodarbibasToExcel(nodarbibas, filename){
       __srsDownloadB64(res.fileBase64, res.fileName || filename || ('nodarbibas_'+new Date().toISOString().slice(0,10)+'.xlsx'), res.mimeType || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
       return;
     }
-    console.warn('[SRS][export] fillVeidneMany neizdevās, mēģinu rezerves variantu:', res && (res.reason||res.exportWarning||res.err));
+    var why = res ? (res.reason || res.exportWarning || res.err || 'nav 1:1 faila') : 'nav servera atbildes';
+    try{ alert('1:1 veidnes eksports neizdevās ('+why+'). Tiek lejupielādēts vienkāršs variants.\n\nJa iemesls ir "nepareizs_pieprasījums", tad deployment vēl nesatur fillVeidneMany — izdari Deploy → New version.'); }catch(eAlert){}
+    console.warn('[SRS][export] fillVeidneMany neizdevās:', why, res);
   }catch(e){
+    try{ alert('1:1 eksporta kļūda: '+(e&&(e.reason||e.message||e))+'\nTiek lejupielādēts vienkāršs variants.'); }catch(eAlert){}
     console.warn('[SRS][export] fillVeidneMany kļūda, mēģinu rezerves variantu:', e);
   }
 
