@@ -52,7 +52,6 @@ body.sp-modal-open{overflow:hidden;}
   align-items:center;
   justify-content:center;
   padding:24px;
-  pointer-events:none;
   background:rgba(8,5,20,.72);
 }
 .sp-modal[hidden]{display:none;}
