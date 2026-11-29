@@ -1,0 +1,606 @@
+/* ============================================================
+   Sociālās rehabilitācijas sistēma — TĒMU ARHITEKTŪRA
+   Tumšais režīms = noklusējums (data-theme="dark" vai bez atribūta).
+   Gaišais režīms = [data-theme="light"].
+   Nekas no tumšā režīma netiek mainīts — tikai pievienoti light override.
+   ============================================================ */
+
+/* ---------- Tēmas mainīgie (light pārraksta :root vērtības) ---------- */
+:root[data-theme="light"]{
+  --bg-primary:#f4f5f9;
+  --bg-secondary:#eef0f6;
+  --bg-glass:rgba(124,58,237,0.06);
+  --border-glass-strong:rgba(124,58,237,0.35);
+  --text-primary:#1f2430;
+  --text-secondary:#3f4654;
+  --text-tertiary:#5b6472;
+  --accent-primary:#7c3aed;
+  --accent-primary-light:#8b5cf6;
+  --accent-secondary:#db2777;
+  --accent-secondary-light:#f472b6;
+  --error-color:#e11d48;
+  --error-bg:linear-gradient(135deg,rgba(225,29,72,0.10) 0%,rgba(225,29,72,0.05) 100%);
+  --error-border:rgba(225,29,72,0.40);
+  --shadow-glow-purple:0 20px 45px rgba(124,58,237,0.15),0 8px 20px rgba(15,10,30,0.08);
+
+  /* statistika lapas mainīgie */
+  --primary:#7c3aed;
+  --primary-glow:rgba(124,58,237,0.35);
+  --accent:#db2777;
+  --success:#16a34a;
+  --warning:#d97706;
+  --info:#2563eb;
+  --dark:#f4f5f9;
+  --card-bg:#ffffff;
+  --card-border:#e2e5ec;
+  --text:#1f2430;
+  --muted:#5b6472;
+  --glass:rgba(255,255,255,0.85);
+}
+
+/* ---------- Pamats / fons ---------- */
+[data-theme="light"] body{
+  background:linear-gradient(180deg,#f7f8fb 0%,#eef0f6 100%);
+  color:var(--text-primary);
+}
+[data-theme="light"] html,
+[data-theme="light"] body{background:linear-gradient(180deg,#f7f8fb 0%,#eef0f6 100%);color:#1f2430;}
+
+/* ---------- Login ---------- */
+[data-theme="light"] .login-page{
+  background:radial-gradient(ellipse at top left,rgba(124,58,237,0.12) 0%,transparent 55%),radial-gradient(ellipse at bottom right,rgba(219,39,119,0.10) 0%,transparent 55%),linear-gradient(180deg,#f7f8fb,#eef0f6);
+}
+[data-theme="light"] .login-box{
+  background:#ffffff;
+  border:1px solid #e2e5ec;
+  box-shadow:0 24px 60px rgba(15,10,30,0.12);
+}
+[data-theme="light"] .login-title{
+  background:linear-gradient(135deg,#1f2430 0%,#7c3aed 60%,#db2777 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+[data-theme="light"] .login-subtitle{color:#5b6472;}
+
+/* ---------- Formas ---------- */
+[data-theme="light"] .form-label{color:#3f4654;}
+[data-theme="light"] .form-input,
+[data-theme="light"] .form-select,
+[data-theme="light"] .form-textarea{
+  background:#ffffff;
+  color:#1f2430;
+  border:1.5px solid #d0d5dd;
+}
+[data-theme="light"] .form-input::placeholder,
+[data-theme="light"] .form-textarea::placeholder{color:#98a2b3;}
+[data-theme="light"] .form-input:hover,
+[data-theme="light"] .form-select:hover,
+[data-theme="light"] .form-textarea:hover{border-color:#b6b0c9;}
+[data-theme="light"] .form-input:focus,
+[data-theme="light"] .form-select:focus,
+[data-theme="light"] .form-textarea:focus{
+  border-color:#7c3aed;
+  box-shadow:0 0 0 3px rgba(124,58,237,0.18);
+}
+[data-theme="light"] select option{background:#ffffff;color:#1f2430;}
+[data-theme="light"] select option:checked,
+[data-theme="light"] select option:hover,
+[data-theme="light"] select option:active{background:#7c3aed;color:#fff;}
+
+/* ---------- Pogas ---------- */
+[data-theme="light"] .btn-primary{
+  background:linear-gradient(135deg,#7c3aed 0%,#db2777 100%);
+  color:#fff;
+  box-shadow:0 8px 24px rgba(124,58,237,0.35);
+}
+[data-theme="light"] .btn-primary:hover{box-shadow:0 12px 32px rgba(124,58,237,0.5);}
+[data-theme="light"] .btn-secondary{
+  background:#f1f0f8;
+  color:#3f4654;
+  border:1px solid #d0d5dd;
+}
+[data-theme="light"] .btn-secondary:hover{background:#e9e7f5;border-color:#b6b0c9;}
+[data-theme="light"] .btn-success{
+  background:linear-gradient(135deg,#22c55e 0%,#16a34a 100%);
+  color:#fff;box-shadow:0 8px 24px rgba(34,197,94,0.35);
+}
+[data-theme="light"] .btn-outline{
+  background:transparent;border:1px solid #d0d5dd;color:#5b6472;
+}
+[data-theme="light"] .btn-outline:hover{border-color:#7c3aed;color:#7c3aed;}
+
+/* ---------- Kļūdas / paziņojumi ---------- */
+[data-theme="light"] .error-message{
+  background:#fff1f2;border:1.5px solid rgba(225,29,72,0.4);color:#be123c;
+  box-shadow:0 8px 24px rgba(225,29,72,0.12);
+}
+[data-theme="light"] .alert{
+  background:#f6f3ff;border:1px solid #ddd3f7;color:#3f4654;
+}
+[data-theme="light"] .alert-error{background:#fff1f2;border-color:rgba(225,29,72,0.4);color:#be123c;}
+[data-theme="light"] .alert-success{background:#f0fdf4;border-color:rgba(34,197,94,0.4);color:#15803d;}
+[data-theme="light"] .page-msg{color:#5b6472;}
+
+/* ---------- Sidebar ---------- */
+[data-theme="light"] .sidebar{
+  background:#ffffff;
+  border-right:1px solid #e2e5ec;
+  box-shadow:0 0 40px rgba(15,10,30,0.06);
+}
+[data-theme="light"] .sidebar-header{border-bottom:1px solid #e2e5ec;}
+[data-theme="light"] .sidebar-logo-text{
+  background:linear-gradient(135deg,#1f2430 0%,#7c3aed 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+[data-theme="light"] .sidebar-user{
+  background:#f6f3ff;border:1px solid #ddd3f7;
+}
+[data-theme="light"] .sidebar-user-name{color:#1f2430;}
+[data-theme="light"] .sidebar-user-role{color:#7c3aed;}
+[data-theme="light"] .nav-link{color:#3f4654;}
+[data-theme="light"] .nav-link:hover{background:#f1effa;color:#1f2430;}
+[data-theme="light"] .nav-category{color:rgba(124,58,237,0.85);}
+[data-theme="light"] .nav-link.active{
+  background:linear-gradient(90deg,#ede9fe,#fbe9f3);
+  color:#6d28d9;
+}
+[data-theme="light"] .sidebar-footer{border-top:1px solid #e2e5ec;}
+[data-theme="light"] .nav-link-danger{color:#e11d48;}
+[data-theme="light"] .session-indicator{
+  background:#ffffff;border:1px solid #e2e5ec;color:#5b6472;
+}
+
+/* ---------- Galvenā satura zona / header ---------- */
+[data-theme="light"] .main-header{
+  background:rgba(255,255,255,0.85);
+  border-bottom:1px solid #e2e5ec;
+}
+[data-theme="light"] .main-header-title{
+  background:linear-gradient(135deg,#1f2430 0%,#7c3aed 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+[data-theme="light"] .page-title{color:#1f2430;}
+[data-theme="light"] .page-subtitle{color:#5b6472;}
+[data-theme="light"] .page-note{color:#5b6472;}
+
+/* ---------- Kartītes / stat ---------- */
+[data-theme="light"] .stat-card,
+[data-theme="light"] .card{
+  background:#ffffff;
+  border:1px solid #e2e5ec;
+  box-shadow:0 12px 34px rgba(15,10,30,0.08);
+}
+[data-theme="light"] .card:hover{
+  box-shadow:0 18px 44px rgba(15,10,30,0.12);
+  border-color:#c9c2e0;
+}
+[data-theme="light"] .card-header{
+  background:#f7f6fc;border-bottom:1px solid #e2e5ec;
+}
+[data-theme="light"] .card-title{color:#1f2430;}
+[data-theme="light"] .stat-label{color:#5b6472;}
+[data-theme="light"] .stat-value{
+  background:linear-gradient(135deg,#1f2430,#7c3aed,#db2777);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+
+/* ---------- Quick actions ---------- */
+[data-theme="light"] .quick-action-btn{
+  background:#ffffff;border:1px solid #e2e5ec;color:#1f2430;
+  box-shadow:0 8px 22px rgba(15,10,30,0.06);
+}
+[data-theme="light"] .quick-action-btn:hover{
+  background:#f7f5ff;border-color:#c9c2e0;box-shadow:0 14px 34px rgba(124,58,237,0.15);
+}
+[data-theme="light"] .qa-icon{background:#f1effa;border:1px solid #ddd3f7;color:#7c3aed;}
+[data-theme="light"] .qa-title{color:#1f2430;}
+[data-theme="light"] .qa-sub{color:#5b6472;}
+
+/* ---------- Tabulas ---------- */
+[data-theme="light"] .table thead{background:#f7f6fc;}
+[data-theme="light"] .table th{color:#6d28d9;}
+[data-theme="light"] .table td{border-bottom:1px solid #eceef3;color:#3f4654;}
+[data-theme="light"] .table-link{color:#7c3aed;}
+[data-theme="light"] .table-container{background:#fff;}
+
+/* ---------- Formu sadaļas ---------- */
+[data-theme="light"] .form-section{
+  background:#ffffff;border:1px solid #e2e5ec;
+  box-shadow:0 10px 30px rgba(15,10,30,0.06);
+}
+[data-theme="light"] .form-section-header{
+  background:#f7f6fc;border-bottom:1px solid #e2e5ec;
+}
+[data-theme="light"] .form-section-title{color:#1f2430;}
+
+/* ---------- Footer / small / muted ---------- */
+[data-theme="light"] .app-footer{
+  border-top:1px solid #e2e5ec;color:#5b6472;
+}
+[data-theme="light"] .small{color:#5b6472;}
+[data-theme="light"] .muted{color:#6b7280;}
+
+/* ---------- Modālie logi (vispārējie) ---------- */
+[data-theme="light"] .modal-backdrop{background:rgba(15,10,30,0.35);}
+[data-theme="light"] .modal{
+  background:#ffffff;border:1px solid #e2e5ec;
+  box-shadow:0 30px 80px rgba(15,10,30,0.25);
+}
+[data-theme="light"] .modal-header,
+[data-theme="light"] .modal-footer{border-color:#e2e5ec;}
+
+/* ---------- Badge ---------- */
+[data-theme="light"] .badge{background:#f1effa;color:#6d28d9;border:1px solid #ddd3f7;}
+[data-theme="light"] .badge-ok{background:#f0fdf4;color:#15803d;border-color:rgba(34,197,94,0.3);}
+[data-theme="light"] .badge-off{background:#fff1f2;color:#be123c;border-color:rgba(225,29,72,0.3);}
+
+/* ---------- Kaskādes (kaskades.css) ---------- */
+[data-theme="light"] .k-search-results{
+  background:#ffffff;border:1px solid #e2e5ec;box-shadow:0 18px 50px rgba(15,10,30,0.15);
+}
+[data-theme="light"] .k-sr-item{color:#3f4654;border-bottom:1px solid #eceef3;}
+[data-theme="light"] .k-sr-item:hover,
+[data-theme="light"] .k-sr-item:focus{background:#f1effa;}
+[data-theme="light"] .k-sr-path,
+[data-theme="light"] .k-sr-empty{color:#6b7280;}
+[data-theme="light"] .k-check{color:#3f4654;}
+[data-theme="light"] .k-path{
+  background:#ffffff;border:1px solid #e2e5ec;
+}
+[data-theme="light"] .k-path-label{color:#6b7280;}
+[data-theme="light"] .k-path-empty{color:#98a2b3;}
+[data-theme="light"] .k-crumb{
+  background:#f1effa;border:1px solid #ddd3f7;color:#4b1d95;
+}
+[data-theme="light"] .k-crumb:hover{background:#e9e3fb;border-color:#c9c2e0;}
+[data-theme="light"] .k-crumb-lvl{color:#7c3aed;}
+[data-theme="light"] .k-crumb-sep{color:#7c3aed;}
+[data-theme="light"] .k-board{
+  background:#ffffff;border:1px solid #e2e5ec;box-shadow:0 18px 50px rgba(15,10,30,0.10);
+}
+[data-theme="light"] .k-col{border-right:1px solid #eceef3;}
+[data-theme="light"] .k-arrow{color:rgba(124,58,237,0.5);background:#faf9fe;}
+[data-theme="light"] .k-col-head{
+  background:#f7f6fc;border-bottom:1px solid #e2e5ec;
+}
+[data-theme="light"] .k-col-title{color:#1f2430;}
+[data-theme="light"] .k-count{
+  color:#5b6472;background:#f1effa;border:1px solid #ddd3f7;
+}
+[data-theme="light"] .k-add-btn{
+  background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border:none;
+}
+[data-theme="light"] .k-placeholder,
+[data-theme="light"] .k-empty{
+  color:#6b7280;border:1px dashed #d0d5dd;background:#faf9fe;
+}
+[data-theme="light"] .k-empty b{color:#7c3aed;}
+[data-theme="light"] .k-item{
+  background:#faf9fe;border:1px solid #e6e3f0;
+}
+[data-theme="light"] .k-item:hover{background:#f1effa;border-color:#c9c2e0;}
+[data-theme="light"] .k-item.is-selected{
+  background:linear-gradient(135deg,#ede9fe,#fbe9f3);border-color:#a78bfa;
+  box-shadow:inset 0 0 0 2px rgba(124,58,237,0.12);
+}
+[data-theme="light"] .k-item.is-inactive .k-item-name{color:#6b7280;}
+[data-theme="light"] .k-id{
+  color:#6b7280;background:#f1effa;
+}
+[data-theme="light"] .k-status-ok{color:#15803d;background:#f0fdf4;border-color:rgba(34,197,94,0.3);}
+[data-theme="light"] .k-status-off{color:#be123c;background:#fff1f2;border-color:rgba(225,29,72,0.28);}
+[data-theme="light"] .k-child-count{color:#6d28d9;background:#f1effa;}
+[data-theme="light"] .k-item-name{color:#1f2430;}
+[data-theme="light"] .k-icon-btn{
+  background:#f6f3ff;border:1px solid #ddd3f7;color:#3f4654;
+}
+[data-theme="light"] .k-icon-btn:hover{background:#ede9fe;border-color:#c9c2e0;}
+[data-theme="light"] .k-icon-btn-danger:hover{background:#fff1f2;border-color:rgba(225,29,72,0.4);color:#be123c;}
+[data-theme="light"] .k-detail{
+  background:#faf9fe;border:1px solid #e2e5ec;
+}
+[data-theme="light"] .k-detail-title{color:#7c3aed;}
+[data-theme="light"] .k-detail-meta{color:#6b7280;}
+[data-theme="light"] .k-detail-body{color:#1f2430;}
+[data-theme="light"] .k-add-context{
+  background:#f6f3ff;border:1px solid #ddd3f7;color:#3f4654;
+}
+[data-theme="light"] .k-add-context b{color:#6d28d9;}
+[data-theme="light"] .k-kind-nv{color:#6d28d9;background:#ede9fe;border-color:#ddd3f7;}
+[data-theme="light"] .k-kind-m{color:#7c3aed;background:#f1effa;border-color:#e0d8f7;}
+[data-theme="light"] .k-kind-p{color:#a21caf;background:#fae8ff;border-color:#f0d0f7;}
+[data-theme="light"] .k-kind-u{color:#be185d;background:#fce7f3;border-color:#f6cfe0;}
+
+/* ---------- Iestatījumi (iestatijumi.css) ---------- */
+[data-theme="light"] .cfg-tab-list{border-bottom:1px solid #e2e5ec;}
+[data-theme="light"] .cfg-tab{color:#6b7280;}
+[data-theme="light"] .cfg-tab:hover{background:#f1effa;color:#3f4654;}
+[data-theme="light"] .cfg-tab.active{background:#ede9fe;color:#1f2430;border-color:#c9c2e0;}
+[data-theme="light"] .cfg-item{
+  background:#faf9fe;border:1px solid #e6e3f0;
+}
+[data-theme="light"] .cfg-item-num{color:#7c3aed;}
+[data-theme="light"] .cfg-item-label{color:#3f4654;}
+[data-theme="light"] .cfg-item-val{
+  color:#5b6472;background:#f1effa;
+}
+[data-theme="light"] .cfg-icon-btn{color:#6b7280;}
+[data-theme="light"] .cfg-icon-btn:hover{background:#f1effa;color:#1f2430;}
+[data-theme="light"] .cfg-icon-btn-danger:hover{color:#e11d48;background:#fff1f2;}
+[data-theme="light"] .cfg-modal-backdrop{background:rgba(15,10,30,0.35);}
+[data-theme="light"] .cfg-modal-dialog{
+  background:#ffffff;border:1px solid #e2e5ec;box-shadow:0 25px 80px rgba(15,10,30,0.25);
+}
+[data-theme="light"] .cfg-modal-head{
+  background:#f7f6fc;border-bottom:1px solid #e2e5ec;
+}
+[data-theme="light"] .cfg-modal-title{color:#1f2430;}
+[data-theme="light"] .cfg-modal-close{color:#6b7280;}
+[data-theme="light"] .cfg-modal-close:hover{color:#1f2430;}
+[data-theme="light"] .cfg-modal-foot{
+  border-top:1px solid #e2e5ec;background:#faf9fe;
+}
+
+/* ---------- Klienti / profils (klienti.css) ---------- */
+[data-theme="light"] .profile-picker-sub,
+[data-theme="light"] .profile-picker-meta,
+[data-theme="light"] .profile-client-meta,
+[data-theme="light"] .profile-hero-meta,
+[data-theme="light"] .profile-stat-label,
+[data-theme="light"] .profile-info-item-label{color:#6b7280;}
+[data-theme="light"] .profile-field{color:#3f4654;}
+[data-theme="light"] .profile-client-item{
+  background:#ffffff;border:1px solid #e2e5ec;color:#1f2430;
+}
+[data-theme="light"] .profile-client-item:hover{
+  border-color:#c9c2e0;box-shadow:0 14px 34px rgba(15,10,30,0.10);
+}
+[data-theme="light"] .profile-client-item.is-active{
+  border-color:#7c3aed;background:linear-gradient(135deg,#ede9fe,#fbe9f3);
+  box-shadow:0 0 0 1px rgba(124,58,237,0.3),0 18px 40px rgba(124,58,237,0.15);
+}
+[data-theme="light"] .profile-client-name{color:#1f2430;}
+[data-theme="light"] .profile-empty{
+  border:1px dashed #d0d5dd;color:#6b7280;background:#faf9fe;
+}
+[data-theme="light"] .profile-hero-name{color:#1f2430;}
+[data-theme="light"] .profile-stat{
+  background:#faf9fe;border:1px solid #e6e3f0;
+}
+[data-theme="light"] .profile-stat-value{color:#1f2430;}
+[data-theme="light"] .profile-info-item-value{color:#1f2430;}
+[data-theme="light"] .profile-notes{border-top:1px solid #e2e5ec;}
+[data-theme="light"] .page-msg{color:#be123c;}
+
+/* ---------- Statistika (statistika.css) ---------- */
+[data-theme="light"] .main-header{background:rgba(255,255,255,0.9);border-bottom:1px solid #e2e5ec;}
+[data-theme="light"] .main-header-title,
+[data-theme="light"] .page-title,
+[data-theme="light"] .chart-title,
+[data-theme="light"] .insights-title,
+[data-theme="light"] .kpi-value,
+[data-theme="light"] .chart-fullscreen .fs-title{color:#1f2430;filter:none;}
+[data-theme="light"] .live-badge{
+  color:#15803d;background:#f0fdf4;border:1px solid rgba(34,197,94,0.3);
+}
+[data-theme="light"] .filter-bar{
+  background:#ffffff;border:1px solid #e2e5ec;box-shadow:0 18px 50px rgba(15,10,30,0.10);
+}
+[data-theme="light"] .filter-label{color:#6b7280;}
+[data-theme="light"] .filter-input,
+[data-theme="light"] .filter-select{
+  background:#ffffff;border:1px solid #d0d5dd;color:#1f2430;
+}
+[data-theme="light"] .filter-input:focus,
+[data-theme="light"] .filter-select:focus{
+  border-color:#7c3aed;box-shadow:0 0 0 4px rgba(124,58,237,0.18);background:#fff;
+}
+[data-theme="light"] .kpi-card{
+  background:#ffffff;border:1px solid #e2e5ec;box-shadow:0 16px 44px rgba(15,10,30,0.10);
+}
+[data-theme="light"] .kpi-card:hover{
+  border-color:#c9c2e0;box-shadow:0 22px 60px rgba(15,10,30,0.16);filter:none;
+}
+[data-theme="light"] .kpi-icon{
+  background:#f1effa;border:1px solid #ddd3f7;color:#7c3aed;box-shadow:none;
+}
+[data-theme="light"] .kpi-label{color:#6b7280;}
+[data-theme="light"] .kpi-delta-neutral{color:#6b7280;}
+[data-theme="light"] .chart-card{
+  background:#ffffff;border:1px solid #e2e5ec;box-shadow:0 18px 54px rgba(15,10,30,0.12);
+}
+[data-theme="light"] .chart-header{
+  background:#f7f6fc;border-bottom:1px solid #e2e5ec;
+}
+[data-theme="light"] .chart-sub{color:#6b7280;}
+[data-theme="light"] .btn-fullscreen{
+  background:#f1effa;color:#3f4654;box-shadow:none;
+}
+[data-theme="light"] .btn-fullscreen:hover{background:#ede9fe;color:#1f2430;box-shadow:0 8px 20px rgba(124,58,237,0.2);}
+[data-theme="light"] .insights-card{
+  background:#ffffff;border:1px solid #e2e5ec;box-shadow:0 18px 54px rgba(15,10,30,0.12);
+}
+[data-theme="light"] .insight-item{border-bottom:1px solid #eceef3;}
+[data-theme="light"] .insight-item div{color:#3f4654;}
+[data-theme="light"] .insight-item strong{color:#1f2430;}
+[data-theme="light"] .page-msg{
+  background:#fff1f2;border:1px solid rgba(225,29,72,0.3);color:#be123c;
+}
+[data-theme="light"] .chart-fullscreen{background:rgba(15,10,30,0.45);}
+[data-theme="light"] .chart-fullscreen .fs-wrapper{
+  background:#ffffff;border:1px solid #e2e5ec;box-shadow:0 50px 160px rgba(15,10,30,0.35);
+}
+[data-theme="light"] .chart-fullscreen .fs-header{border-bottom:1px solid #e2e5ec;}
+[data-theme="light"] .chart-fullscreen .fs-close{
+  background:#f1effa;color:#3f4654;
+}
+[data-theme="light"] .chart-fullscreen .fs-close:hover{background:#ede9fe;color:#1f2430;}
+[data-theme="light"] ::-webkit-scrollbar-track{background:#eef0f6;}
+[data-theme="light"] ::-webkit-scrollbar-thumb{background:rgba(124,58,237,0.35);}
+[data-theme="light"] ::-webkit-scrollbar-thumb:hover{background:#7c3aed;}
+
+/* ---------- Jauna nodarbība (jauna-nodarbiba.css) ---------- */
+[data-theme="light"] .cascade-hint{color:#6b7280;}
+[data-theme="light"] .step-chip{
+  background:#f6f3ff;border:1px solid #ddd3f7;color:#3f4654;
+}
+[data-theme="light"] .step-chip .step-n{background:#ede9fe;color:#6d28d9;}
+[data-theme="light"] .step-chip.is-done{
+  background:#f0fdf4;border-color:rgba(34,197,94,0.35);color:#15803d;
+}
+[data-theme="light"] .step-chip.is-done .step-n{background:#dcfce7;color:#15803d;}
+[data-theme="light"] .step-chip.is-active{
+  background:linear-gradient(135deg,#ede9fe,#fbe9f3);border-color:#a78bfa;box-shadow:0 0 0 2px rgba(124,58,237,0.12);
+}
+[data-theme="light"] .step-line{background:linear-gradient(90deg,#c9c2e0,#e6cfe0);}
+[data-theme="light"] .step-progress-text{color:#1f2430;}
+[data-theme="light"] .step-progress-bar{background:#e6e3f0;}
+
+[data-theme="light"] .sp-trigger{
+  background:#ffffff;border:1.5px solid #d0d5dd;color:#1f2430;
+}
+[data-theme="light"] .sp-trigger:hover{border-color:#c9c2e0;box-shadow:0 8px 24px rgba(15,10,30,0.10);}
+[data-theme="light"] .sp-trigger.is-locked{
+  background:#f4f5f9;border-color:#e2e5ec;color:#6b7280;
+}
+[data-theme="light"] .sp-trigger.has-value{
+  background:linear-gradient(135deg,#f6f3ff,#fdf2f8);border-color:#c9c2e0;
+}
+[data-theme="light"] .sp-trigger-text.is-placeholder{color:#6b7280;}
+[data-theme="light"] .sp-pill{
+  color:#6d28d9;background:#f1effa;border:1px solid #ddd3f7;
+}
+[data-theme="light"] .sp-chevron{color:#7c3aed;}
+[data-theme="light"] .sp-note{
+  background:#f6f3ff;border:1px solid #ddd3f7;color:#5b21b6;
+}
+[data-theme="light"] .sp-preview{
+  background:linear-gradient(135deg,#faf9fe,#fdf2f8);border:1px solid #e6e3f0;
+}
+[data-theme="light"] .sp-preview-label{color:#7c3aed;}
+[data-theme="light"] .sp-preview-text{color:#1f2430;}
+[data-theme="light"] .sp-link{color:#7c3aed;text-decoration-color:rgba(124,58,237,0.35);}
+[data-theme="light"] .sp-link:hover{color:#6d28d9;}
+
+[data-theme="light"] .sp-summary{
+  background:linear-gradient(135deg,#f6f3ff,#fdf2f8);border:1px solid #ddd3f7;box-shadow:0 12px 40px rgba(15,10,30,0.10);
+}
+[data-theme="light"] .sp-summary-head{
+  background:#f1effa;border-bottom:1px solid #ddd3f7;
+}
+[data-theme="light"] .sp-summary-head h4{color:#1f2430;}
+[data-theme="light"] .sp-sum-item{
+  background:#ffffff;border:1px solid #e6e3f0;
+}
+[data-theme="light"] .sp-sum-k{color:#7c3aed;}
+[data-theme="light"] .sp-sum-v{color:#1f2430;}
+
+[data-theme="light"] .preset-group{
+  background:#faf9fe;border:1px solid #e6e3f0;
+}
+[data-theme="light"] .form-completeness.is-missing{
+  background:#fff1f2;border-color:rgba(225,29,72,0.4);color:#be123c;
+}
+[data-theme="light"] .form-completeness.is-complete{
+  background:#f0fdf4;border-color:rgba(34,197,94,0.4);color:#15803d;
+}
+
+/* ---------- Jauna nodarbība — modālais kaskādes logs ---------- */
+[data-theme="light"] .sp-modal{background:rgba(15,10,30,0.35);}
+[data-theme="light"] .sp-modal-backdrop{background:rgba(15,10,30,0.35);}
+[data-theme="light"] .sp-modal-dialog{
+  background:#ffffff;border:1px solid #e2e5ec;box-shadow:0 30px 90px rgba(15,10,30,0.30);
+}
+[data-theme="light"] .sp-modal-head{
+  background:#f7f6fc;border-bottom:1px solid #e2e5ec;
+}
+[data-theme="light"] .sp-modal-eyebrow{color:#7c3aed;}
+[data-theme="light"] .sp-modal-title{color:#1f2430;}
+[data-theme="light"] .sp-modal-close{
+  background:#f1effa;border:1px solid #ddd3f7;color:#3f4654;
+}
+[data-theme="light"] .sp-modal-close:hover{background:#ede9fe;border-color:#c9c2e0;}
+[data-theme="light"] .sp-modal-bc{color:#3f4654;}
+[data-theme="light"] .sp-bc-sep{color:#7c3aed;}
+[data-theme="light"] .sp-search{
+  background:#ffffff;border:1.5px solid #d0d5dd;color:#1f2430;
+}
+[data-theme="light"] .sp-search::placeholder{color:#98a2b3;}
+[data-theme="light"] .sp-search:focus{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,0.18);}
+[data-theme="light"] .sp-clear{background:#f1effa;color:#3f4654;}
+[data-theme="light"] .sp-panel-meta{color:#5b6472;}
+[data-theme="light"] .sp-modal-tip{color:#6b7280;}
+[data-theme="light"] .sp-modal-foot{
+  background:#faf9fe;border-top:1px solid #e2e5ec;
+}
+[data-theme="light"] .sp-option{
+  background:#faf9fe;border:1px solid #e6e3f0;color:#1f2430;
+}
+[data-theme="light"] .sp-option:hover,
+[data-theme="light"] .sp-option:focus{
+  border-color:#c9c2e0;background:#f1effa;
+}
+[data-theme="light"] .sp-option.is-selected{
+  border-color:#f472b6;background:linear-gradient(135deg,#ede9fe,#fbe9f3);
+  box-shadow:inset 0 0 0 1px rgba(219,39,119,0.12);
+}
+[data-theme="light"] .sp-opt-n{background:#ede9fe;color:#6d28d9;}
+[data-theme="light"] .sp-option.is-selected .sp-opt-n{background:#f9a8d4;color:#9d174d;}
+[data-theme="light"] .sp-opt-text{color:#1f2430;}
+[data-theme="light"] .sp-opt-check{color:#16a34a;}
+[data-theme="light"] .sp-empty{color:#6b7280;}
+
+/* ---------- App update banner ---------- */
+[data-theme="light"] .app-update-banner-inner{
+  background:#ffffff;border:2px solid #c9c2e0;box-shadow:0 18px 60px rgba(15,10,30,0.20);
+}
+[data-theme="light"] .app-update-title{color:#1f2430;}
+[data-theme="light"] .app-update-sub{color:#3f4654;}
+
+/* ---------- Global loading ---------- */
+[data-theme="light"] .global-loading{background:rgba(255,255,255,0.92);}
+[data-theme="light"] .global-loading span{color:#1f2430;}
+[data-theme="light"] .spinner-ring{border-color:rgba(124,58,237,0.25);border-top-color:#7c3aed;}
+
+/* ---------- Mobile ---------- */
+[data-theme="light"] .mobile-menu-toggle{
+  background:#f1effa;border:1px solid #ddd3f7;color:#1f2430;
+}
+[data-theme="light"] .mobile-menu-toggle:hover{background:#ede9fe;border-color:#c9c2e0;}
+[data-theme="light"] .mobile-overlay{background:rgba(15,10,30,0.35);}
+
+/* ============================================================
+   PĀRSLĒDŽĒJA POGA (darbojas abos režīmos)
+   ============================================================ */
+.theme-toggle{
+  position:fixed;
+  top:16px;
+  right:16px;
+  z-index:2147483000;
+  width:46px;
+  height:46px;
+  border-radius:14px;
+  border:1px solid rgba(168,85,247,0.35);
+  background:rgba(139,92,246,0.14);
+  color:#e9d5ff;
+  font-size:20px;
+  line-height:1;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:background .2s,border-color .2s,transform .15s,color .2s;
+  box-shadow:0 8px 24px rgba(0,0,0,0.25);
+  backdrop-filter:blur(10px);
+}
+.theme-toggle:hover{background:rgba(168,85,247,0.26);border-color:rgba(168,85,247,0.55);transform:translateY(-1px);}
+.theme-toggle:active{transform:translateY(0) scale(0.97);}
+[data-theme="light"] .theme-toggle{
+  background:#ffffff;
+  border:1px solid #d0d5dd;
+  color:#7c3aed;
+  box-shadow:0 8px 24px rgba(15,10,30,0.12);
+}
+[data-theme="light"] .theme-toggle:hover{background:#f6f3ff;border-color:#c9c2e0;}
+@media(max-width:640px){
+  .theme-toggle{top:10px;right:10px;width:40px;height:40px;font-size:18px;border-radius:12px;}
+}
