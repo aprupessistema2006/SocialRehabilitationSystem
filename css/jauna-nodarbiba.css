@@ -54,7 +54,6 @@ body.sp-modal-open{overflow:hidden;}
   padding:24px;
   pointer-events:none;
   background:rgba(8,5,20,.72);
-  backdrop-filter:blur(8px);
 }
 .sp-modal[hidden]{display:none;}
 .sp-modal-backdrop{
@@ -71,6 +70,7 @@ body.sp-modal-open{overflow:hidden;}
   min-height:clamp(360px,70vh,420px);
   display:flex;
   flex-direction:column;
+  margin:auto;
   border-radius:22px;
   border:1px solid rgba(168,85,247,.38);
   background:linear-gradient(180deg,rgba(27,20,52,.99),rgba(14,10,28,.995));

@@ -59,8 +59,9 @@ async function initJauna(){
 function initCascadePickers(){
   SP.nv.items = spState.k ? (spState.k.nodarbibu_veidi||[]).filter(function(x){return x.aktivs!==false;}) : [];
   SP_ORDER.forEach(function(k){ bindPicker(k); });
-  var modal=byId('spModal');
-  if(modal){ modal.addEventListener('click', function(e){ if(e.target && e.target.getAttribute('data-modal-close')) closePicker(spState.open); }); }
+  var modalBackdrop=byId('spModalBackdrop');
+  var modalDialog=byId('spModalDialog');
+  if(modalDialog){ modalDialog.addEventListener('click', function(e){ if(e.target && e.target.getAttribute('data-modal-close')) closePicker(spState.open); }); }
   var ms=byId('spModalSearch'); if(ms){ ms.addEventListener('input', function(){ if(spState.open){ SP[spState.open].search=ms.value||''; renderList(spState.open); } }); }
   var mc=byId('spModalClear'); if(mc){ mc.addEventListener('click', function(){ if(spState.open){ SP[spState.open].search=''; if(ms){ms.value=''; ms.focus();} renderList(spState.open); } }); }
   ['spModalClose','spModalCancel'].forEach(function(id){ var b=byId(id); if(b) b.addEventListener('click', function(){ closePicker(spState.open); }); });
@@ -142,16 +143,31 @@ function initModalDragResize(){
     dialog.style.transform = 'none';
   }
 
-  function centerDialog(){
+  // Global centering function for use by openPicker
+  window.centerModalDialog = function centerDialog(){
+    var d = document.querySelector('.sp-modal-dialog');
+    if(!d) return;
     var vpW = window.innerWidth;
     var vpH = window.innerHeight;
-    var rect = dialog.getBoundingClientRect();
+    var rect = d.getBoundingClientRect();
     var w = rect.width;
     var h = rect.height;
     if(!w || !h) return;
     var x = (vpW - w) / 2;
     var y = (vpH - h) / 2;
-    applyDialogGeometry(x, y, w, h);
+    console.log('[centerModalDialog] vp:', vpW, 'x', vpH, 'modal:', w, 'x', h, '-> x:', x, 'y:', y);
+    d.style.left = Math.round(x) + 'px';
+    d.style.top = Math.round(y) + 'px';
+    d.style.width = Math.round(w) + 'px';
+    d.style.height = Math.round(h) + 'px';
+    d.style.maxWidth = 'none';
+    d.style.maxHeight = 'none';
+    d.style.margin = '0';
+    d.style.transform = 'none';
+  };
+
+  function centerDialog(){
+    window.centerModalDialog();
   }
 
   function onDragStart(e){
@@ -287,22 +303,7 @@ function initModalDragResize(){
   document.addEventListener('touchcancel', onDragEnd);
   document.addEventListener('touchcancel', onResizeEnd);
 
-  window.addEventListener('resize', function(){
-    if(spState.open && !spModalState.isDragging && !spModalState.isResizing){
-      centerDialog();
-    }
-  });
-
-  var originalOpenPicker = openPicker;
-  openPicker = function(k){
-    originalOpenPicker(k);
-    requestAnimationFrame(function(){
-      requestAnimationFrame(function(){
-        centerDialog();
-      });
-    });
-  };
-}
+  }
 
 function triggerId(k){ return 'spTrigger'+cap(k); }
 function cap(k){ return k==='nv'?'Nv':k.charAt(0).toUpperCase()+k.slice(1); }
@@ -314,18 +315,29 @@ function focusOrOpen(k){ if(byId(triggerId(k)).classList.contains('is-locked')) 
 function openPicker(k){
   if(!k) return; var trig=byId(triggerId(k)); if(!trig || trig.classList.contains('is-locked')) return;
   spState.open=k; SP[k].search='';
-  var modal=byId('spModal'); if(!modal) return;
+  var modalWrapper=byId('spModal'); if(!modalWrapper) return;
+  var modal=byId('spModalDialog');
+  var backdrop=byId('spModalBackdrop');
   byId('spModalEyebrow').textContent=SP[k].eyebrow||'Kaskādes izvēle';
   byId('spModalTitle').textContent=SP[k].title||'Izvēle';
   var bc=byId('spModalBc'); bc.innerHTML=renderBreadcrumbHtml(k); bc.style.display=bc.innerHTML?'':'none';
   var ms=byId('spModalSearch'); if(ms){ ms.value=''; ms.placeholder=SP[k].searchPh||'Meklēt...'; }
   renderModalList(k);
-  modal.hidden=false; modal.setAttribute('aria-hidden','false'); document.body.classList.add('sp-modal-open');
+  modalWrapper.hidden=false; modalWrapper.setAttribute('aria-hidden','false');
+  modal.hidden=false; modal.removeAttribute('hidden'); modal.setAttribute('aria-hidden','false');
+  if(backdrop){ backdrop.hidden=false; backdrop.removeAttribute('hidden'); backdrop.setAttribute('aria-hidden','false'); }
+  document.body.classList.add('sp-modal-open');
+  // Flexbox handles centering automatically - no manual positioning needed
   setTimeout(function(){ if(ms) ms.focus(); }, 40);
 }
 function closePicker(k){
   if(!spState.open && !k) return; var ok=spState.open; spState.open=null;
-  var modal=byId('spModal'); if(modal){ modal.hidden=true; modal.setAttribute('aria-hidden','true'); }
+  var modalWrapper=byId('spModal');
+  var modal=byId('spModalDialog');
+  var backdrop=byId('spModalBackdrop');
+  if(modalWrapper){ modalWrapper.hidden=true; modalWrapper.setAttribute('aria-hidden','true'); }
+  if(modal){ modal.hidden=true; modal.setAttribute('aria-hidden','true'); }
+  if(backdrop){ backdrop.hidden=true; backdrop.setAttribute('aria-hidden','true'); }
   document.body.classList.remove('sp-modal-open');
   var dialog = document.querySelector('.sp-modal-dialog');
   if(dialog){
@@ -365,7 +377,7 @@ function clearFrom(k, includeSelf){
 function onSelect(k, item, isAuto){
   spState.sel[k]={id:item.id, text:item.nosaukums};
   var hv=byId(SP[k].val); if(hv) hv.value=item.nosaukums;
-  SP[k].auto=!!isAuto; var justOpen=spState.open; spState.open=null; var modal=byId('spModal'); if(modal){modal.hidden=true; modal.setAttribute('aria-hidden','true');} document.body.classList.remove('sp-modal-open');
+  SP[k].auto=!!isAuto; var justOpen=spState.open; spState.open=null; var modal=byId('spModalDialog'); if(modal){modal.hidden=true; modal.setAttribute('aria-hidden','true');} var backdrop=byId('spModalBackdrop'); if(backdrop){backdrop.hidden=true; backdrop.setAttribute('aria-hidden','true');} document.body.classList.remove('sp-modal-open');
   clearFrom(k, false);
   var idx=SP_ORDER.indexOf(k);
     if(idx < SP_ORDER.length-1){

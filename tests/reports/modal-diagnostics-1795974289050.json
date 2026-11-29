@@ -1,0 +1,85 @@
+{
+  "timestamp": 1795974289050,
+  "maxDeviationPx": 1,
+  "results": [
+    {
+      "viewport": {
+        "name": "3840x2160",
+        "width": 3840,
+        "height": 2160
+      },
+      "timestamp": "2026-11-29T17:45:02.536Z",
+      "screen": {
+        "screen": {
+          "width": 3840,
+          "height": 2160,
+          "availWidth": 3840,
+          "availHeight": 2160,
+          "devicePixelRatio": 1
+        },
+        "window": {
+          "innerWidth": 3840,
+          "innerHeight": 2160,
+          "outerWidth": 3840,
+          "outerHeight": 2160
+        },
+        "document": {
+          "clientWidth": 3840,
+          "clientHeight": 2160
+        }
+      },
+      "deviation": {
+        "viewportCenter": {
+          "x": 1920,
+          "y": 1080
+        },
+        "modalCenter": {
+          "x": 1920,
+          "y": 1079.9921875
+        },
+        "horizontalDeviation": 0,
+        "verticalDeviation": -0.01,
+        "withinViewport": true,
+        "modal": {
+          "x": 1430,
+          "y": 851.546875,
+          "top": 851.546875,
+          "right": 2410,
+          "bottom": 1308.4375,
+          "left": 1430,
+          "width": 980,
+          "height": 456.890625
+        }
+      },
+      "centeringPass": true,
+      "boundsPass": true,
+      "drag": {
+        "success": false,
+        "initialPosition": {
+          "x": 1430,
+          "y": 851.546875
+        },
+        "finalPosition": {
+          "x": 3060,
+          "y": 1853.5
+        },
+        "moved": true,
+        "withinBounds": false
+      },
+      "resize": {
+        "success": true,
+        "initialSize": {
+          "width": 980,
+          "height": 456.890625
+        },
+        "finalSize": {
+          "width": 980,
+          "height": 557
+        },
+        "resized": true,
+        "withinLimits": true
+      },
+      "screenshot": "modal-3840x2160-1795974292903.png"
+    }
+  ]
+}

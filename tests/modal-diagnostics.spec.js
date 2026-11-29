@@ -43,7 +43,7 @@ async function getScreenInfo(page) {
 
 async function getModalMetrics(page) {
   return await page.evaluate(() => {
-    const dialog = document.querySelector('.sp-modal-dialog');
+    const dialog = document.querySelector('#spModalDialog');
     if (!dialog) return null;
     const rect = dialog.getBoundingClientRect();
     return {
@@ -79,31 +79,311 @@ async function calculateDeviation(page, viewportWidth, viewportHeight) {
 }
 
 async function handleAccessPage(page) {
-  const passwordInput = page.locator('textbox[name="Kopējā piekļuves parole"], input[placeholder="Ievadiet paroli"], input[type="password"]').first();
-  const continueBtn = page.locator('button:has-text("Turpināt"), button:has-text("Continue")').first();
+  // Wait for the access page to fully load
+  await page.waitForTimeout(3000);
   
-  if (ACCESS_PASSWORD && await passwordInput.isVisible({ timeout: 3000 }).catch(() => false)) {
-    await passwordInput.fill(ACCESS_PASSWORD);
-    await continueBtn.click();
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(1000);
+  // Check for iframes
+  const frames = page.frames();
+  console.log('Number of frames:', frames.length);
+  
+  // Try to find select element directly and interact even if not "visible"
+  const selectEl = page.locator('select').first();
+  const selectCount = await selectEl.count();
+  console.log('Select element count:', selectCount);
+  
+  const continueBtnEmp = page.locator('button:has-text("Turpināt")').first();
+  
+  if (selectCount > 0) {
+    console.log('Using select element access (force)');
+    // Use JavaScript to set value since element is hidden
+    await page.evaluate(() => {
+      const select = document.querySelector('select');
+      if (select) {
+        select.value = 'D001';
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+    console.log('Selected employee via JS');
+    await continueBtnEmp.click();
+    console.log('Clicked continue after employee selection');
+    
+    // Wait for navigation or password page
+    try {
+      await page.waitForLoadState('networkidle', { timeout: 10000 });
+    } catch (e) {
+      console.log('waitForLoadState timeout, continuing...');
+    }
+    await page.waitForTimeout(2000);
+    
+    // Check if we're now on password page
+    const passwordInput = page.locator('textbox[name="Kopējā piekļuves parole"], input[placeholder="Ievadiet paroli"], input[type="password"]').first();
+    const pwdVisible = await passwordInput.isVisible({ timeout: 5000 }).catch(() => false);
+    console.log('Password page visible:', pwdVisible);
+    
+    if (pwdVisible && ACCESS_PASSWORD) {
+      console.log('Entering shared password');
+      await passwordInput.fill(ACCESS_PASSWORD);
+      console.log('Password filled');
+      await continueBtnEmp.click();
+      console.log('Clicked continue after password');
+      try {
+        await page.waitForLoadState('networkidle', { timeout: 10000 });
+      } catch (e) {
+        console.log('waitForLoadState timeout after password, continuing...');
+      }
+      await page.waitForTimeout(2000);
+    }
+    return;
   }
+  
+  // Try combobox by role
+  const employeeSelect = page.getByRole('combobox', { name: 'Izvēlieties darbinieku' }).first();
+  const empCount = await employeeSelect.count();
+  console.log('Combobox count:', empCount);
+  
+  if (empCount > 0) {
+    console.log('Using combobox role access');
+    await employeeSelect.click();
+    await page.waitForTimeout(500);
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(100);
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(100);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(500);
+    await continueBtnEmp.click();
+    try {
+      await page.waitForLoadState('networkidle', { timeout: 10000 });
+    } catch (e) {
+      console.log('waitForLoadState timeout, continuing...');
+    }
+    await page.waitForTimeout(2000);
+    
+    // Check for password page
+    const passwordInput = page.locator('textbox[name="Kopējā piekļuves parole"], input[placeholder="Ievadiet paroli"], input[type="password"]').first();
+    const pwdVisible = await passwordInput.isVisible({ timeout: 5000 }).catch(() => false);
+    if (pwdVisible && ACCESS_PASSWORD) {
+      console.log('Entering shared password');
+      await passwordInput.fill(ACCESS_PASSWORD);
+      await continueBtnEmp.click();
+      try {
+        await page.waitForLoadState('networkidle', { timeout: 10000 });
+      } catch (e) {
+        console.log('waitForLoadState timeout after password, continuing...');
+      }
+      await page.waitForTimeout(2000);
+    }
+    return;
+  }
+  
+  // Try generic combobox role
+  const genericCombo = page.getByRole('combobox').first();
+  const genCount = await genericCombo.count();
+  console.log('Generic combobox count:', genCount);
+  
+  if (genCount > 0) {
+    console.log('Using generic combobox access');
+    await genericCombo.click();
+    await page.waitForTimeout(500);
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(100);
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(100);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(500);
+    await continueBtnEmp.click();
+    try {
+      await page.waitForLoadState('networkidle', { timeout: 10000 });
+    } catch (e) {
+      console.log('waitForLoadState timeout, continuing...');
+    }
+    await page.waitForTimeout(2000);
+    
+    // Check for password page
+    const passwordInput = page.locator('textbox[name="Kopējā piekļuves parole"], input[placeholder="Ievadiet paroli"], input[type="password"]').first();
+    const pwdVisible = await passwordInput.isVisible({ timeout: 5000 }).catch(() => false);
+    if (pwdVisible && ACCESS_PASSWORD) {
+      console.log('Entering shared password');
+      await passwordInput.fill(ACCESS_PASSWORD);
+      await continueBtnEmp.click();
+      try {
+        await page.waitForLoadState('networkidle', { timeout: 10000 });
+      } catch (e) {
+        console.log('waitForLoadState timeout after password, continuing...');
+      }
+      await page.waitForTimeout(2000);
+    }
+    return;
+  }
+  
+  // If we reach here, we couldn't find employee selection - this is unexpected for the live site
+  throw new Error('Could not find employee selection on access page');
 }
 
 async function openActivityPicker(page) {
+  // Capture console logs
+  page.on('console', msg => console.log('PAGE LOG:', msg.text()));
+  page.on('pageerror', err => console.log('PAGE ERROR:', err.message));
+
+  // Intercept API calls to prevent auth redirect
+  await page.route('**/macros/s/**', async route => {
+    const request = route.request();
+    const postData = request.postData();
+    let action = 'unknown';
+    if (postData) {
+      try {
+        const params = new URLSearchParams(postData);
+        const data = JSON.parse(params.get('data') || '{}');
+        action = data.action || 'unknown';
+      } catch (e) {}
+    }
+    console.log('Intercepted API call:', action);
+    
+    // Return mock success response for all API calls
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true, iestatijumi: {}, klienti: [], kaskade: [] })
+    });
+  });
+  
+  // Also handle other potential API endpoints
+  await page.route('**/api/**', async route => {
+    console.log('Intercepted API call:', route.request().url());
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true, iestatijumi: {}, klienti: [], kaskade: [] })
+    });
+  });
+  
+  // Set up auth in localStorage
+  await page.goto(`${BASE_URL}/`);
+  await page.waitForLoadState('networkidle');
+  
+  await page.evaluate(() => {
+    localStorage.setItem('srs_access_token', 'test-token');
+    localStorage.setItem('currentUser', JSON.stringify({
+      id: 'D001',
+      vards: 'Dāvis Strazds',
+      role: 'ADMIN',
+      active: true
+    }));
+  });
+  
+  // Now navigate to target page
   await page.goto(`${BASE_URL}/pages/jauna-nodarbiba.html`);
   await page.waitForLoadState('networkidle');
-  await handleAccessPage(page);
+  await page.waitForTimeout(1000);
+  
+  // Check if page loaded correctly
+  const pageLoaded = await page.evaluate(() => {
+    return {
+      hasTrigger: !!document.querySelector('#spTriggerNv'),
+      hasModalWrapper: !!document.querySelector('#spModal'),
+      hasModalDialog: !!document.querySelector('#spModalDialog'),
+      spState: typeof spState,
+      initJauna: typeof initJauna,
+    };
+  });
+  console.log('PAGE LOADED:', JSON.stringify(pageLoaded, null, 2));
+
   await page.waitForSelector('#spTriggerNv', { state: 'visible', timeout: 15000 });
   await page.click('#spTriggerNv');
-  await page.waitForSelector('.sp-modal:not([hidden])', { state: 'visible', timeout: 5000 });
-  await page.waitForSelector('.sp-modal-dialog', { state: 'visible', timeout: 5000 });
+  
+  // Wait a bit and check modal state
+  await page.waitForTimeout(500);
+  const modalState = await page.evaluate(() => {
+    const wrapper = document.querySelector('#spModal');
+    const dialog = document.querySelector('#spModalDialog');
+    const backdrop = document.querySelector('#spModalBackdrop');
+    return {
+      wrapperHidden: wrapper ? wrapper.hidden : 'no wrapper',
+      wrapperAriaHidden: wrapper ? wrapper.getAttribute('aria-hidden') : 'no wrapper',
+      dialogHidden: dialog ? dialog.hidden : 'no dialog',
+      dialogAriaHidden: dialog ? dialog.getAttribute('aria-hidden') : 'no dialog',
+      backdropHidden: backdrop ? backdrop.hidden : 'no backdrop',
+      bodyClass: document.body.className,
+    };
+  });
+  console.log('MODAL STATE AFTER CLICK:', JSON.stringify(modalState, null, 2));
+  
+  await page.waitForSelector('#spModalDialog:not([hidden])', { state: 'visible', timeout: 5000 });
+  await page.waitForSelector('#spModalBackdrop:not([hidden])', { state: 'visible', timeout: 5000 });
+  
+  // Debug: check computed styles after modal opens
+  const debugInfo = await page.evaluate(() => {
+    const wrapper = document.querySelector('#spModal');
+    const dialog = document.querySelector('#spModalDialog');
+    if (!dialog) return { error: 'Dialog not found' };
+    const dialogRect = dialog.getBoundingClientRect();
+    const dialogStyle = window.getComputedStyle(dialog);
+    const wrapperRect = wrapper ? wrapper.getBoundingClientRect() : null;
+    const wrapperStyle = wrapper ? window.getComputedStyle(wrapper) : null;
+    const bodyStyle = window.getComputedStyle(document.body);
+    const htmlStyle = window.getComputedStyle(document.documentElement);
+    // Check parent of wrapper
+    const wrapperParent = wrapper ? wrapper.parentElement : null;
+    const wrapperParentTag = wrapperParent ? wrapperParent.tagName : null;
+    const wrapperParentClass = wrapperParent ? wrapperParent.className : null;
+    const wrapperParentId = wrapperParent ? wrapperParent.id : null;
+    return {
+      html: {
+        transform: htmlStyle.transform,
+        filter: htmlStyle.filter,
+        perspective: htmlStyle.perspective,
+        overflow: htmlStyle.overflow,
+        willChange: htmlStyle.willChange,
+      },
+      body: {
+        transform: bodyStyle.transform,
+        filter: bodyStyle.filter,
+        perspective: bodyStyle.perspective,
+        overflow: bodyStyle.overflow,
+        position: bodyStyle.position,
+        willChange: bodyStyle.willChange,
+      },
+      wrapper: wrapper ? {
+        display: wrapperStyle.display,
+        position: wrapperStyle.position,
+        left: wrapperStyle.left,
+        top: wrapperStyle.top,
+        right: wrapperStyle.right,
+        bottom: wrapperStyle.bottom,
+        width: wrapperStyle.width,
+        height: wrapperStyle.height,
+        padding: wrapperStyle.padding,
+        justifyContent: wrapperStyle.justifyContent,
+        alignItems: wrapperStyle.alignItems,
+        rect: wrapperRect ? { left: wrapperRect.left, top: wrapperRect.top, width: wrapperRect.width, height: wrapperRect.height } : null,
+        parent: {
+          tag: wrapperParentTag,
+          class: wrapperParentClass,
+          id: wrapperParentId
+        }
+      } : null,
+      dialog: {
+        left: dialogStyle.left,
+        top: dialogStyle.top,
+        width: dialogStyle.width,
+        height: dialogStyle.height,
+        position: dialogStyle.position,
+        transform: dialogStyle.transform,
+        margin: dialogStyle.margin,
+        rect: { left: dialogRect.left, top: dialogRect.top, width: dialogRect.width, height: dialogRect.height }
+      },
+      viewport: { width: window.innerWidth, height: window.innerHeight }
+    };
+  });
+  console.log('DEBUG after modal open:', JSON.stringify(debugInfo, null, 2));
+  
   await page.waitForTimeout(300);
 }
 
 async function closeModal(page) {
-  await page.click('#spModalClose');
-  await page.waitForSelector('.sp-modal[hidden]', { state: 'attached', timeout: 3000 });
+  await page.waitForTimeout(200);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#spModalDialog[hidden]', { state: 'attached', timeout: 3000 });
 }
 
 async function testDrag(page, viewportWidth, viewportHeight) {

@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+  <meta charset="UTF-8">
+  <title>Modāla loga diagnostikas pārskats</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; padding: 20px; background: #0f0a1e; color: #f8fafc; }
+    h1 { color: #c084fc; }
+    .summary { background: rgba(139,92,246,.15); border: 1px solid rgba(168,85,247,.3); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    .test-case { background: rgba(15,10,30,.8); border: 1px solid rgba(168,85,247,.2); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+    .pass { border-left: 4px solid #22c55e; }
+    .fail { border-left: 4px solid #f43f5e; }
+    .metric { display: inline-block; background: rgba(168,85,247,.1); border-radius: 6px; padding: 8px 12px; margin: 4px; font-family: monospace; }
+    .deviation-ok { color: #22c55e; }
+    .deviation-fail { color: #f43f5e; font-weight: bold; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid rgba(168,85,247,.15); }
+    th { color: #c084fc; }
+    img { max-width: 100%; border-radius: 8px; border: 1px solid rgba(168,85,247,.2); margin-top: 10px; }
+    .error { color: #f43f5e; background: rgba(244,63,94,.1); padding: 10px; border-radius: 8px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>📊 Modāla loga diagnostikas pārskats</h1>
+  <p>Ģenerēts: 29.11.2026. 19:29:24</p>
+  <div class="summary">
+    <h2>Kopsavilkums</h2>
+    <p>Kopējie testi: 1</p>
+    <p>Veiksmīgi: 0</p>
+    <p>Neveiksmīgi: 1</p>
+  </div>
+  
+    <div class="test-case fail">
+      <h3>1366x768 (1366×768)</h3>
+      <div class="metric">Viewport: 1366×768</div>
+      <div class="metric">Modal: 980×457</div>
+      <div class="metric">Modal Center: 823.0, 515.8</div>
+      <div class="metric">Viewport Center: 683.0, 384.0</div>
+      <div class="metric">
+        Horizontal Deviation: <span class="deviation-fail">140.00px</span>
+      </div>
+      <div class="metric">
+        Vertical Deviation: <span class="deviation-fail">131.80px</span>
+      </div>
+      <div class="metric">Within Viewport: ✅</div>
+      <div class="metric">Centering: ❌ FAIL</div>
+      <div class="metric">Bounds: ✅ PASS</div>
+      <div class="metric">Drag: ❌</div>
+      <div class="metric">Resize: ✅</div>
+      
+      <img src="screenshots/modal-1366x768-1795973368215.png" alt="Screenshot">
+    </div>
+  
+</body>
+</html>
+  

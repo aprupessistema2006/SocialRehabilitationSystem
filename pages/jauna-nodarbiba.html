@@ -69,12 +69,34 @@
   </div>
 </div>
 
+<div class="form-section"><div class="form-section-header"><h3 class="form-section-title">Nodarbības apraksts</h3></div><div class="form-section-body">
+<div class="preset-group">
+  <label class="form-label" for="activityPreset">Saglabātas atbildes / predloġi</label>
+  <select id="activityPreset" class="form-select"><option value="">Izvēlieties saglabāto...</option></select>
+  <input type="text" id="newPresetName" class="form-input" placeholder="Jauns nosaukums...">
+  <div class="preset-actions"><button type="button" class="btn btn-secondary" id="savePresetBtn">Saglabā kā jaunu</button><button type="button" class="btn btn-secondary" id="clearPresetBtn">Notīrīt laukus</button></div>
+</div>
+<div class="form-group form-group-full"><label class="form-label" for="reflection">Refleksija</label><select id="reflection" class="form-select"></select></div>
+<div class="form-group form-group-full"><label class="form-label" for="motivation">Klienta sadarbība un motivācija</label><select id="motivation" class="form-select"></select></div>
+<div class="form-group form-group-full"><label class="form-label" for="process">Nodarbības gaita</label><select id="process" class="form-select"></select></div>
+<div class="form-group"><label class="form-label" for="mood">Klienta garastāvoklis</label><select id="mood" class="form-select"></select></div>
+<div class="form-group"><label class="form-label" for="evaluation">Nodarbības vērtējums</label><select id="evaluation" class="form-select"></select></div>
+<div class="form-group"><label class="form-label" for="implementation">Pēc apmācību programmas tika pildīts</label><select id="implementation" class="form-select"></select></div>
+<div class="form-group form-group-full"><label class="form-label" for="comment">Komentārs/piezīme</label><textarea id="comment" class="form-textarea" rows="2"></textarea></div>
+</div></div>
+<div id="formAlert" class="alert" style="display:none;"></div>
+<div class="form-actions"><button type="submit" class="btn btn-primary">Saglabāt</button><button type="button" class="btn btn-secondary" id="clearForm">Notīrīt formu</button><a href="sakums.html" class="btn btn-secondary">Atcelt</a></div>
+</form>
+</div></div>
+  </div>
+</div>
+</div>
 <div class="sp-modal" id="spModal" hidden aria-hidden="true">
-  <div class="sp-modal-backdrop" data-modal-close="1"></div>
-  <div class="sp-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="spModalTitle">
+  <div class="sp-modal-backdrop" id="spModalBackdrop"></div>
+  <div class="sp-modal-dialog" id="spModalDialog" role="dialog" aria-modal="true" aria-labelledby="spModalTitle" hidden>
     <div class="sp-modal-head">
       <div class="sp-modal-head-top">
-        <div><div class="sp-modal-eyebrow" id="spModalEyebrow">Kaskādes izvēle</div><h3 class="sp-modal-title" id="spModalTitle">Izvēle</h3></div>
+        <div><div class="sp-modal-eyebrow" id="spModalEyebrow">Kaskādes izvēle</div><h3 class="sp-modal-title" id="spModalTitle">Izvēle</div>
         <button type="button" class="sp-modal-close" id="spModalClose" aria-label="Aizvērt">×</button>
       </div>
       <div class="sp-bc sp-modal-bc" id="spModalBc"></div>
@@ -95,28 +117,9 @@
     <div class="sp-modal-resize sp-resize-se" aria-hidden="true"></div>
   </div>
 </div>
-</div></div>
-<div class="form-section"><div class="form-section-header"><h3 class="form-section-title">Nodarbības apraksts</h3></div><div class="form-section-body">
-<div class="preset-group">
-  <label class="form-label" for="activityPreset">Saglabātas atbildes / predloġi</label>
-  <select id="activityPreset" class="form-select"><option value="">Izvēlieties saglabāto...</option></select>
-  <input type="text" id="newPresetName" class="form-input" placeholder="Jauns nosaukums...">
-  <div class="preset-actions"><button type="button" class="btn btn-secondary" id="savePresetBtn">Saglabā kā jaunu</button><button type="button" class="btn btn-secondary" id="clearPresetBtn">Notīrīt laukus</button></div>
-</div>
-<div class="form-group form-group-full"><label class="form-label" for="reflection">Refleksija</label><select id="reflection" class="form-select"></select></div>
-<div class="form-group form-group-full"><label class="form-label" for="motivation">Klienta sadarbība un motivācija</label><select id="motivation" class="form-select"></select></div>
-<div class="form-group form-group-full"><label class="form-label" for="process">Nodarbības gaita</label><select id="process" class="form-select"></select></div>
-<div class="form-group"><label class="form-label" for="mood">Klienta garastāvoklis</label><select id="mood" class="form-select"></select></div>
-<div class="form-group"><label class="form-label" for="evaluation">Nodarbības vērtējums</label><select id="evaluation" class="form-select"></select></div>
-<div class="form-group"><label class="form-label" for="implementation">Pēc apmācību programmas tika pildīts</label><select id="implementation" class="form-select"></select></div>
-<div class="form-group form-group-full"><label class="form-label" for="comment">Komentārs/piezīme</label><textarea id="comment" class="form-textarea" rows="2"></textarea></div>
-</div></div>
-<div id="formAlert" class="alert" style="display:none;"></div>
-<div class="form-actions"><button type="submit" class="btn btn-primary">Saglabāt</button><button type="button" class="btn btn-secondary" id="clearForm">Notīrīt formu</button><a href="sakums.html" class="btn btn-secondary">Atcelt</a></div>
-</form>
-</div><footer class="app-footer">Sociālās rehabilitācijas sistēma | Versija <span class="app-version-num"></span></footer></main></div>
 <script src="../js/config.js?v=2.0.11"></script>
 <script>
 (function(){var v=(typeof APP_VERSION!=='undefined'?APP_VERSION:(localStorage.getItem('srs_app_version')||Date.now()));var s=['../js/api.js','../js/version.js','../js/layout.js','../js/jauna-nodarbiba.js'];for(var i=0;i<s.length;i++)document.write('<script src="'+s[i]+'?v='+encodeURIComponent(v)+'"><\/script>');})();
-</script></body></html>
+</script>
+</body></html>
 

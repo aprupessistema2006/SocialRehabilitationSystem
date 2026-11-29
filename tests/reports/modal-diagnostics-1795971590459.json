@@ -1,0 +1,85 @@
+{
+  "timestamp": 1795971590459,
+  "maxDeviationPx": 1,
+  "results": [
+    {
+      "viewport": {
+        "name": "1366x768",
+        "width": 1366,
+        "height": 768
+      },
+      "timestamp": "2026-11-29T16:59:58.374Z",
+      "screen": {
+        "screen": {
+          "width": 1366,
+          "height": 768,
+          "availWidth": 1366,
+          "availHeight": 768,
+          "devicePixelRatio": 1
+        },
+        "window": {
+          "innerWidth": 1366,
+          "innerHeight": 768,
+          "outerWidth": 1366,
+          "outerHeight": 768
+        },
+        "document": {
+          "clientWidth": 1366,
+          "clientHeight": 768
+        }
+      },
+      "deviation": {
+        "viewportCenter": {
+          "x": 683,
+          "y": 384
+        },
+        "modalCenter": {
+          "x": 915,
+          "y": 455.5
+        },
+        "horizontalDeviation": 232,
+        "verticalDeviation": 71.5,
+        "withinViewport": false,
+        "modal": {
+          "x": 440,
+          "y": 234,
+          "top": 234,
+          "right": 1390,
+          "bottom": 677,
+          "left": 440,
+          "width": 950,
+          "height": 443
+        }
+      },
+      "centeringPass": false,
+      "boundsPass": false,
+      "drag": {
+        "success": false,
+        "initialPosition": {
+          "x": 440,
+          "y": 234
+        },
+        "finalPosition": {
+          "x": 636,
+          "y": 384
+        },
+        "moved": true,
+        "withinBounds": false
+      },
+      "resize": {
+        "success": false,
+        "initialSize": {
+          "width": 950,
+          "height": 443
+        },
+        "finalSize": {
+          "width": 950,
+          "height": 443
+        },
+        "resized": false,
+        "withinLimits": true
+      },
+      "screenshot": "modal-1366x768-1795971593782.png"
+    }
+  ]
+}
