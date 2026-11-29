@@ -313,7 +313,7 @@ function bindPicker(k){
 function focusOrOpen(k){ if(byId(triggerId(k)).classList.contains('is-locked')) return; openPicker(k); }
 function openPicker(k){
   if(!k) return; var trig=byId(triggerId(k)); if(!trig || trig.classList.contains('is-locked')) return;
-  console.log('openPicker called for:', k, 'trigger locked:', trig.classList.contains('is-locked'));
+  console.log('openPicker called for:', k, 'trigger locked:', trig.classList.contains('is-locked'), 'spState.open before:', spState.open);
   spState.open=k; SP[k].search='';
   var modalWrapper=byId('spModal'); if(!modalWrapper) return;
   var modal=byId('spModalDialog');
@@ -328,7 +328,7 @@ function openPicker(k){
   if(backdrop){ backdrop.hidden=false; backdrop.removeAttribute('hidden'); backdrop.setAttribute('aria-hidden','false'); }
   document.body.classList.add('sp-modal-open');
   // Flexbox handles centering automatically - no manual positioning needed
-  setTimeout(function(){ if(ms) ms.focus(); }, 40);
+  setTimeout(function(){ if(ms) ms.focus(); console.log('openPicker done, spState.open after:', spState.open); }, 40);
 }
 function closePicker(k){
   console.log('closePicker called, spState.open:', spState.open, 'k:', k);
@@ -376,9 +376,12 @@ function clearFrom(k, includeSelf){
 }
 
 function onSelect(k, item, isAuto){
+  console.log('onSelect:', k, item.id, 'isAuto:', isAuto, 'spState.open before:', spState.open);
   spState.sel[k]={id:item.id, text:item.nosaukums};
   var hv=byId(SP[k].val); if(hv) hv.value=item.nosaukums;
-  SP[k].auto=!!isAuto; var justOpen=spState.open; spState.open=null; var modal=byId('spModalDialog'); if(modal){modal.hidden=true; modal.setAttribute('aria-hidden','true');} var backdrop=byId('spModalBackdrop'); if(backdrop){backdrop.hidden=true; backdrop.setAttribute('aria-hidden','true');} document.body.classList.remove('sp-modal-open');
+  SP[k].auto=!!isAuto;
+  var justOpen=spState.open;
+  // Don't clear spState.open here - let openPicker overwrite it
   clearFrom(k, false);
   var idx=SP_ORDER.indexOf(k);
     if(idx < SP_ORDER.length-1){
@@ -397,6 +400,11 @@ function onSelect(k, item, isAuto){
       }
     } else {
     renderAllPickers(); updateSummary(); updateStepper();
+    // Last step - close modal
+    spState.open=null;
+    var modal=byId('spModalDialog'); if(modal){modal.hidden=true; modal.setAttribute('aria-hidden','true');}
+    var backdrop=byId('spModalBackdrop'); if(backdrop){backdrop.hidden=true; backdrop.setAttribute('aria-hidden','true');}
+    document.body.classList.remove('sp-modal-open');
   }
   if(justOpen){ var t=byId(triggerId(justOpen)); if(t) t.focus(); }
 }
