@@ -315,6 +315,7 @@ function bindPicker(k){
 function focusOrOpen(k){ if(byId(triggerId(k)).classList.contains('is-locked')) return; openPicker(k); }
 function openPicker(k){
   if(!k) return; var trig=byId(triggerId(k)); if(!trig || trig.classList.contains('is-locked')) return;
+  console.log('openPicker called for:', k, 'trigger locked:', trig.classList.contains('is-locked'));
   spState.open=k; SP[k].search='';
   var modalWrapper=byId('spModal'); if(!modalWrapper) return;
   var modal=byId('spModalDialog');
