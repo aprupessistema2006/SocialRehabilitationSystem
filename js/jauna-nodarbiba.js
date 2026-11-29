@@ -11,6 +11,39 @@ var SP_LEAVE_MSG='Nodarbība nav saglabāta. Vai esi pārliecināts, ka vēlies 
 function markDirty(){ spFormDirty=true; }
 function clearDirty(){ spFormDirty=false; }
 function confirmLeaveNav(){ if(!spFormDirty) return true; if(confirm(SP_LEAVE_MSG)){ clearDirty(); return true; } return false; }
+var REQUIRED_FIELDS=[
+  {id:'client', label:'Klients'},
+  {id:'activityDate', label:'Datums'},
+  {id:'employee', label:'Darbinieks'},
+  {id:'activityType', label:'Nodarbības nosaukums'},
+  {id:'goal', label:'Mērķis'},
+  {id:'problem', label:'Klienta problēma'},
+  {id:'task', label:'Uzdevums'},
+  {id:'reflection', label:'Refleksija'},
+  {id:'motivation', label:'Klienta sadarbība un motivācija'},
+  {id:'process', label:'Nodarbības gaita'},
+  {id:'mood', label:'Klienta garastāvoklis'},
+  {id:'evaluation', label:'Nodarbības vērtējums'}
+];
+var FOCUS_MAP={activityType:'spTriggerNv', goal:'spTriggerGoal', problem:'spTriggerProblem', task:'spTriggerTask'};
+function fieldVal(id){ var el=byId(id); return el?String(el.value||'').trim():''; }
+function getMissingRequired(){ var miss=[]; REQUIRED_FIELDS.forEach(function(f){ if(!fieldVal(f.id)) miss.push(f); }); return miss; }
+function focusFirstMissing(miss){
+  if(!miss||!miss.length) return;
+  var id=miss[0].id; var target=byId(FOCUS_MAP[id]||id);
+  if(target){ try{ target.focus(); }catch(e){} }
+}
+function updateSaveState(){
+  var form=byId('activityForm'); if(!form) return;
+  var btn=form.querySelector('button[type=submit]');
+  var miss=getMissingRequired();
+  if(btn) btn.disabled = miss.length>0;
+  var hint=byId('formCompleteness');
+  if(hint){
+    if(miss.length===0){ hint.textContent='✓ Visi obligātie lauki aizpildīti — var saglabāt.'; hint.className='form-completeness is-complete'; }
+    else { hint.textContent='Atlikuši obligātie lauki ('+miss.length+'): '+miss.map(function(m){return m.label;}).join(', ')+'.'; hint.className='form-completeness is-missing'; }
+  }
+}
 var PRESET_KEY='srs_activity_presets';
 var PRESET_FIELDS=['reflection','motivation','process','mood','evaluation','implementation','comment'];
 var CFG_DEFAULTS_JAUNA = {
@@ -58,14 +91,15 @@ async function initJauna(){
   initCascadePickers();
   initPresets();
   initUnsavedGuard();
+  updateSaveState();
   byId('activityForm').addEventListener('submit', async function(e){ e.preventDefault(); await saveJauna(u); });
 }
 
 function initUnsavedGuard(){
   var form=byId('activityForm');
   if(form){
-    form.addEventListener('input', markDirty);
-    form.addEventListener('change', markDirty);
+    form.addEventListener('input', function(){ markDirty(); updateSaveState(); });
+    form.addEventListener('change', function(){ markDirty(); updateSaveState(); });
   }
   // Sidebar nav + logout + Atcelt link: confirm before leaving if unsaved changes exist.
   var links=document.querySelectorAll('.sidebar-nav a, .sidebar-footer a, .form-actions a');
@@ -404,12 +438,13 @@ function clearFrom(k, includeSelf){
     var kk=SP_ORDER[i]; spState.sel[kk]=null; SP[kk].items=[]; SP[kk].search=''; SP[kk].auto=false;
     var hv=byId(SP[kk].val); if(hv) hv.value='';
   }
-  renderAllPickers(); updateSummary(); updateStepper();
+  renderAllPickers(); updateSummary(); updateStepper(); updateSaveState();
 }
 
 function onSelect(k, item, isAuto){
   console.log('onSelect:', k, item.id, 'isAuto:', isAuto, 'spState.open before:', spState.open);
   markDirty();
+  updateSaveState();
   spState.sel[k]={id:item.id, text:item.nosaukums};
   var hv=byId(SP[k].val); if(hv) hv.value=item.nosaukums;
   SP[k].auto=!!isAuto;
@@ -516,16 +551,15 @@ function updateSummary(){
 }
 
 async function saveJauna(u){
-  var reqVals=[['client','Klients'],['activityDate','Datums']];
-  for(var i=0;i<reqVals.length;i++){ var el=byId(reqVals[i][0]); if(!el || !String(el.value||'').trim()){ setMsg('formAlert','Lūdzu aizpildiet: '+reqVals[i][1]+'.','alert-error'); el&&el.focus(); return; } }
+  var miss=getMissingRequired();
+  if(miss.length){
+    setMsg('formAlert','Lūdzu aizpildiet obligātos laukus ('+miss.length+'): '+miss.map(function(m){return m.label;}).join(', ')+'.','alert-error');
+    focusFirstMissing(miss);
+    updateSaveState();
+    return;
+  }
   var clientName = String(byId('client').value||'').trim();
-  if(!clientName){ setMsg('formAlert','Lūdzu izvēlēties klientu.','alert-error'); return; }
   var dateVal = String(byId('activityDate').value||'').trim();
-  if(!dateVal){ setMsg('formAlert','Lūdzu norādīt datumu.','alert-error'); return; }
-  var reqSp=[['nv','Nodarbības nosaukums','activityType'],['goal','Mērķis','goal'],['problem','Klienta problēma','problem'],['task','Uzdevums','task']];
-  for(var j=0;j<reqSp.length;j++){ var hv=byId(reqSp[j][2]); if(!hv||!String(hv.value||'').trim()){ setMsg('formAlert','Lūdzu izvēlieties: '+reqSp[j][1]+'.','alert-error'); if(!byId(triggerId(reqSp[j][0])).classList.contains('is-locked')) openPicker(reqSp[j][0]); return; } }
-  var reqText=[['reflection','Refleksija'],['motivation','Klienta sadarbība un motivācija'],['process','Nodarbības gaita']];
-  for(var k=0;k<reqText.length;k++){ var et=byId(reqText[k][0]); if(!et || !String(et.value||'').trim()){ setMsg('formAlert','Lūdzu aizpildiet: '+reqText[k][1]+'.','alert-error'); et&&et.focus(); return; } }
   var btn=document.querySelector('#activityForm button[type=submit]'); btn.disabled=true; setMsg('formAlert','Saglabā...', '');
   try{
     var payload={klients:clientName, datums:fmtDate(dateVal), nodarbiba_nosaukums:byId('activityType').value, merkis:byId('goal').value, problema:byId('problem').value, uzdevums:byId('task').value,
@@ -589,6 +623,7 @@ function fillPreset(name){
   var presets=loadPresets(); var pr=presets.find(function(p){ return p.name===name; }); if(!pr) return;
   PRESET_FIELDS.forEach(function(f){ var el=byId(f); if(el) el.value=pr[f]||''; });
   markDirty();
+  updateSaveState();
   setMsg('formAlert','Predlogs „'+esc(name)+'” lietots.', '');
 }
 function saveCurrentAsPreset(){
@@ -604,6 +639,7 @@ function clearPresetFields(){
   PRESET_FIELDS.forEach(function(f){ var el=byId(f); if(el) el.value=''; });
   var el=byId('activityPreset'); if(el) el.value='';
   markDirty();
+  updateSaveState();
   setMsg('formAlert','Lauki notīrīti.', '');
 }
 function initPresets(){
