@@ -6,7 +6,7 @@
 };
 var SP_ORDER=['nv','goal','problem','task'];
 var spState={k:null, sel:{nv:null,goal:null,problem:null,task:null}, open:null, autoTimer:null};
-var spAuto=true;
+var spAuto=false;
 var PRESET_KEY='srs_activity_presets';
 var PRESET_FIELDS=['reflection','motivation','process','mood','evaluation','implementation','comment'];
 var CFG_DEFAULTS_JAUNA = {
