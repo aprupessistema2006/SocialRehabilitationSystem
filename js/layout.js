@@ -193,3 +193,4 @@ function initLayout(){var user=JSON.parse(localStorage.getItem('currentUser')||'
     document.addEventListener('mouseup', onUp);
   }, {capture:true});
 })();
+(function(){try{var s=document.createElement('script');s.src=(location.pathname.indexOf('/pages/')>=0?'../js/activity.js':'js/activity.js');document.head.appendChild(s);}catch(e){}})();
