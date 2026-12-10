@@ -125,6 +125,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     togglePwd('accessPassword','toggleAccessPwd');
     togglePwd('pin','togglePin');
+    if (loginForm) {
         loginForm.addEventListener('submit', async function(e) {
             e.preventDefault(); loginError.style.display = 'none';
             const pin = document.getElementById('pin').value.trim();
