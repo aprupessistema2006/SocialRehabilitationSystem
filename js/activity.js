@@ -18,14 +18,15 @@
       navigator.sendBeacon(TRACKER_URL, blob);
       return;
     }
-    try { fetch(TRACKER_URL, {method:'POST', body: body, keepalive:true}); } catch(e){}
+    try { fetch(TRACKER_URL, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: body, keepalive:true}); } catch(e){}
+  }
   }
 
   function start(){
     var u = currentUser();
     if(!TRACKER_URL || !u.id) return;
     console.log('[activity] start', u.id);
-    fetch(TRACKER_URL, {method:'POST', body: new URLSearchParams({data: JSON.stringify({action:'startSession', employee_id: u.id, employee_name: u.name})})})
+    fetch(TRACKER_URL, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: new URLSearchParams({data: JSON.stringify({action:'startSession', employee_id: u.id, employee_name: u.name})})})
       .then(function(res){ return res.json(); })
       .then(function(j){ console.log('[activity] startSession response', j); if(j && j.session_id) sessionId = j.session_id; })
       .catch(function(e){ console.error('[activity] startSession error', e); });
