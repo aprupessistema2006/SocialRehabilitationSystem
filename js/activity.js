@@ -1,5 +1,5 @@
 (function(){
-  var TRACKER_URL = (typeof window.TRACKER_URL !== 'undefined') ? window.TRACKER_URL : 'https://script.google.com/macros/s/AKfycbyqv-pNFmB3cCRIw9tpzoT-tFEHcBYGRcoM8qMhjtdv8XLcxdc1qDPJTfk_fvAxcKMrMA/exec';
+  var TRACKER_URL = (typeof window.TRACKER_URL !== 'undefined') ? window.TRACKER_URL : 'https://script.google.com/macros/s/AKfycby0jTXR_-yVF_2Br3mbVkpULywshL91GsLJeAu_9gXc8i-WweOI4TMFnlBloyAyQHo/exec';
   var sessionId = null;
   var heartbeatTimer = null;
   var lastActivitySent = 0;
