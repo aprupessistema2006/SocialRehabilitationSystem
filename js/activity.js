@@ -25,24 +25,22 @@
     if(!TRACKER_URL || !u.id) return;
     // Reuse existing session if present (avoid duplicates per page load)
     var existing = localStorage.getItem('srs_session_id');
-    if(existing && existing !== 'pending'){
+    if(existing){
       sessionId = existing;
       console.log('[activity] reuse session', sessionId);
       if(heartbeatTimer) clearInterval(heartbeatTimer);
       heartbeatTimer = setInterval(function(){ send('heartbeat', {session_id: sessionId}); }, 60000);
       return;
     }
-    if(existing === 'pending'){
-      // Another page is starting; don't create duplicate
-      console.log('[activity] start already in progress');
-      return;
-    }
-    localStorage.setItem('srs_session_id', 'pending');
-    console.log('[activity] start', u.id);
-    fetch(TRACKER_URL + '?' + new URLSearchParams({data: JSON.stringify({action:'startSession', employee_id: u.id, employee_name: u.name})}))
+    // Generate session_id synchronously to avoid duplicates
+    var newId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : ('S' + Date.now() + Math.random().toString(36).slice(2));
+    localStorage.setItem('srs_session_id', newId);
+    sessionId = newId;
+    console.log('[activity] start', u.id, newId);
+    fetch(TRACKER_URL + '?' + new URLSearchParams({data: JSON.stringify({action:'startSession', session_id: newId, employee_id: u.id, employee_name: u.name})}))
       .then(function(res){ return res.json(); })
-      .then(function(j){ console.log('[activity] startSession response', j); if(j && j.session_id){ sessionId = j.session_id; localStorage.setItem('srs_session_id', sessionId); } else { localStorage.removeItem('srs_session_id'); } })
-      .catch(function(e){ console.error('[activity] startSession error', e); localStorage.removeItem('srs_session_id'); });
+      .then(function(j){ console.log('[activity] startSession response', j); })
+      .catch(function(e){ console.error('[activity] startSession error', e); });
     if(heartbeatTimer) clearInterval(heartbeatTimer);
     heartbeatTimer = setInterval(function(){ send('heartbeat', {session_id: sessionId}); }, 60000);
   }
