@@ -59,7 +59,8 @@
   });
 
   window.activityEnd = function(status){
-    send('endSession', {session_id: sessionId, status: status||'COMPLETED' }, true);
+    var body = new URLSearchParams({data: JSON.stringify({action:'endSession', session_id: sessionId, status: status||'COMPLETED'})}).toString();
+    try { new Image().src = TRACKER_URL + '?' + body; } catch(e){}
     if(heartbeatTimer){ clearInterval(heartbeatTimer); heartbeatTimer=null; }
     localStorage.removeItem('srs_session_id');
     sessionId = null;
