@@ -67,12 +67,6 @@
     sessionId = null;
   };
 
-  window.addEventListener('pagehide', function(){ window.activityEnd('COMPLETED'); });
-  window.addEventListener('beforeunload', function(){ window.activityEnd('COMPLETED'); });
-  document.addEventListener('visibilitychange', function(){
-    if(document.visibilityState === 'hidden') window.activityEnd('INTERRUPTED');
-  });
-
   // Auto-start on load if logged in
   if(localStorage.getItem('srs_access_token')) {
     setTimeout(start, 500);
