@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="lv">
 <head>
+<style>
+.pwd-wrap{position:relative;}
+.pwd-input{padding-right:44px !important;}
+.pwd-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:6px;color:var(--text-muted,#888);display:flex;align-items:center;justify-content:center;border-radius:6px;transition:color .2s ease,background .2s ease,transform .15s ease;}
+.pwd-toggle:hover{color:var(--primary,#4f46e5);background:rgba(79,70,229,.08);}
+.pwd-toggle:active{transform:translateY(-50%) scale(.9);}
+.pwd-toggle svg{transition:opacity .2s ease,transform .2s ease;}
+</style>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pieteikšanās sistēmā - Sociālās rehabilitācijas sistēma</title>
@@ -33,9 +41,9 @@
             <div id="accessGate">
                 <div class="form-group">
                     <label for="accessPassword" class="form-label">Kopējā piekļuves parole</label>
-                    <div style="position:relative;">
-                        <input type="password" id="accessPassword" class="form-input" placeholder="Ievadiet paroli" autocomplete="off" style="padding-right:44px;">
-                        <button type="button" id="toggleAccessPwd" aria-label="Rādīt paroli" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;color:var(--text-muted,#888);display:flex;align-items:center;justify-content:center;">
+                    <div class="pwd-wrap">
+                        <input type="password" id="accessPassword" class="form-input pwd-input" placeholder="Ievadiet paroli" autocomplete="off" style="padding-right:44px;">
+                        <button type="button" id="toggleAccessPwd" aria-label="Rādīt paroli" class="pwd-toggle">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                         </button>
                     </div>
@@ -61,9 +69,9 @@
                 <form id="loginForm" class="login-form" novalidate>
                     <div class="form-group">
                         <label for="pin" class="form-label">PIN kods</label>
-                        <div style="position:relative;">
-                            <input type="password" id="pin" class="form-input" maxlength="20" placeholder="Ievadiet PIN" autocomplete="off" inputmode="numeric" style="padding-right:44px;">
-                            <button type="button" id="togglePin" aria-label="Rādīt PIN" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;color:var(--text-muted,#888);display:flex;align-items:center;justify-content:center;">
+                        <div class="pwd-wrap">
+                            <input type="password" id="pin" class="form-input pwd-input" maxlength="20" placeholder="Ievadiet PIN" autocomplete="off" inputmode="numeric" style="padding-right:44px;">
+                            <button type="button" id="togglePin" aria-label="Rādīt PIN" class="pwd-toggle">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                             </button>
                         </div>
