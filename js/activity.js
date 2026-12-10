@@ -25,18 +25,24 @@
     if(!TRACKER_URL || !u.id) return;
     // Reuse existing session if present (avoid duplicates per page load)
     var existing = localStorage.getItem('srs_session_id');
-    if(existing){
+    if(existing && existing !== 'pending'){
       sessionId = existing;
       console.log('[activity] reuse session', sessionId);
       if(heartbeatTimer) clearInterval(heartbeatTimer);
       heartbeatTimer = setInterval(function(){ send('heartbeat', {session_id: sessionId}); }, 60000);
       return;
     }
+    if(existing === 'pending'){
+      // Another page is starting; don't create duplicate
+      console.log('[activity] start already in progress');
+      return;
+    }
+    localStorage.setItem('srs_session_id', 'pending');
     console.log('[activity] start', u.id);
     fetch(TRACKER_URL + '?' + new URLSearchParams({data: JSON.stringify({action:'startSession', employee_id: u.id, employee_name: u.name})}))
       .then(function(res){ return res.json(); })
-      .then(function(j){ console.log('[activity] startSession response', j); if(j && j.session_id){ sessionId = j.session_id; localStorage.setItem('srs_session_id', sessionId); } })
-      .catch(function(e){ console.error('[activity] startSession error', e); });
+      .then(function(j){ console.log('[activity] startSession response', j); if(j && j.session_id){ sessionId = j.session_id; localStorage.setItem('srs_session_id', sessionId); } else { localStorage.removeItem('srs_session_id'); } })
+      .catch(function(e){ console.error('[activity] startSession error', e); localStorage.removeItem('srs_session_id'); });
     if(heartbeatTimer) clearInterval(heartbeatTimer);
     heartbeatTimer = setInterval(function(){ send('heartbeat', {session_id: sessionId}); }, 60000);
   }
