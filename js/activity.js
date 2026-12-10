@@ -1,5 +1,5 @@
 (function(){
-  var TRACKER_URL = (typeof window.TRACKER_URL !== 'undefined') ? window.TRACKER_URL : 'https://script.google.com/macros/s/AKfycbyrCVcsba-1Gqh4HvjDuyZuM4cTrm-8USsACTEz6wmilXQhNV_r06LvXX8bmigug8fYoQ/exec';
+  var TRACKER_URL = (typeof window.TRACKER_URL !== 'undefined') ? window.TRACKER_URL : 'https://script.google.com/macros/s/AKfycbwwCrxYYQFKY3CUaG5Q8Zz8tE2a7zMgdyZlN0xpKYfhA22HHoIddOVHvUBB6cVMyfm_ww/exec';
   var sessionId = null;
   var trackingToken = null;
   var heartbeatTimer = null;
@@ -31,11 +31,12 @@
   // Piesaista session_id, kad serveris atbild (simplified: saglabā no startSession atbildes nav async — izmanto sync fetch)
   window.activityStartSync = function(token){
     trackingToken = token || null;
+    console.log('[activity] start, token=', !!token, 'TRACKER_URL=', TRACKER_URL);
     if(!TRACKER_URL || !trackingToken) return;
     try {
       var r = fetch(TRACKER_URL, {method:'POST', body: new URLSearchParams({data: JSON.stringify({action:'startSession', assertion: trackingToken})})});
-      r.then(function(res){ return res.json(); }).then(function(j){ if(j && j.session_id) sessionId = j.session_id; }).catch(function(){});
-    } catch(e){}
+      r.then(function(res){ return res.json(); }).then(function(j){ console.log('[activity] startSession response', j); if(j && j.session_id) sessionId = j.session_id; }).catch(function(e){ console.error('[activity] startSession error', e); });
+    } catch(e){ console.error('[activity] fetch error', e); }
     if(heartbeatTimer) clearInterval(heartbeatTimer);
     heartbeatTimer = setInterval(function(){ send('heartbeat', {session_id: sessionId}); }, 60000);
   };
