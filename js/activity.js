@@ -20,8 +20,6 @@
     }
     try { fetch(TRACKER_URL, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: body, keepalive:true}); } catch(e){}
   }
-  }
-
   function start(){
     var u = currentUser();
     if(!TRACKER_URL || !u.id) return;
