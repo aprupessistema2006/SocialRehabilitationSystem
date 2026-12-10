@@ -33,7 +33,12 @@
             <div id="accessGate">
                 <div class="form-group">
                     <label for="accessPassword" class="form-label">Kopējā piekļuves parole</label>
-                    <input type="password" id="accessPassword" class="form-input" placeholder="Ievadiet paroli" autocomplete="off">
+                    <div style="position:relative;">
+                        <input type="password" id="accessPassword" class="form-input" placeholder="Ievadiet paroli" autocomplete="off" style="padding-right:44px;">
+                        <button type="button" id="toggleAccessPwd" aria-label="Rādīt paroli" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;color:var(--text-muted,#888);display:flex;align-items:center;justify-content:center;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
                 </div>
                 <button type="button" class="btn btn-primary btn-full" id="accessBtn">Turpināt</button>
                 <div id="accessError" class="error-message" style="display: none; margin-top: 16px;">
@@ -56,7 +61,12 @@
                 <form id="loginForm" class="login-form" novalidate>
                     <div class="form-group">
                         <label for="pin" class="form-label">PIN kods</label>
-                        <input type="password" id="pin" class="form-input" maxlength="20" placeholder="Ievadiet PIN" autocomplete="off" inputmode="numeric">
+                        <div style="position:relative;">
+                            <input type="password" id="pin" class="form-input" maxlength="20" placeholder="Ievadiet PIN" autocomplete="off" inputmode="numeric" style="padding-right:44px;">
+                            <button type="button" id="togglePin" aria-label="Rādīt PIN" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;color:var(--text-muted,#888);display:flex;align-items:center;justify-content:center;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
                     </div>
                     <button type="submit" class="btn btn-primary btn-full">Pieteikties</button>
                 </form>
