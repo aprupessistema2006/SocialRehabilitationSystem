@@ -23,10 +23,19 @@
   function start(){
     var u = currentUser();
     if(!TRACKER_URL || !u.id) return;
+    // Reuse existing session if present (avoid duplicates per page load)
+    var existing = localStorage.getItem('srs_session_id');
+    if(existing){
+      sessionId = existing;
+      console.log('[activity] reuse session', sessionId);
+      if(heartbeatTimer) clearInterval(heartbeatTimer);
+      heartbeatTimer = setInterval(function(){ send('heartbeat', {session_id: sessionId}); }, 60000);
+      return;
+    }
     console.log('[activity] start', u.id);
     fetch(TRACKER_URL + '?' + new URLSearchParams({data: JSON.stringify({action:'startSession', employee_id: u.id, employee_name: u.name})}))
       .then(function(res){ return res.json(); })
-      .then(function(j){ console.log('[activity] startSession response', j); if(j && j.session_id) sessionId = j.session_id; })
+      .then(function(j){ console.log('[activity] startSession response', j); if(j && j.session_id){ sessionId = j.session_id; localStorage.setItem('srs_session_id', sessionId); } })
       .catch(function(e){ console.error('[activity] startSession error', e); });
     if(heartbeatTimer) clearInterval(heartbeatTimer);
     heartbeatTimer = setInterval(function(){ send('heartbeat', {session_id: sessionId}); }, 60000);
@@ -48,6 +57,8 @@
   window.activityEnd = function(status){
     send('endSession', {session_id: sessionId, status: status||'COMPLETED' }, true);
     if(heartbeatTimer){ clearInterval(heartbeatTimer); heartbeatTimer=null; }
+    localStorage.removeItem('srs_session_id');
+    sessionId = null;
   };
 
   window.addEventListener('pagehide', function(){ window.activityEnd('COMPLETED'); });
