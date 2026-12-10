@@ -5,3 +5,6 @@ PLAN.md
 node_modules/
 code.gs
 excel-veidne.gs
+
+*.gs
+*.md
