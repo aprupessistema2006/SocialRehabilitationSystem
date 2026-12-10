@@ -61,4 +61,9 @@
   document.addEventListener('visibilitychange', function(){
     if(document.visibilityState === 'hidden') window.activityEnd('INTERRUPTED');
   });
+  // Auto-start if tracking token present (e.g., after page navigation)
+  try {
+    var stored = localStorage.getItem('srs_tracking_token');
+    if (stored && !sessionId) window.activityStartSync(stored);
+  } catch(e){}
 })();
