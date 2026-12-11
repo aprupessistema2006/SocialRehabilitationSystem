@@ -144,8 +144,18 @@ document.addEventListener('DOMContentLoaded', function() {
                     try { if (typeof window.activityStartSync === 'function') window.activityStartSync(result.tracking_token); } catch(e) {}
                     try { if (result.app_version) localStorage.setItem('srs_app_version', String(result.app_version)); else if (typeof APP_VERSION !== "undefined") localStorage.setItem('srs_app_version', APP_VERSION); } catch(e) {}
                     window.location.href = 'pages/sakums.html';
-                } else loginError.style.display = 'block';
-            } catch(err) { loginError.style.display = 'block'; }
+                } else {
+                    if (typeof window.hideLoader === 'function') window.hideLoader();
+                    loginError.style.display = 'block';
+                    var pinInput = document.getElementById('pin');
+                    if (pinInput) { pinInput.value = ''; pinInput.focus(); }
+                }
+            } catch(err) {
+                if (typeof window.hideLoader === 'function') window.hideLoader();
+                loginError.style.display = 'block';
+                var pinInput2 = document.getElementById('pin');
+                if (pinInput2) { pinInput2.value = ''; pinInput2.focus(); }
+            }
         });
     }
 });
