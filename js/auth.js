@@ -1,4 +1,4 @@
-﻿// Autentifikācija ar kopējo paroli un PIN
+﻿// Autentifikācija ar PIN
 
 let selectedEmployeeId = "";
 let _employees = [];
@@ -20,7 +20,7 @@ function clearAccessRemember() {
 async function loadEmployees() {
     try {
         if (typeof window.showLoader === 'function') window.showLoader('Ielādē datus...');
-        const body = new URLSearchParams({ data: JSON.stringify({ action: 'getEmployees', access_password: ACCESS_PASSWORD }) });
+        const body = new URLSearchParams({ data: JSON.stringify({ action: 'getEmployees' }) });
         const response = await fetch(WEBAPP_URL, { method: 'POST', body: body });
         const result = await response.json();
         if (result.ok) _employees = result.employees || [];
@@ -71,27 +71,8 @@ document.addEventListener('DOMContentLoaded', function() {
         if (employeeGate) employeeGate.style.display = 'block';
     }
 
-    // Ja parole jau atcerēta (8h), pietuvot arī PIN ievadi
-    if (isAccessRemembered()) {
-        if (accessPasswordInput) accessPasswordInput.value = '';
-        if (accessGate) accessGate.style.display = 'none';
-        gotoEmployeeStep();
-    }
-
-    if (accessBtn) {
-        accessBtn.addEventListener('click', async function() {
-            accessError.style.display = 'none';
-            if (accessPasswordInput.value === ACCESS_PASSWORD) {
-                if (typeof window.showLoader === 'function') window.showLoader('Ielādē datus...');
-                rememberAccess();
-                await gotoEmployeeStep();
-                if (typeof window.hideLoader === 'function') window.hideLoader();
-            } else {
-                accessError.style.display = 'block';
-            }
-        });
-    }
-    if (accessPasswordInput) accessPasswordInput.addEventListener('keypress', function(e){ if(e.key==='Enter') accessBtn.click(); });
+    // Pieteikšanās: darbinieka izvēle un PIN (bez kopējas paroles).
+    gotoEmployeeStep();
 
     if (employeeNextBtn) {
         employeeNextBtn.addEventListener('click', function() {
@@ -131,7 +112,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const pin = document.getElementById('pin').value.trim();
             if (!pin) { loginError.style.display = 'block'; return; }
             try {
-                const body = new URLSearchParams(); body.append('data', JSON.stringify({ action:'login', employee_id:selectedEmployeeId, pin:pin, access_password: ACCESS_PASSWORD }));
+                const body = new URLSearchParams(); body.append('data', JSON.stringify({ action:'login', employee_id:selectedEmployeeId, pin:pin }));
                 const response = await fetch(WEBAPP_URL, { method:'POST', body: body });
                 const result = await response.json();
                 if (result.ok) {

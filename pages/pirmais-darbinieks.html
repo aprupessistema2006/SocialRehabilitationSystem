@@ -28,7 +28,7 @@
 <script>
 (function(){
   const WEBAPP = WEBAPP_URL;
-  const PW = ACCESS_PASSWORD;
+
   const vardsEl=document.getElementById('firstVards');
   const uzvardsEl=document.getElementById('firstUzvards');
   const pinEl=document.getElementById('firstPin');
@@ -54,7 +54,6 @@
       const body=new URLSearchParams();
       body.append('data', JSON.stringify({
         action:'createFirstEmployee',
-        access_password:PW,
         vards:vards,
         uzvards:uzvards,
         pin:pin

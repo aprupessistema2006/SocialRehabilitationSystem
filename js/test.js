@@ -56,7 +56,7 @@ async function runTests(){
   if(ok<total){
     log('');
     log('Ieteikumi:');
-    log('- "nav_kopējā_parole": tokens neder šim Web App → izlogojieties un ielogojieties no jauna (vai SRS.relogin()).');
+    log('- "nav_piekļuve": tokens neder šim Web App → izlogojieties un ielogojieties no jauna (vai SRS.relogin()).');
     log('- "export_klaida" + err par atļaujām: Apps Script projektā (..Txhi9Lqokw/exec) ielīmējiet lokālo excel-veidne.gs un code.gs, autorizējiet scopes (Drive/Spreadsheets/external_request), tad Deploy → Edit → New version. Rediģējiet appsscript.json un palaidiet autorizācijas funkciju.');
     log('- Ja ielādējas vecs kods/URL: SRS.reset() vai Ctrl+F5 un pārbaudiet Network → config.js?v=2.0.6 un fillVeidne POST uz pareizo URL.');
     log('- Konsolē: SRS.diag() (detalizēti), SRS.test(), SRS.relogin(), SRS.reset().');

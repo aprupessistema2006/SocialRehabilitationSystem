@@ -68,8 +68,8 @@
           else { console.warn('[SRS][api] FAIL', action, entry.summary); }
           console.groupEnd();
           // pašārstēšanās: nederīgs tokens šim deploymentam
-          if(res && res.ok===false && String(res.reason||'')==='nav_kopējā_parole' && token){
-            selfHealAuth('nav_kopējā_parole/token_neder');
+          if(res && res.ok===false && String(res.reason||'')==='nav_piekļuve' && token){
+            selfHealAuth('nav_piekļuve/token_neder');
           }
           return res;
         });
