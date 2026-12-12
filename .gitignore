@@ -8,3 +8,9 @@ excel-veidne.gs
 
 *.gs
 *.md
+test-results/
+tests/reports/
+tests/screenshots/
+tests/e2e-api-test.js
+nodarbibas.txt
+nodarb_veid.xlsx
