@@ -144,6 +144,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (typeof window.hideLoader === 'function') window.hideLoader();
                     loginError.textContent = (result && result.reason === 'konts_bloķēts') ? 'Konts ir bloķēts pēc vairākiem neveiksmīgiem mēģinājumiem. Sazinieties ar administratoru.' : 'Nepareizs PIN kods vai konts nav aktīvs';
                     loginError.style.display = 'block';
+                    try { loginError.scrollIntoView({behavior:'smooth', block:'nearest'}); } catch(e) {}
                     var pinInput = document.getElementById('pin');
                     if (pinInput) { pinInput.value = ''; pinInput.focus(); }
                 }
