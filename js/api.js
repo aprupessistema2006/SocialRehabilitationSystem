@@ -23,8 +23,8 @@
     try{
       var hadToken = !!getToken();
       console.warn('[SRS][self-heal] Auth/token problēma:', reason, 'hadToken=', hadToken);
-      localStorage.removeItem('srs_access_token');
-      localStorage.removeItem('currentUser');
+      localStorage.removeItem('srs_access_token'); sessionStorage.removeItem('srs_access_token');
+      localStorage.removeItem('currentUser'); sessionStorage.removeItem('currentUser'); sessionStorage.removeItem('srs_tracking_token'); sessionStorage.removeItem('srs_session_id');
       // ja neesam login lapā, pāradresējam uz login ar iemeslu
       var p = String(location.pathname||'');
       if(p.indexOf('index.html')===-1 && p.slice(-1)!=='/'){
@@ -85,8 +85,8 @@
       .finally(function(){ if (typeof window.hideLoader === 'function') window.hideLoader(); });
   };
 
-  window.currentUser = function(){ try{return JSON.parse(localStorage.getItem('currentUser')||'{}');}catch(e){return {};} };
-  window.getToken = function(){ try{ return localStorage.getItem('srs_access_token')||''; }catch(e){return '';} };
+  window.currentUser = function(){ try{return JSON.parse(sessionStorage.getItem('currentUser')||'{}');}catch(e){return {};} };
+  window.getToken = function(){ try{ return sessionStorage.getItem('srs_access_token')||''; }catch(e){return '';} };
   window.requireUser = function(){ var u=currentUser(); if(!u.id||!getToken()){ window.location.href='../index.html'; return u; } return u; };
   window.esc = function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
   window.fmt = function(v){ return v==null?'':String(v); };

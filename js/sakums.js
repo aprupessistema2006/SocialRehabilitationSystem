@@ -1,6 +1,6 @@
 ﻿function isToday(v){ var s=fmtDate(v); if(!s) return false; var d=new Date(); var dd=String(d.getDate()).padStart(2,'0'), mm=String(d.getMonth()+1).padStart(2,'0'); return s === (dd+'.'+mm+'.'+d.getFullYear()); }
 function loadSakums() {
-  var user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+  var user = JSON.parse(sessionStorage.getItem('currentUser') || '{}');
   var msg = document.getElementById('sakumsMsg');
   if (!user.id) { window.location.href = '../index.html'; return; }
   var token = getToken();

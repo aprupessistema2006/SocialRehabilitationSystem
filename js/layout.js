@@ -1,4 +1,4 @@
-function initLayout(){var user=JSON.parse(localStorage.getItem('currentUser')||'{}');var userNameEl=document.getElementById('userName');var userRoleEl=document.getElementById('userRole');if(userNameEl)userNameEl.textContent=user.name||'';if(userRoleEl)userRoleEl.textContent=user.role||'';var _nav=document.querySelector('.sidebar-nav');if(_nav&&!_nav.querySelector('a[href*="mans-profils.html"]')){var _cat=document.createElement('div');_cat.className='nav-category';_cat.textContent='Mans konts';_nav.appendChild(_cat);var _a=document.createElement('a');_a.href='mans-profils.html';_a.className='nav-link';var _s=document.createElement('span');_s.textContent='Mans profils (PIN maiņa)';_a.appendChild(_s);_nav.appendChild(_a);}var _role=String(user.role||'').toUpperCase();document.querySelectorAll('.admin-only').forEach(function(el){el.style.display=(_role==='ADMIN')?'':'none';});if(_role==='KONTROLE'||_role==='VADĪTĀJS'){document.querySelectorAll('a[href*="kaskades.html"]').forEach(function(el){el.style.display='';});document.querySelectorAll('a[href*="jauna-nodarbiba.html"]').forEach(function(el){el.style.display='none';});}var logoutBtn=document.getElementById('logoutBtn');if(logoutBtn){logoutBtn.addEventListener('click',function(e){e.preventDefault();if(typeof window.showLoader==='function'){window.showLoader('Iziet...');}if(typeof window.activityEnd==='function'){try{window.activityEnd('COMPLETED');}catch(e){}}var _logoutDone=function(){localStorage.removeItem('currentUser');localStorage.removeItem('srs_access_token');localStorage.removeItem('srs_session_id');localStorage.removeItem('srs_tracking_token');window.location.href='../index.html';};try{if(typeof window.api==='function'){window.api('logout').catch(function(){}).finally(_logoutDone);}else{_logoutDone();}}catch(e){_logoutDone();}});}var currentPage=window.location.pathname.split('/').pop();document.querySelectorAll('.nav-link').forEach(function(link){var href=link.getAttribute('href');if(href===currentPage){link.classList.add('active');}});
+function initLayout(){var user=JSON.parse(sessionStorage.getItem('currentUser')||'{}');var userNameEl=document.getElementById('userName');var userRoleEl=document.getElementById('userRole');if(userNameEl)userNameEl.textContent=user.name||'';if(userRoleEl)userRoleEl.textContent=user.role||'';var _nav=document.querySelector('.sidebar-nav');if(_nav&&!_nav.querySelector('a[href*="mans-profils.html"]')){var _cat=document.createElement('div');_cat.className='nav-category';_cat.textContent='Mans konts';_nav.appendChild(_cat);var _a=document.createElement('a');_a.href='mans-profils.html';_a.className='nav-link';var _s=document.createElement('span');_s.textContent='Mans profils (PIN maiņa)';_a.appendChild(_s);_nav.appendChild(_a);}var _role=String(user.role||'').toUpperCase();document.querySelectorAll('.admin-only').forEach(function(el){el.style.display=(_role==='ADMIN')?'':'none';});if(_role==='KONTROLE'||_role==='VADĪTĀJS'){document.querySelectorAll('a[href*="kaskades.html"]').forEach(function(el){el.style.display='';});document.querySelectorAll('a[href*="jauna-nodarbiba.html"]').forEach(function(el){el.style.display='none';});}var logoutBtn=document.getElementById('logoutBtn');if(logoutBtn){logoutBtn.addEventListener('click',function(e){e.preventDefault();if(typeof window.showLoader==='function'){window.showLoader('Iziet...');}if(typeof window.activityEnd==='function'){try{window.activityEnd('COMPLETED');}catch(e){}}var _logoutDone=function(){sessionStorage.removeItem('currentUser');sessionStorage.removeItem('srs_access_token');sessionStorage.removeItem('srs_session_id');sessionStorage.removeItem('srs_tracking_token');localStorage.removeItem('currentUser');localStorage.removeItem('srs_access_token');localStorage.removeItem('srs_session_id');localStorage.removeItem('srs_tracking_token');window.location.href='../index.html';};try{if(typeof window.api==='function'){window.api('logout').catch(function(){}).finally(_logoutDone);}else{_logoutDone();}}catch(e){_logoutDone();}});}var currentPage=window.location.pathname.split('/').pop();document.querySelectorAll('.nav-link').forEach(function(link){var href=link.getAttribute('href');if(href===currentPage){link.classList.add('active');}});
   var v=(typeof APP_VERSION!=='undefined'&&APP_VERSION)?APP_VERSION:(function(){try{return localStorage.getItem('srs_app_version')||'';}catch(e){return ''}})()||'—';
   document.querySelectorAll('.app-version-num').forEach(function(el){el.textContent=v;});
   document.querySelectorAll('.app-footer').forEach(function(el){if(el.textContent&&el.textContent.indexOf('Versija 1.0')>=0) el.innerHTML=el.innerHTML.replace('Versija 1.0','Versija <span class=\"app-version-num\">'+v+'</span>');});
@@ -6,7 +6,7 @@ function initLayout(){var user=JSON.parse(localStorage.getItem('currentUser')||'
 
 /* SRS diagnostika un pašārstēšanās (konsolē: SRS.diag(), SRS.test(), SRS.reset(), SRS.relogin()) */
 (function(){
-  function safeJSON(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return localStorage.getItem(k); } }
+  function safeJSON(k){ try{ return JSON.parse(sessionStorage.getItem(k)||'null'); }catch(e){ return sessionStorage.getItem(k); } }
   function mask(t){ if(!t) return ''; t=String(t); return t.length>10?(t.slice(0,6)+'…'+t.slice(-4)):'***'; }
   async function clearCachesOnly(){
     try{ if('caches' in window){ var keys=await caches.keys(); await Promise.all(keys.map(function(k){return caches.delete(k);})); } }catch(e){}
@@ -20,7 +20,7 @@ function initLayout(){var user=JSON.parse(localStorage.getItem('currentUser')||'
     setTimeout(function(){ var u=location.pathname+'?_reset='+Date.now(); location.replace(u); }, 300);
   }
   function relogin(){
-    try{ localStorage.removeItem('srs_access_token'); localStorage.removeItem('currentUser'); }catch(e){}
+    try{ localStorage.removeItem('srs_access_token'); localStorage.removeItem('currentUser'); sessionStorage.removeItem('srs_access_token'); sessionStorage.removeItem('currentUser'); }catch(e){}
     var url=(location.pathname.indexOf('/pages/')>=0?'../index.html':'index.html')+'?reason=relogin';
     location.href=url;
   }
@@ -31,7 +31,7 @@ function initLayout(){var user=JSON.parse(localStorage.getItem('currentUser')||'
       WEBAPP_URL:(typeof WEBAPP_URL!=='undefined'?WEBAPP_URL:null),
       APP_VERSION:(typeof APP_VERSION!=='undefined'?APP_VERSION:null),
       storedVersion:(function(){try{return localStorage.getItem('srs_app_version');}catch(e){return null;}})(),
-      token:mask((function(){try{return localStorage.getItem('srs_access_token');}catch(e){return null;}})()),
+      token:mask((function(){try{return sessionStorage.getItem('srs_access_token');}catch(e){return null;}})()),
       currentUser:safeJSON('currentUser'),
       accessRemember:(function(){try{return localStorage.getItem(ACCESS_REMEMBER_KEY);}catch(e){return null;}})(),
       lastApi:(window.SRS_DEBUG?window.SRS_DEBUG.last:null)
@@ -52,14 +52,14 @@ function initLayout(){var user=JSON.parse(localStorage.getItem('currentUser')||'
     var out={ok:true, steps:[], info:info()};
     function step(name, status, detail){ var s={name:name, status:status, detail:detail}; out.steps.push(s); console[status==='PASS'?'log':(status==='WARN'?'warn':'error')]('[SRS][test]', status, name, detail||''); }
     step('Konfigurācija', (typeof WEBAPP_URL!=='undefined'&&WEBAPP_URL)?'PASS':'FAIL', {WEBAPP_URL:(typeof WEBAPP_URL!=='undefined'?WEBAPP_URL:null), APP_VERSION:(typeof APP_VERSION!=='undefined'?APP_VERSION:null)});
-    step('Local storage', 'PASS', {hasToken:!!(function(){try{return localStorage.getItem('srs_access_token');}catch(e){return false;}})(), user:safeJSON('currentUser')});
+    step('Session storage', 'PASS', {hasToken:!!(function(){try{return sessionStorage.getItem('srs_access_token');}catch(e){return false;}})(), user:safeJSON('currentUser')});
     try{
       var body=new URLSearchParams(); body.append('data', JSON.stringify({action:'getAppInfo'}));
       var r=await fetch(WEBAPP_URL,{method:'POST',body:body}); var t=await r.text();
       var j=null; try{ j=JSON.parse(t); }catch(e){}
       step('getAppInfo (serveris sasniedzams)', j?'PASS':'WARN', j||t.slice(0,300));
     }catch(e){ out.ok=false; step('getAppInfo (serveris sasniedzams)', 'FAIL', String(e)); }
-    var token=(function(){try{return localStorage.getItem('srs_access_token');}catch(e){return '';}})();
+    var token=(function(){try{return sessionStorage.getItem('srs_access_token');}catch(e){return '';}})();
     if(token && typeof api==='function'){
       try{ var k=await api('getKlienti'); step('getKlienti', (k&&k.ok)?'PASS':'FAIL', k&&(k.reason||k.err||('count='+((k.klienti||[]).length)))); if(!(k&&k.ok)) out.ok=false; }catch(e){ out.ok=false; step('getKlienti', 'FAIL', e); }
       try{ var n=await api('getNodarbibas'); step('getNodarbibas', (n&&n.ok)?'PASS':'FAIL', n&&(n.reason||n.err||('count='+((n.nodarbibas||[]).length)))); if(!(n&&n.ok)) out.ok=false; }catch(e){ out.ok=false; step('getNodarbibas', 'FAIL', e); }

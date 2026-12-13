@@ -131,10 +131,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (result.ok) {
                     try { localStorage.clear(); sessionStorage.clear(); } catch(e) {}
                     rememberAccess();
-                    if (result.token) { try { localStorage.setItem('srs_access_token', String(result.token)); } catch(e) {} }
-                    if (result.tracking_token) { try { localStorage.setItem('srs_tracking_token', String(result.tracking_token)); } catch(e) {} }
-                    try { localStorage.removeItem('srs_session_id'); } catch(e) {}
-                    localStorage.setItem('currentUser', JSON.stringify({ id:result.employee_id, name:result.employee_name, role:result.role }));
+                    if (result.token) { try { sessionStorage.setItem('srs_access_token', String(result.token)); } catch(e) {} }
+                    if (result.tracking_token) { try { sessionStorage.setItem('srs_tracking_token', String(result.tracking_token)); } catch(e) {} }
+                    try { sessionStorage.removeItem('srs_session_id'); } catch(e) {}
+                    sessionStorage.setItem('currentUser', JSON.stringify({ id:result.employee_id, name:result.employee_name, role:result.role }));
                     try { if (typeof window.activityStartSync === 'function') window.activityStartSync(result.tracking_token); } catch(e) {}
                     try { if (result.app_version) localStorage.setItem('srs_app_version', String(result.app_version)); else if (typeof APP_VERSION !== "undefined") localStorage.setItem('srs_app_version', APP_VERSION); } catch(e) {}
                     window.location.href = 'pages/sakums.html';
