@@ -11,18 +11,18 @@
 <nav class="sidebar-nav"><div class="nav-category">Darbi un nodarbības</div><a href="sakums.html" class="nav-link"><span>Sākums</span></a><a href="jauna-nodarbiba.html" class="nav-link"><span>Jauna nodarbība</span></a><a href="nodarbibu-vesture.html" class="nav-link"><span>Nodarbību vēsture</span></a><div class="nav-category">Klienti</div><a href="klienti.html" class="nav-link"><span>Klienti</span></a><a href="klienta-profilis.html" class="nav-link"><span>Klienta profils</span></a><div class="nav-category admin-only">Sistēmas administracija</div><a href="kaskades.html" class="nav-link admin-only"><span>Kaskādes</span></a><a href="lietotaji.html" class="nav-link admin-only"><span>Lietotāji</span></a><a href="iestatijumi.html" class="nav-link admin-only"><span>Iestatījumi</span></a><div class="nav-category">Analīze</div><a href="statistika.html" class="nav-link"><span>Statistika</span></a></nav>
 <div class="sidebar-footer"><a href="#" class="nav-link nav-link-danger" id="logoutBtn">Iziet</a></div></aside>
 <main class="main-content"><header class="main-header"><h1 class="main-header-title">Iestatījumi</h1></header><div class="main-body">
-<div class="page-header"><h2 class="page-title">Iestatījumi</h2><p class="page-subtitle page-note">Sistēmas konfigurācija un testa dati</p><a href="sakums.html" class="btn btn-secondary" style="margin-left:auto;">← Atpakaļ uz sākumu</a></div>
+<div class="page-header"><h2 class="page-title">Sistēmas konfigurācija</h2><p class="page-subtitle page-note">Iestādes dati, sistēmas informācija un ierakstu izvēlnes</p><a href="sakums.html" class="btn btn-secondary" style="margin-left:auto;">← Atpakaļ uz sākumu</a></div>
 <div id="adminWarn" class="alert alert-error" style="display:none;">Šī sadaļa pieejama tikai ADMIN lomai.</div>
 <div id="settingsWrap">
 <div class="card"><div class="card-header"><h3 class="card-title">Sistēmas iestatījumi</h3></div><div class="card-body">
 <div class="form-group"><label class="form-label">Iestādes nosaukums</label><input id="setOrg" class="form-input"></div>
-<div class="form-group"><label class="form-label">Sistēmas versija</label><input id="setVer" class="form-input" value="1.0"></div>
+<div class="form-group"><label class="form-label">Sistēmas versija</label><input id="setVer" class="form-input"></div>
 <div class="form-group"><label class="form-label">Piezīme</label><textarea id="setNote" class="form-textarea" rows="3"></textarea></div>
-<div class="form-actions"><button class="btn btn-primary" id="saveSettings">Saglabāt</button><button class="btn btn-secondary" id="seedSettings">Ievietot testa datus</button></div>
+<div class="form-actions"><button class="btn btn-primary" id="saveSettings">Saglabāt</button></div>
 <div id="pageMsg" class="page-msg"></div>
 </div></div>
 <div class="card" style="margin-top:16px;"><div class="card-header"><h3 class="card-title">Integrācija</h3></div><div class="card-body"><div class="small muted">Frontend: GitHub Pages. Backend: Google Apps Script Web App. URL tiek glabāts <code>js/config.js</code>. Pēc <code>code.gs</code> izmaiņām Apps Script jāievieto/deploy manuāli.</div></div></div>
-<div class="card" style="margin-top:16px;"><div class="card-header"><h3 class="card-title">Nodarbību vērtējumu nolājumiem</h3></div><div class="card-body"><div class="small muted">Definējiet izvēlnes opcijas katram laukam. Šīs opcijas tiks parādītas "Jaunā nodarbībā" kā nolājumvēļnieki un Statistikas panelē.</div>
+<div class="card" style="margin-top:16px;"><div class="card-header"><h3 class="card-title">Nodarbību ierakstu izvēlnes</h3></div><div class="card-body"><div class="small muted">Definējiet izvēlnes opcijas katram laukam. Šīs opcijas tiks parādītas lapā "Jauna nodarbība" kā nolaižamās izvēlnes, kā arī statistikas lapā.</div>
 <div class="cfg-tabs">
   <div class="cfg-tab-list" role="tablist">
     <button class="cfg-tab active" data-cat="vertejums" role="tab" aria-selected="true">Vērtējums (1–5)</button>
@@ -60,11 +60,10 @@
   </div>
 </div></div></div>
 <div class="card" style="margin-top:16px;"><div class="card-header"><h3 class="card-title">Sesijas pārvaldība</h3></div><div class="card-body">
-  <div class="form-group"><label class="form-label">Kopējās paroles derīgums</label>
+  <div class="form-group"><label class="form-label">Pieteikšanās sesijas derīgums</label>
   <div class="session-timer"><div class="session-bar" id="sessionBar"></div><div class="session-label" id="sessionLabel">—</div></div>
-  <div class="small muted" style="margin-top:8px">Pēc derīguma termiņa beigām būs jāievada kopējā parole no jauna. Šis indikators atjaunojas automātiski.</div>
+  <div class="small muted" style="margin-top:8px">Sesija ir derīga 8 stundas no pieteikšanās brīža. Pēc termiņa beigām būs jāpiesakās no jauna, ievadot darbinieka vārdu un PIN kodu. Šis rādītājs atjaunojas automātiski.</div>
 </div>
-<div class="form-actions"><button class="btn btn-secondary" id="extendSession">Atjaunināt sesiju</button></div>
 </div></div>
 </div></div><footer class="app-footer">Sociālās rehabilitācijas sistēma | Versija <span class="app-version-num"></span></footer></main></div>
 
@@ -92,7 +91,7 @@
   </div>
 </div>
 
-<script src="../js/config.js?v=2.0.39"></script>
+<script src="../js/config.js?v=2.0.40"></script>
 <script>
 (function(){var v=(typeof APP_VERSION!=="undefined"?APP_VERSION:(localStorage.getItem("srs_app_version")||Date.now()));var s=["../js/version.js","../js/api.js","../js/layout.js","../js/iestatijumi.js"];for(var i=0;i<s.length;i++)document.write('<script src="'+s[i]+'?v='+encodeURIComponent(v)+'"><\/script>');})();
 </script></body></html>

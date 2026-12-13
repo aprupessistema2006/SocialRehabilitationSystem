@@ -14,9 +14,9 @@ var CFG_DEFAULTS = {
     { id: 'm3', label: 'Jābūt uzmanīgam' }
   ],
   gaita: [
-    { id: 'g1', label: 'Paceli jūtā' },
-    { id: 'g2', label: 'Neutrāli' },
-    { id: 'g3', label: 'Savākurbi' }
+    { id: 'g1', label: 'Pacilātā' },
+    { id: 'g2', label: 'Neitrāli' },
+    { id: 'g3', label: 'Savākti' }
   ],
   refleksija: [
     { id: 'r1', label: 'Pozitīva' },
@@ -42,7 +42,9 @@ async function initSettings(){
     var res = await api('getIestatijumi');
     var s = (res.ok && res.iestatijumi) || {};
     byId('setOrg').value = s.org || 'Sociālās aprūpes centrs';
-    byId('setVer').value = s.version || '1.0';
+    var verVal = (s.version == null ? '' : String(s.version)).trim();
+    if(!verVal || /^\d{4}-\d{2}-\d{2}[T ]/.test(verVal)) verVal = (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '');
+    byId('setVer').value = verVal;
     byId('setNote').value = s.note || '';
 
     Object.keys(CFG_KEYS).forEach(function(cat){
@@ -70,19 +72,7 @@ async function initSettings(){
       byId('pageMsg').textContent = 'Saglabāts.';
     }catch(e){ byId('pageMsg').textContent = 'Kļūda.'; }
   });
-  byId('seedSettings').addEventListener('click', async function(){
-    byId('pageMsg').textContent = 'Ievieto testa datus...';
-    try{ await api('seedTestData'); byId('pageMsg').textContent = 'Testa dati ievietoti (ja tabulas bija tukšas): 2 klienti, 2 darbinieki, kaskāde, 1 nodarbība.'; }catch(e){ byId('pageMsg').textContent = 'Kļūda.'; }
-  });
   if (byId('sessionBar')) { updateSessionTimer(); setInterval(updateSessionTimer, 1000); }
-  var extendBtn = byId('extendSession');
-  if (extendBtn) {
-    extendBtn.addEventListener('click', function(){
-      try { localStorage.setItem(ACCESS_REMEMBER_KEY, String(Date.now())); } catch(e) {}
-      updateSessionTimer();
-      byId('pageMsg').textContent = 'Sesija atjaunināta.';
-    });
-  }
 }
 document.addEventListener('DOMContentLoaded', function(){ 
   if(byId('saveSettings')) initSettings(); 
@@ -219,11 +209,12 @@ function setCfgMsg(text, err){
 function updateSessionTimer(){
   var bar = byId('sessionBar'); var label = byId('sessionLabel');
   if(!bar) return;
-  var t = parseInt(localStorage.getItem(ACCESS_REMEMBER_KEY) || '0', 10);
-  if(!t){ bar.style.width = '0%'; if(label) label.textContent = 'Sesija beigusies'; return; }
-  var left = ACCESS_REMEMBER_MS - (Date.now() - t);
-  if(left <= 0){ bar.style.width = '0%'; if(label) label.textContent = 'Sesija beigusies'; return; }
-  var pct = Math.max(0, Math.min(100, (left / ACCESS_REMEMBER_MS) * 100));
+  var deadline = 0; try { deadline = parseInt(localStorage.getItem('srs_session_deadline') || '0', 10) || 0; } catch(e) {}
+  if(!deadline){ bar.style.width = '0%'; if(label) label.textContent = 'Sesijas informācija nav pieejama'; return; }
+  var total = (typeof ACCESS_REMEMBER_MS !== 'undefined' ? ACCESS_REMEMBER_MS : 28800000);
+  var left = deadline - Date.now();
+  if(left <= 0){ bar.style.width = '0%'; if(label) label.textContent = 'Sesija beigusies — piesakieties no jauna'; return; }
+  var pct = Math.max(0, Math.min(100, (left / total) * 100));
   bar.style.width = pct + '%';
   var h = Math.floor(left / 3600000); var m = Math.floor((left % 3600000) / 60000); var s = Math.floor((left % 60000) / 1000);
   if(label) label.textContent = 'Atlikis: ' + h + 'h ' + m + 'm ' + s + 's';
