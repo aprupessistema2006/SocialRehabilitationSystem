@@ -52,7 +52,15 @@
 
             <div id="pinGate" style="display: none;">
                 <form id="loginForm" class="login-form" novalidate>
-                    <p style="margin:0 0 12px 0;font-size:14px;color:var(--text-muted,#666);">🔐 Sveicināts! Lūdzu, ievadi savu PIN kodu, lai turpinātu. Tu esi īstajā vietā — atliek tikai pēdējais solis!</p>
+                    <div class="pin-greeting">
+                        <div class="pin-avatar" id="pinAvatar">?</div>
+                        <div class="pin-greeting-text">
+                            <div class="pin-hello" id="pinHello">🔐 Sveicināts!</div>
+                            <div class="pin-chosen">Tu izvēlējies pieteikties kā: <strong id="pinEmpName">—</strong></div>
+                            <div class="pin-login">Lietotājvārds: <strong id="pinEmpLogin">—</strong></div>
+                            <p class="pin-hint">Lieliski! Atlicis tikai viens solis — ievadi savu PIN kodu, lai droši turpinātu darbu sistēmā.</p>
+                        </div>
+                    </div>
                     <div class="form-group">
                         <label for="pin" class="form-label">PIN kods</label>
                         <div class="pwd-wrap">
@@ -71,7 +79,7 @@
         </div>
     </div>
     
-    <script src="js/config.js?v=2.0.28"></script>
+    <script src="js/config.js?v=2.0.29"></script>
     <script>
       (function(){var v=(typeof APP_VERSION!=='undefined'?APP_VERSION:(localStorage.getItem('srs_app_version')||Date.now()));var s=['js/version.js','js/auth.js','js/activity.js'];for(var i=0;i<s.length;i++)document.write('<script src="'+s[i]+'?v='+encodeURIComponent(v)+'"><\/script>');})();
     </script>

@@ -394,3 +394,12 @@ select option:checked,select option:hover,select option:active{background:var(--
 }
 .readonly-notice{display:flex;align-items:center;gap:.5rem;background:#eef3f8;border:1px solid #c9d8e8;color:#35506b;border-radius:10px;padding:.55rem .85rem;font-size:.92rem;line-height:1.35;margin:0 0 1rem;}
 .readonly-notice strong{color:#24425f;}
+.pin-greeting{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#faf5ff,#fdf2f8);border:1px solid #ecd9f7;border-radius:14px;padding:14px 16px;margin:0 0 16px;text-align:left;}
+.pin-avatar{flex:0 0 auto;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;letter-spacing:.5px;box-shadow:0 4px 12px rgba(168,85,247,.35);}
+.pin-greeting-text{min-width:0;}
+.pin-hello{font-size:17px;font-weight:700;color:#3b0764;line-height:1.25;}
+.pin-chosen{font-size:14px;color:#4b5563;margin-top:3px;line-height:1.35;}
+.pin-chosen strong{color:#111827;}
+.pin-login{font-size:13px;color:#6b7280;margin-top:1px;}
+.pin-login strong{color:#374151;}
+.pin-hint{font-size:13px;color:#6b7280;margin:6px 0 0;line-height:1.4;}

@@ -3,6 +3,22 @@
 let selectedEmployeeId = "";
 let _employees = [];
 
+function updatePinGreeting(emp) {
+    if (!emp) return;
+    var full = String(emp.employee_name || '');
+    var parts = full.trim().split(/\s+/).filter(Boolean);
+    var first = parts.length ? parts[0] : '';
+    var initials = parts.slice(0, 2).map(function(p) { return p.charAt(0).toUpperCase(); }).join('') || '?';
+    var helloEl = document.getElementById('pinHello');
+    var nameEl = document.getElementById('pinEmpName');
+    var loginEl = document.getElementById('pinEmpLogin');
+    var avEl = document.getElementById('pinAvatar');
+    if (helloEl) helloEl.textContent = '🔐 Sveicināts' + (first ? ', ' + first : '') + '!';
+    if (nameEl) nameEl.textContent = full || emp.employee_id;
+    if (loginEl) loginEl.textContent = emp.employee_id;
+    if (avEl) avEl.textContent = initials;
+}
+
 function rememberAccess() {
     try { localStorage.setItem(ACCESS_REMEMBER_KEY, String(Date.now())); } catch (e) {}
 }
@@ -82,6 +98,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
             selectedEmployeeId = employeeSelect.value;
+            updatePinGreeting((_employees || []).find(function(e) { return String(e.employee_id) === String(selectedEmployeeId); }));
             if (employeeGate) employeeGate.style.display = 'none';
             if (pinGate) { pinGate.style.display = 'block'; if (document.getElementById('pin')) document.getElementById('pin').focus(); }
         });
