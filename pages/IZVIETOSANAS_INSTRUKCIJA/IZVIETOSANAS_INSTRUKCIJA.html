@@ -49,6 +49,7 @@ code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospac
 .btn.primary:hover{filter:brightness(1.12)}
 .btn.ghost-sm{padding:5px 10px;font-size:.82rem}
 .btn.danger:hover{border-color:var(--danger);color:var(--danger)}
+.nav-toggle{display:none}
 .btn.copied{background:var(--ok)!important;border-color:var(--ok)!important;color:#06281c!important}
 /* ---------- layout ---------- */
 .layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;max-width:1280px;margin:0 auto;padding:20px 18px 90px}
@@ -207,8 +208,10 @@ button.logo-orbit{background:transparent;border:none;cursor:pointer;font:inherit
 footer{color:var(--muted);font-size:.88rem;text-align:center;padding:0 18px 40px}
 @media (max-width:960px){
   .layout{grid-template-columns:1fr}
-  .sidebar{position:static;max-height:none}
-  .sidebar nav{flex-direction:row;flex-wrap:wrap}
+  .nav-toggle{display:inline-flex;align-items:center;gap:6px}
+  .sidebar{display:none}
+  .sidebar.open{display:block;position:fixed;left:12px;right:12px;top:76px;z-index:90;max-height:72vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px}
+  .sidebar nav{flex-direction:column}
   .fields,.memory-grid{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){
@@ -232,6 +235,7 @@ footer{color:var(--muted);font-size:.88rem;text-align:center;padding:0 18px 40px
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <header class="topbar">
+  <button class="btn ghost-sm nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="sidebarNav" aria-label="Atvērt vai aizvērt navigāciju">☰ Saturs</button>
   <div class="brand">
     <button class="logo-orbit tilt" id="topLogoBtn" type="button" title="Par izstrādātāju" aria-label="Par izstrādātāju — sistēmas autors Dāvis Strazds">
       <span class="logo-plate">
@@ -254,7 +258,7 @@ footer{color:var(--muted);font-size:.88rem;text-align:center;padding:0 18px 40px
 <div class="done-banner" id="doneBanner"><div class="inner">🎉 Apsveicam! Visi soļi izpildīti — sistēmas kopija ir gatava! 🎉</div></div>
 
 <div class="layout">
-  <aside class="sidebar no-print">
+  <aside class="sidebar no-print" id="sidebarNav">
     <nav id="toc" aria-label="Saturs">
       <a class="toc-link" href="#konfigurators"><span class="num">⚙</span>Konfigurators<span class="toc-state">✓</span></a>
       <a class="toc-link" href="#posms0"><span class="num">0</span>Sistēmas karte<span class="toc-state">✓</span></a>
@@ -1033,6 +1037,28 @@ tsInput.addEventListener('input',applyTs); applyTs();
 
 /* ---------- print ---------- */
 $('#printBtn').addEventListener('click',function(){ window.print(); });
+
+/* ---------- mobile navigation toggle ---------- */
+var navToggle=$('#navToggle'), sidebarNav=$('#sidebarNav');
+function setNav(open){
+  if(!sidebarNav||!navToggle) return;
+  sidebarNav.classList.toggle('open',open);
+  navToggle.setAttribute('aria-expanded',open?'true':'false');
+  navToggle.textContent=open?'✕ Saturs':'☰ Saturs';
+  if(open){
+    var tb=$('.topbar'); var h=tb?tb.offsetHeight:64;
+    sidebarNav.style.top=(h+10)+'px';
+  }
+}
+if(navToggle&&sidebarNav){
+  navToggle.addEventListener('click',function(){ setNav(!sidebarNav.classList.contains('open')); });
+  $$('.toc-link').forEach(function(a){ a.addEventListener('click',function(){ if(window.innerWidth<=960) setNav(false); }); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&sidebarNav.classList.contains('open')) setNav(false); });
+  window.addEventListener('resize',function(){
+    if(window.innerWidth>960) setNav(false);
+    else if(sidebarNav.classList.contains('open')) setNav(true);
+  });
+}
 
 /* ---------- developer logo: modal + 3D tilt ---------- */
 var logoModal=$('#logoModal'), lastFocus=null;
