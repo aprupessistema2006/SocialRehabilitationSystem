@@ -12,6 +12,7 @@ excel-veidne.gs
 *.md
 !README.md
 test-results/
+tests/structure-test.js
 tests/reports/
 tests/screenshots/
 tests/e2e-api-test.js
