@@ -192,7 +192,7 @@ function initLayout(){var user=JSON.parse(sessionStorage.getItem('currentUser')|
   var btn=document.getElementById('mobileMenuBtn');
   var overlay=document.getElementById('mobileOverlay');
   var body=document.body;
-  if(!overlay){ overlay=document.createElement('div'); overlay.className='mobile-overlay'; overlay.id='mobileOverlay'; overlay.setAttribute('aria-hidden','true'); body.appendChild(overlay); }
+  if(!overlay){ overlay=document.createElement('div'); overlay.className='mobile-overlay'; overlay.id='mobileOverlay'; overlay.setAttribute('aria-hidden','true'); var _layout=document.querySelector('.app-layout')||body; _layout.insertBefore(overlay,_layout.firstChild); }
   if(!btn){
     var _hdr=document.querySelector('.main-header');
     if(_hdr){ btn=document.createElement('button'); btn.type='button'; btn.className='mobile-menu-toggle'; btn.id='mobileMenuBtn'; btn.setAttribute('aria-label','Atvērt navigācijas izvēlni'); btn.setAttribute('aria-expanded','false'); btn.textContent='☰'; _hdr.insertBefore(btn,_hdr.firstChild); }
