@@ -1,6 +1,6 @@
 # Sociālās rehabilitācijas sistēma — drošības arhitektūra un testu dokumentācija
 
-**Datums:** 2026-12-13 · **Versija:** 1.2 (D2 deployots 2026-12-13)
+**Datums:** 2026-12-13 · **Versija:** 1.3 (E + SRI + T1 klients publicēti 2026-12-13, commit `da2a09b`; F/T1 serveris gaida īpašnieka deploy)
 **Statusa skala:** `PASS` = pārbaudīts dzīvajā produkcijā un darbojas pareizi ·
 `FAIL` = pārbaudīts un atrasta problēma · `NOT TESTED` = nav pārbaudīts dzīvajā produkcijā
 (ja tests veikts lokālā simulācijā, tas ir skaidri atzīmēts — simulācijas PASS **nav** dzīvs PASS).
@@ -37,7 +37,7 @@ Google kontam — viņš runā ar serveri, izmantojot savu PIN.
 5. Ja PIN ir pareizs un konts aktīvs/nebloķēts, serveris izveido sesiju lapā `Sesijas`
    un atdod pārlūkam **sesijas tokenu** (random vērtība). Lapā `Sesijas` tiek glabāts tikai
    tokena SHA-256 hash — pati tokena vērtība Sheetā nekad netiek rakstīta.
-6. Pārlūks glabā tokenu (`localStorage`, atslēga `srs_access_token`) un katram turpmākajam
+6. Pārlūks glabā tokenu (`sessionStorage`, atslēga `srs_access_token`; E solis — pārlūka aizvēršana = izrakstīšanās; **NOT TESTED** dzīvajā vēl) un katram turpmākajam
    pieprasījumam to pievieno kā `access_token`.
 7. Serveris katru pieprasījumu pārbauda: tokens → sesija lapā `Sesijas` (hash atbilst?,
    nav beidzies (8 h), nav atsaukts, darbinieks vēl aktīvs?) → darbinieks un viņa loma
@@ -74,7 +74,7 @@ Kad īpašnieks deployēs jauno `code.gs`, PIN aizsardzība būs šāda:
 - **Ārkārtas atjaunošana bez neviena pieslēgta admina** (tikai īpašnieks, Sheetā): savā `Darbinieki` rindā iztīra `pin_hash` un `pin_salt`, kolonnā `pin` ieraksta pagaidu PIN, `failed_attempts`=0, `locked`=FALSE, `locked_at` tukšs; piesakās — pirmā pieteikšanās automātiski izveido hash un iztīra `pin` kolonnu. Bez `pin_hash` dzēšanas atklātais PIN netiek lietots (hash ir autoritatīvs).
 
 **Ko tas nozīmē praksē?** PIN uzminēšana internetā darbojas lēni un pēc 5 kļūdām apstājas —
-neatkarīgi no tā, no kura datora mēģina. Bet kamēr D nav deployots, dzīvoja servera ierobežojuma nav.
+neatkarīgi no tā, no kura datora mēģina. D ir deployots (2026-12-13) — ierobežojums darbojas serverī; dzīvā bloķēšanas pārbaude vēl veicama (sk. B.4).
 
 ### A.4. Sesijas tokens
 
@@ -125,8 +125,8 @@ bet īstā aizsardzība ir serverī.
   konta pārņemšana = pilna piekļuve datiem neatkarīgi no PIN sistēmas.
 - **Noslēpumi:** `SHARED_SECRET` glabājas Script Properties (nekad nav bijis Gitā — pārbaudīts A1).
   Kopējā parole no vēstures ir mirusi kopš B1 (serveris to vairs nepārbauda).
-- **CDN bibliotēkas:** tiek ielādētas bez SRI `integrity` hash (xlsx, Chart.js, Font Awesome) —
-  piegādes ķēdes risks, jo tokens ir pieejams lapas JavaScript kontekstā. Ieteicams SRI vai
+- **CDN bibliotēkas:** no 2026-12-13 tiek ielādētas ar SRI `integrity` sha384 hash (xlsx, Chart.js, datalabels, Font Awesome; aprēķināti no pašiem CDN baitiem, commit `da2a09b`) —
+  piegādes ķēdes risks, jo tokens ir pieejams lapas JavaScript kontekstā. SRI ieviests (**NOT TESTED** dzīvajā — jāpārbauda, ka statistikas grafiki un xlsx eksports darbojas); papildu iespēja:
   pašhostēšana (H solis).
 
 ---
@@ -191,7 +191,7 @@ un saskarne to saglabā — bet `js/activity.js` to **nekad nesūta**, un tracke
 ir definēta trackerī, bet netiek izsaukta). L-13…L-15 to pierāda dzīvajā produkcijā:
 jebkurš ar publisko trackera adresi var izveidot aktivitātes sesiju jebkura darbinieka vārdā.
 Ietekme: tikai `LietotajuSesijas` statistikas integritāte; piekļuve klientu/nodarbību datiem
-caur trackerī netika konstatēta. **Labojums plānots:** saskarne sūta assertion visos izsaukumos;
+caur trackerī netika konstatēta. **Labojuma statuss (2026-12-13):** klienta puse publicēta — `js/activity.js` sūta assertion visos izsaukumos (commit `da2a09b`); servera puse `tracker.gs` lokāli labota (pārbauda assertion, darbinieku ņem no assertion; simulācija 12/12) un **gaida īpašnieka trackera redeploy** — līdz dzīvajam atkārtotajam testam L-13…L-15 paliek **FAIL**. Plānotā uzvedība: saskarne sūta assertion visos izsaukumos;
 trackeris pārbauda to un darbinieku ņem no assertion, ne no klienta datiem. **Īpašniekam:**
 dzēst testa rindu ar `session_id = AUDITTEST_2026_12_13` lapā `LietotajuSesijas`.
 
@@ -226,6 +226,8 @@ bet **ne** pierāda dzīvo produkciju (dzīvie testi pēc deploy vēl veicami).
 | S-03 | D PIN (jaunais) | Legacy migrācija, hash+sāls, nepareizs PIN skaitītājs, bloķēšana pēc 5, pareizs PIN bloķētā kontā noraidīts, ADMIN unlock, PIN maiņa tikai hashā, `getLietotaji` bez noslēpumiem | 26/26 passed; deployots 2026-12-13 (N-06 probes + kolonnas apstiprinātas) | **NOT TESTED** — dzīvā migrācija/bloķēšana gaida īpašnieka testa konta pārbaudi |
 | S-04 | Struktūras tests | Failu un maršrutu struktūra | 38/38 PASS | **NOT TESTED** (struktūras pārbaude, ne drošības E2E) |
 | S-05 | D2 PIN maiņa | `can_change_pin` OFF noraidīts; admina ieslēgšana; nepareizs esošais skaitās un bloķē 5; veiksmīga maiņa hashā + sesiju atsaukšana; tāds pats/jaunais formāts noraidīts; admina tiešā atiestate strādā neatkarīgi no flag | 29/29 passed; D2 deployots (P-04…P-06) | **NOT TESTED** — dzīvā “Mans profils” pārbaude ar testa kontu vēl veicama |
+| S-06 | T1 trackeris | Assertion pārbaude visās 4 darbībās; darbinieks no assertion (klienta viltotie dati ignorēti); cita darbinieka heartbeat/activity/end noraidīti; garbage/expired assertion noraidīts | 12/12 passed (klienta puse publicēta `da2a09b`) | **NOT TESTED** — gaida trackera redeploy; pēc tam atkārtot L-13…L-15 |
+| S-07 | F audits (`Notikumu_Logs`) | Login neveiksmes/bloķēšana/migrācija, PIN maiņas (admins/pats), lomas maiņa, `can_change_pin` flag, izveide, deaktivizācija, nodarbības dzēšana, eksports; žurnāla rakstīšanas kļūda netraucē login | 14/14 passed; pēc F refactorācijas atkārtoti D 26/26, D2 29/29, C2 48/48 | **NOT TESTED** — gaida galvenā servera redeploy |
 
 ### B.4. Obligāto drošības testu pārklājums (C punkts)
 
@@ -250,6 +252,10 @@ bet **ne** pierāda dzīvo produkciju (dzīvie testi pēc deploy vēl veicami).
 | PIN minēšanas masveida mēģinājumi | Dzīvajā bija bez ierobežojuma (pre-D); D deployots 2026-12-13 (N-06) — servera bloķēšana pēc 5 pēc koda darbojas | **NOT TESTED** — dzīvā bloķēšanas pārbaude ar testa kontu vēl veicama |
 | Pašapkalpošanās PIN maiņa bez admina atļaujas | Bez tokena/viltots tokens: P-04/P-05 PASS; ar derīgu sesiju un flag OFF: S-05 simulācija | **NOT TESTED** (dzīvi ar derīgu sesiju) |
 | Bloķēšanas apiešana, mainot datoru/IP | Koda analīze: skaitītājs Sheetā pie konta; dzīvais tests vēl nav veikts | **NOT TESTED** |
+| Tokeni pārlūkā (E — `sessionStorage`) | Kods pārslēgts visur (commit `da2a09b`); pārlūka aizvēršana = logout pēc dizaina | **NOT TESTED** — dzīvā pārlūka/cilnes pārbaude vēl veicama; pēc publicēšanas visi piesakās no jauna vienu reizi |
+| CDN SRI | sha384 `integrity` 5 tagiem, aprēķināti no CDN baitiem (commit `da2a09b`) | **NOT TESTED** — dzīvā statistikas grafiku un eksporta pārbaude vēl veicama |
+| Servera audits F (`Notikumu_Logs`) | Simulācija 14/14; kods lokālajā `code.gs` | **NOT TESTED** — gaida galvenā servera redeploy |
+| `createFirstEmployee` noņemšana | Lokālais `code.gs` un frontends attīrīti (commits `c7d02b1`, `da2a09b`); dzīvo serveri vēl veci līdz redeployam | **NOT TESTED** — pēc redeploy jāpārbauda, ka endpointam vairs nav atsevišķas uzvedības |
 
 ---
 
@@ -283,7 +289,7 @@ iekšējai sistēmai; uzticības robeža ir PIN slepenība un īpašnieka Google
   deployments `AKfycbzKG…` ir “vecais”); (3) rotēt PINus uz garākiem; (4) izlabot trackerī (T1,
   L-13…L-15 FAIL) un dzēst testa rindu `AUDITTEST_2026_12_13`.
 - **Vai ir neatrisināti drošības riski?** Jā: vecie deploymenti, trackera autentifikācijas trūkums,
-  dzīvās D bloķēšanas/migrācijas pārbaude vēl neveikta, CDN bez SRI, tokens `localStorage` (E solis),
+  dzīvās D bloķēšanas/migrācijas pārbaude vēl neveikta, E/SRI/F/T1 vēl **NOT TESTED** dzīvajā (gaida īpašnieka deployus un pārbaudes),
   publiska darbinieku enumerācija (mazinās ar D bloķēšanu, bet saraksts joprojām publisks).
 - **Vai iespējams pieslēgties no cita datora?** Jā — pēc dizaina, ar darbinieka izvēli + derīgu PIN;
   īpašnieka Google konts nav vajadzīgs (A.2).
@@ -293,7 +299,7 @@ iekšējai sistēmai; uzticības robeža ir PIN slepenība un īpašnieka Google
   no cita datora, ADMIN unlock, migrācijas apstiprināšana Sheetā, “Mans profils” PIN maiņa ar
   admina atļauju un bez tās, deaktivizēta konta tests, 3 lomu dzīvās pārbaudes), veco deploymentu
   arhivēšana (t.sk. `AKfycbwwu…`, `AKfycbzKG…`, `AKfycbx8_5Yf…`),
-  PIN rotācija uz garākiem, trackera labojums, testa rindas dzēšana.
+  PIN rotācija uz garākiem, testa rindas dzēšana, galvenā servera redeploy (F audits + higiēna — jauns deployments/URL) un trackera redeploy (T1 — jauns deployments/URL), pēc tam E/SRI dzīvās pārbaudes un L-13…L-15 atkārtošana.
 - **Dokumenta atjauninātība:** šis fails jāatjauno pēc D deploy ar faktiskajiem dzīvo testu
   rezultātiem. Simulāciju rezultāti nedrīkst pārtapt par dzīvo PASS bez atkārtotas pārbaudes.
 
