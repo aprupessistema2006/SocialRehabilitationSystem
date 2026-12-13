@@ -1,6 +1,6 @@
 # Sociālās rehabilitācijas sistēma — drošības arhitektūra un testu dokumentācija
 
-**Datums:** 2026-12-13 · **Versija:** 1.3 (E + SRI + T1 klients publicēti 2026-12-13, commit `da2a09b`; F/T1 serveris gaida īpašnieka deploy)
+**Datums:** 2026-12-13 · **Versija:** 1.4 (F/T1 deployoti 2026-12-13 — anonīmie testi R/T PASS; frontends 2.1.13 pārslēgts uz jaunajiem deploymentiem, commit `0d1395e`)
 **Statusa skala:** `PASS` = pārbaudīts dzīvajā produkcijā un darbojas pareizi ·
 `FAIL` = pārbaudīts un atrasta problēma · `NOT TESTED` = nav pārbaudīts dzīvajā produkcijā
 (ja tests veikts lokālā simulācijā, tas ir skaidri atzīmēts — simulācijas PASS **nav** dzīvs PASS).
@@ -49,9 +49,9 @@ darbinieks, jo PIN tiek pārbaudīts pret **tā konkrētā konta** ierakstu serv
 pieteikšanās visas darbības tiek piesaistītas šai sesijai. Telefons/tokena nozagšana pārlūkā
 tomēr nozīmē piekļuvi līdz 8 h — tāpēc tokens ir jāsargā kā parole.
 
-### A.3. PIN drošība (D solis — deployots 2026-12-13; D2 — 2026-12-13, aktuālais deployments sākas ar `AKfycbyVAHQy…`)
+### A.3. PIN drošība (D solis — deployots 2026-12-13; D2 — 2026-12-13, aktuālais deployments sākas ar `AKfycbxOVji…` (F redeploy 2026-12-13))
 
-Kad īpašnieks deployēs jauno `code.gs`, PIN aizsardzība būs šāda:
+PIN aizsardzība (darbībā kopš D deploya):
 
 - Darbinieku lapā jaunas kolonnas: `pin_hash`, `pin_salt`, `failed_attempts`, `locked`, `locked_at`.
 - PIN netiek glabāts atklāti: tiek glabāts **hash** — 1000 kārtas SHA-256 no `"sāls + PIN"`
@@ -183,6 +183,25 @@ skaidri marķēta trackera testsesija (`AUDITTEST_2026_12_13`) — īpašniekam 
 | P-06 | Pieteikšanās neesošam kontam (kolonnas K `can_change_pin` probes) | `nepareizs_pin` | **PASS** |
 | P-07 | `getLietotaji` ar viltotu tokenu D2 | `nav_piekļuve` | **PASS** |
 
+#### B.1.3. F/T1 redeploy deployments (2026-12-13, anonīmi testi)
+
+Īpašnieks deployēja jaunu galveno serveri (`AKfycbxOVji…`, F audits + higiēna) un jaunu trackerī (`AKfycbx7C…`, T1 labojums). Frontends pārslēgts uz tiem (versija 2.1.13, commit `0d1395e`).
+
+| ID | Tests | Faktiskais | Statuss |
+|---|---|---|---|
+| R-01 | `getAppInfo` jaunajā serverī | `ok:true`, versija 2.1.12 | **PASS** |
+| R-02 | `getEmployees` jaunajā | 6 darbinieki, lauki tikai `employee_id, employee_name, role` | **PASS** |
+| R-03 | `getKlienti` bez tokena | `nav_piekļuve` | **PASS** |
+| R-04 | `getNodarbibas` bez tokena | `nav_piekļuve` | **PASS** |
+| R-05 | `getLietotaji` bez tokena | `nav_piekļuve` | **PASS** |
+| R-06 | `changeMyPin` bez tokena | `nav_piekļuve` | **PASS** |
+| R-07 | `getKlienti` ar viltotu tokenu | `nav_piekļuve` | **PASS** |
+| R-08 | Pieteikšanās neesošam kontam | `nepareizs_pin` | **PASS** |
+| R-09 | `createFirstEmployee` (higiēna) | `nav_piekļuve` — endpoints noņemts, nekas netika izveidots | **PASS** |
+| T-01 | Trackeris: `startSession` bez assertion (viltots darbinieks) | `nav_piekļuve` — sesija netika izveidota | **PASS** |
+| T-02 | Trackeris: `startSession` ar garbage assertion | `nav_piekļuve` | **PASS** |
+| T-03 | Trackeris: `heartbeat` bez assertion | `nav_piekļuve` | **PASS** |
+
 #### Atradums T1 — trackeris bez autentifikācijas (FAIL)
 
 Galvenais serveris pieteikšanās brīdī izsniedz HMAC assertion (`issueTrackingToken`, 8 h),
@@ -191,7 +210,7 @@ un saskarne to saglabā — bet `js/activity.js` to **nekad nesūta**, un tracke
 ir definēta trackerī, bet netiek izsaukta). L-13…L-15 to pierāda dzīvajā produkcijā:
 jebkurš ar publisko trackera adresi var izveidot aktivitātes sesiju jebkura darbinieka vārdā.
 Ietekme: tikai `LietotajuSesijas` statistikas integritāte; piekļuve klientu/nodarbību datiem
-caur trackerī netika konstatēta. **Labojuma statuss (2026-12-13):** klienta puse publicēta — `js/activity.js` sūta assertion visos izsaukumos (commit `da2a09b`); servera puse `tracker.gs` lokāli labota (pārbauda assertion, darbinieku ņem no assertion; simulācija 12/12) un **gaida īpašnieka trackera redeploy** — līdz dzīvajam atkārtotajam testam L-13…L-15 paliek **FAIL**. Plānotā uzvedība: saskarne sūta assertion visos izsaukumos;
+caur trackerī netika konstatēta. **Labojuma statuss (2026-12-13):** klienta puse publicēta — `js/activity.js` sūta assertion visos izsaukumos (commit `da2a09b`); servera puse `tracker.gs` lokāli labota (pārbauda assertion, darbinieku ņem no assertion; simulācija 12/12) Trackera redeploy veikts 2026-12-13 (jauns deployments `AKfycbx7C…`); atkārtotais anonīmais tests (T-01…T-03) tagad atbild `nav_piekļuve` — **PASS**. Vēsturiskais L-13…L-15 **FAIL** attiecās uz veco deploymentu, kas vēl arhivējams. Plānotā uzvedība: saskarne sūta assertion visos izsaukumos;
 trackeris pārbauda to un darbinieku ņem no assertion, ne no klienta datiem. **Īpašniekam:**
 dzēst testa rindu ar `session_id = AUDITTEST_2026_12_13` lapā `LietotajuSesijas`.
 
@@ -226,8 +245,8 @@ bet **ne** pierāda dzīvo produkciju (dzīvie testi pēc deploy vēl veicami).
 | S-03 | D PIN (jaunais) | Legacy migrācija, hash+sāls, nepareizs PIN skaitītājs, bloķēšana pēc 5, pareizs PIN bloķētā kontā noraidīts, ADMIN unlock, PIN maiņa tikai hashā, `getLietotaji` bez noslēpumiem | 26/26 passed; deployots 2026-12-13 (N-06 probes + kolonnas apstiprinātas) | **NOT TESTED** — dzīvā migrācija/bloķēšana gaida īpašnieka testa konta pārbaudi |
 | S-04 | Struktūras tests | Failu un maršrutu struktūra | 38/38 PASS | **NOT TESTED** (struktūras pārbaude, ne drošības E2E) |
 | S-05 | D2 PIN maiņa | `can_change_pin` OFF noraidīts; admina ieslēgšana; nepareizs esošais skaitās un bloķē 5; veiksmīga maiņa hashā + sesiju atsaukšana; tāds pats/jaunais formāts noraidīts; admina tiešā atiestate strādā neatkarīgi no flag | 29/29 passed; D2 deployots (P-04…P-06) | **NOT TESTED** — dzīvā “Mans profils” pārbaude ar testa kontu vēl veicama |
-| S-06 | T1 trackeris | Assertion pārbaude visās 4 darbībās; darbinieks no assertion (klienta viltotie dati ignorēti); cita darbinieka heartbeat/activity/end noraidīti; garbage/expired assertion noraidīts | 12/12 passed (klienta puse publicēta `da2a09b`) | **NOT TESTED** — gaida trackera redeploy; pēc tam atkārtot L-13…L-15 |
-| S-07 | F audits (`Notikumu_Logs`) | Login neveiksmes/bloķēšana/migrācija, PIN maiņas (admins/pats), lomas maiņa, `can_change_pin` flag, izveide, deaktivizācija, nodarbības dzēšana, eksports; žurnāla rakstīšanas kļūda netraucē login | 14/14 passed; pēc F refactorācijas atkārtoti D 26/26, D2 29/29, C2 48/48 | **NOT TESTED** — gaida galvenā servera redeploy |
+| S-06 | T1 trackeris | Assertion pārbaude visās 4 darbībās; darbinieks no assertion (klienta viltotie dati ignorēti); cita darbinieka heartbeat/activity/end noraidīti; garbage/expired assertion noraidīts | 12/12 passed (klienta puse publicēta `da2a09b`) | **NOT TESTED** — deployots 2026-12-13 (`AKfycbx7C…`); dzīvie anonīmie T-01…T-03 **PASS**; pozitīvā plūsma ar īstu assertion vēl **NOT TESTED** |
+| S-07 | F audits (`Notikumu_Logs`) | Login neveiksmes/bloķēšana/migrācija, PIN maiņas (admins/pats), lomas maiņa, `can_change_pin` flag, izveide, deaktivizācija, nodarbības dzēšana, eksports; žurnāla rakstīšanas kļūda netraucē login | 14/14 passed; pēc F refactorācijas atkārtoti D 26/26, D2 29/29, C2 48/48 | Deployots 2026-12-13 (`AKfycbxOVji…`); R-01…R-09 **PASS**; `Notikumu_Logs` ierakstu dzīvā pārbaude vēl **NOT TESTED** |
 
 ### B.4. Obligāto drošības testu pārklājums (C punkts)
 
@@ -254,8 +273,9 @@ bet **ne** pierāda dzīvo produkciju (dzīvie testi pēc deploy vēl veicami).
 | Bloķēšanas apiešana, mainot datoru/IP | Koda analīze: skaitītājs Sheetā pie konta; dzīvais tests vēl nav veikts | **NOT TESTED** |
 | Tokeni pārlūkā (E — `sessionStorage`) | Kods pārslēgts visur (commit `da2a09b`); pārlūka aizvēršana = logout pēc dizaina | **NOT TESTED** — dzīvā pārlūka/cilnes pārbaude vēl veicama; pēc publicēšanas visi piesakās no jauna vienu reizi |
 | CDN SRI | sha384 `integrity` 5 tagiem, aprēķināti no CDN baitiem (commit `da2a09b`) | **NOT TESTED** — dzīvā statistikas grafiku un eksporta pārbaude vēl veicama |
-| Servera audits F (`Notikumu_Logs`) | Simulācija 14/14; kods lokālajā `code.gs` | **NOT TESTED** — gaida galvenā servera redeploy |
-| `createFirstEmployee` noņemšana | Lokālais `code.gs` un frontends attīrīti (commits `c7d02b1`, `da2a09b`); dzīvo serveri vēl veci līdz redeployam | **NOT TESTED** — pēc redeploy jāpārbauda, ka endpointam vairs nav atsevišķas uzvedības |
+| Servera audits F (`Notikumu_Logs`) | Simulācija 14/14; deployots 2026-12-13 (`AKfycbxOVji…`, R-01…R-09 PASS) | **NOT TESTED** — `Notikumu_Logs` ierakstu dzīvā pārbaude vēl veicama (lapa izveidojas automātiski pie pirmā žurnāla notikuma) |
+| `createFirstEmployee` noņemšana | Lokālais `code.gs` un frontends attīrīti (commits `c7d02b1`, `da2a09b`); dzīvais serveris bija vecs līdz 2026-12-13 redeployam | **PASS** (anonīmi R-09: `nav_piekļuve`, nekas netika izveidots) |
+| Trackera autentifikācija (T1) | Jaunais trackeris pārbauda assertion visās darbībās; anonīmi T-01…T-03 PASS; vecais trackeris vēl jāarhivē | **PASS** (anonīmi); pozitīvā plūsma ar īstu assertion dzīvajā vēl **NOT TESTED** |
 
 ---
 
@@ -286,10 +306,10 @@ iekšējai sistēmai; uzticības robeža ir PIN slepenība un īpašnieka Google
   deployots (kolonnas un jaunais kods apstiprināti). **Pirms nodošanas darbiniekiem obligāti:**
   (1) īpašnieka dzīvās D pārbaudes ar testa kontu — migrācija (PIN kolonnai jāiztukšojas),
   bloķēšana pēc 5 un ADMIN unlock; (2) arhivēt vecos deploymentus (O-01 FAIL; tagad arī pre-D
-  deployments `AKfycbzKG…` ir “vecais”); (3) rotēt PINus uz garākiem; (4) izlabot trackerī (T1,
-  L-13…L-15 FAIL) un dzēst testa rindu `AUDITTEST_2026_12_13`.
+  deployments `AKfycbzKG…` ir “vecais”); (3) rotēt PINus uz garākiem; (4) izlabot trackerī —
+  T1 deployots un atkārtoti pārbaudīts (T-01…T-03 PASS); dzēst testa rindu `AUDITTEST_2026_12_13`.
 - **Vai ir neatrisināti drošības riski?** Jā: vecie deploymenti, trackera autentifikācijas trūkums,
-  dzīvās D bloķēšanas/migrācijas pārbaude vēl neveikta, E/SRI/F/T1 vēl **NOT TESTED** dzīvajā (gaida īpašnieka deployus un pārbaudes),
+  dzīvās D bloķēšanas/migrācijas pārbaude vēl neveikta, F/T1 deployoti un anonīmi pārbaudīti (R/T PASS), bet E/SRI/F ierakstu un T1 pozitīvās plūsmas dzīvās funkcionālās pārbaudes vēl **NOT TESTED**,
   publiska darbinieku enumerācija (mazinās ar D bloķēšanu, bet saraksts joprojām publisks).
 - **Vai iespējams pieslēgties no cita datora?** Jā — pēc dizaina, ar darbinieka izvēli + derīgu PIN;
   īpašnieka Google konts nav vajadzīgs (A.2).
@@ -299,7 +319,7 @@ iekšējai sistēmai; uzticības robeža ir PIN slepenība un īpašnieka Google
   no cita datora, ADMIN unlock, migrācijas apstiprināšana Sheetā, “Mans profils” PIN maiņa ar
   admina atļauju un bez tās, deaktivizēta konta tests, 3 lomu dzīvās pārbaudes), veco deploymentu
   arhivēšana (t.sk. `AKfycbwwu…`, `AKfycbzKG…`, `AKfycbx8_5Yf…`),
-  PIN rotācija uz garākiem, testa rindas dzēšana, galvenā servera redeploy (F audits + higiēna — jauns deployments/URL) un trackera redeploy (T1 — jauns deployments/URL), pēc tam E/SRI dzīvās pārbaudes un L-13…L-15 atkārtošana.
+  PIN rotācija uz garākiem, testa rindas dzēšana, E/SRI/F dzīvās funkcionālās pārbaudes (pārlūka aizvēršana = logout; statistikā grafiki un xlsx eksports; `Notikumu_Logs` ieraksti Sheetā pēc pieslēgšanās).
 - **Dokumenta atjauninātība:** šis fails jāatjauno pēc D deploy ar faktiskajiem dzīvo testu
   rezultātiem. Simulāciju rezultāti nedrīkst pārtapt par dzīvo PASS bez atkārtotas pārbaudes.
 
