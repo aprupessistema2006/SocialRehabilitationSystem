@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="lv" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Izvietošanas instrukcija — interaktīvais vednis</title>
+<meta name="description" content="Pašpietiekama interaktīva rokasgrāmata jaunas sistēmas kopijas izvietošanai. Vietturi pēc noklusējuma; reālās vērtības ievadīt tikai lokāli.">
+<script>
+try{var t=localStorage.getItem('izv-theme');if(t){document.documentElement.dataset.theme=t;}else if(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches){document.documentElement.dataset.theme='light';}}catch(e){}
+</script>
+<style>
+:root{
+  --bg:#0f1420; --bg2:#151c2e; --card:#182136; --card2:#1d2947; --line:#2a3757;
+  --text:#e8eefc; --muted:#9db0d4; --accent:#5b8cff; --accent2:#34d399;
+  --db:#3b82f6; --srv:#f59e0b; --act:#10b981; --web:#8b5cf6;
+  --danger:#f87171; --warn:#fbbf24; --ok:#34d399;
+  --shadow:0 10px 30px rgba(2,6,20,.45); --radius:14px;
+  --code-bg:#0b1120; --code-text:#c9d8ff;
+}
+html[data-theme="light"]{
+  --bg:#f2f5fb; --bg2:#ffffff; --card:#ffffff; --card2:#eef3fd; --line:#d3def2;
+  --text:#16233f; --muted:#5b6d90; --accent:#2563eb; --accent2:#059669;
+  --shadow:0 10px 30px rgba(30,50,100,.12);
+  --code-bg:#0f1a33; --code-text:#dbe7ff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;background:var(--bg);color:var(--text);transition:background .3s,color .3s}
+::selection{background:var(--accent);color:#fff}
+a{color:var(--accent)}
+h1,h2,h3{line-height:1.2}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:.92em;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:.05em .35em;word-break:break-word}
+.ph{font-family:ui-monospace,Consolas,monospace;font-weight:700;color:var(--warn);background:rgba(251,191,36,.12);border:1px dashed rgba(251,191,36,.55);border-radius:6px;padding:.02em .35em;word-break:break-all}
+.ph.filled{color:var(--ok);border-color:rgba(52,211,153,.6);background:rgba(52,211,153,.12)}
+/* ---------- top progress bar ---------- */
+.topbar{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg2) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 18px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.topbar .brand{font-weight:800;font-size:1.02rem;display:flex;align-items:center;gap:10px}
+.topbar .brand .rocket{display:inline-block;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.progress-wrap{flex:1 1 260px;min-width:220px}
+.progress-track{height:12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
+.progress-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s cubic-bezier(.22,1,.36,1)}
+.progress-meta{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin-top:5px}
+.progress-meta b{color:var(--text)}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:8px 13px;font-size:.9rem;font-weight:600;cursor:pointer;transition:transform .12s,background .2s,border-color .2s}
+.btn:hover{background:var(--card2);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.12)}
+.btn.ghost-sm{padding:5px 10px;font-size:.82rem}
+.btn.danger:hover{border-color:var(--danger);color:var(--danger)}
+.btn.copied{background:var(--ok)!important;border-color:var(--ok)!important;color:#06281c!important}
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;max-width:1280px;margin:0 auto;padding:20px 18px 90px}
+.sidebar{position:sticky;top:86px;align-self:start;max-height:calc(100vh - 106px);overflow:auto;padding-right:4px}
+.sidebar nav{display:flex;flex-direction:column;gap:4px}
+.toc-link{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--muted);padding:8px 11px;border-radius:10px;font-size:.93rem;border:1px solid transparent;transition:background .15s,color .15s}
+.toc-link:hover{background:var(--card);color:var(--text)}
+.toc-link.active{background:var(--card2);color:var(--text);border-color:var(--line)}
+.toc-link .num{font-weight:800;font-size:.78rem;background:var(--card2);border:1px solid var(--line);border-radius:7px;padding:2px 7px;min-width:26px;text-align:center}
+.toc-link.active .num{background:var(--accent);color:#fff;border-color:var(--accent)}
+.toc-state{margin-left:auto;font-size:.85rem;opacity:0}
+.toc-link.done .toc-state{opacity:1;color:var(--ok)}
+.toc-link.hl{outline:2px solid var(--warn);outline-offset:1px}
+.side-card{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;font-size:.86rem;color:var(--muted)}
+.side-card h3{margin:0 0 8px;font-size:.95rem;color:var(--text)}
+main{min-width:0;display:flex;flex-direction:column;gap:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px;transition:border-color .3s,box-shadow .3s}
+section.card{scroll-margin-top:100px}
+section.hl, .field.hl, tr.hl{outline:2px solid var(--warn);outline-offset:2px;box-shadow:0 0 0 5px rgba(251,191,36,.18)}
+.mem-item.hl,.flow-box.hl{outline:2px solid var(--warn);outline-offset:1px}
+.badge{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#fff;border-radius:999px;padding:3px 10px;margin-bottom:8px}
+.badge.b-db{background:var(--db)} .badge.b-srv{background:var(--srv);color:#231500} .badge.b-act{background:var(--act)} .badge.b-web{background:var(--web)} .badge.b-red{background:#dc2626} .badge.b-gray{background:#64748b}
+h2.stage-title{margin:2px 0 6px;font-size:1.45rem}
+h3{font-size:1.08rem;margin:20px 0 8px}
+.stage-intro{color:var(--muted);margin-top:0}
+.alert{border-radius:12px;padding:13px 16px;margin:14px 0;font-size:.94rem;border:1px solid;border-left-width:5px}
+.alert b.k{display:block;text-transform:uppercase;font-size:.74rem;letter-spacing:.06em;margin-bottom:3px}
+.alert.info{background:rgba(59,130,246,.12);border-color:rgba(59,130,246,.45)}
+.alert.warn{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.5)}
+.alert.danger{background:rgba(220,38,38,.13);border-color:rgba(220,38,38,.55)}
+.alert.ok{background:rgba(16,185,129,.13);border-color:rgba(16,185,129,.5)}
+table{border-collapse:collapse;width:100%;font-size:.93rem;margin:12px 0}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--card2)}
+tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--card2) 45%,transparent)}
+.table-scroll{overflow-x:auto}
+ol,ul{line-height:1.55}
+li+li{margin-top:4px}
+/* ---------- configurator ---------- */
+.configurator{background:linear-gradient(135deg,var(--card),var(--card2));border:2px solid var(--accent)}
+.configurator h2{margin:0 0 4px;font-size:1.3rem}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.field{background:color-mix(in srgb,var(--bg2) 72%,transparent);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+.field label{display:block;font-weight:700;font-size:.92rem;margin-bottom:3px}
+.field .hint{font-size:.8rem;color:var(--muted);margin:0 0 9px}
+.field .row{display:flex;gap:8px;flex-wrap:wrap}
+.field input{flex:1 1 200px;min-width:0;background:var(--code-bg);color:var(--code-text);border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-family:ui-monospace,Consolas,monospace;font-size:.88rem}
+.field input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.field input::placeholder{color:#7d8db3}
+.field.wide{grid-column:1/-1}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;font-weight:700;color:#fff;border-radius:999px;padding:2px 9px;margin-bottom:7px}
+.chip.c-db{background:var(--db)} .chip.c-srv{background:var(--srv);color:#231500} .chip.c-act{background:var(--act)} .chip.c-web{background:var(--web)}
+/* ---------- code blocks & copy ---------- */
+.codewrap{position:relative;margin:12px 0}
+.codewrap pre{margin:0;background:var(--code-bg);color:var(--code-text);border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow-x:auto;line-height:1.5;font-size:.9rem}
+.codewrap pre code{background:none;border:none;padding:0;color:inherit;font-size:inherit}
+.copy-btn{position:absolute;top:10px;right:10px;z-index:2}
+.codewrap .ph{color:#fde68a;border-color:rgba(253,230,138,.5);background:rgba(253,230,138,.08)}
+.codewrap .ph.filled{color:#6ee7b7;border-color:rgba(110,231,183,.55);background:rgba(110,231,183,.1)}
+/* ---------- tasks ---------- */
+.tasks{margin:16px 0 2px;border-top:1px dashed var(--line);padding-top:14px}
+.tasks>h3{margin-top:0}
+.task{display:flex;gap:11px;align-items:flex-start;padding:8px 10px;border-radius:10px;cursor:pointer;line-height:1.5;transition:background .15s}
+.task:hover{background:var(--card2)}
+.task input{width:19px;height:19px;margin-top:2px;flex:0 0 auto;accent-color:var(--accent2);cursor:pointer}
+.task span{color:var(--text);transition:color .2s,opacity .2s}
+.task.done span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--ok);text-decoration-thickness:2px;opacity:.75}
+/* ---------- details accordions ---------- */
+details.acc{border:1px solid var(--line);border-radius:12px;background:var(--card2);margin:14px 0;overflow:hidden}
+details.acc>summary{cursor:pointer;font-weight:700;padding:13px 16px;list-style:none;display:flex;align-items:center;gap:10px}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary .chev{transition:transform .25s;color:var(--accent)}
+details.acc[open]>summary .chev{transform:rotate(90deg)}
+.acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+details.acc[open] .acc-body{grid-template-rows:1fr}
+.acc-inner{overflow:hidden;min-height:0}
+.acc-inner>*:first-child{margin-top:0}
+.acc-pad{padding:0 16px 14px}
+/* ---------- architecture map ---------- */
+.arch-note{color:var(--muted);font-size:.9rem}
+.arch-svg{width:100%;height:auto;display:block}
+.comp-node{cursor:pointer;outline:none}
+.comp-node rect{transition:filter .2s,stroke-width .2s}
+.comp-node:hover rect,.comp-node:focus-visible rect,.comp-node.pinned rect{filter:brightness(1.35);stroke-width:3}
+.flow{stroke-dasharray:7 6;animation:dashmove 1.1s linear infinite}
+@keyframes dashmove{to{stroke-dashoffset:-26}}
+.flow-label{font-size:12.5px;font-weight:700;fill:var(--text)}
+.flow-sub{font-size:11px;fill:var(--muted)}
+/* ---------- flow diagram (3. posms) ---------- */
+.flow-h{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin:14px 0}
+.flow-box{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 15px;font-weight:650;max-width:230px}
+.flow-box small{display:block;font-weight:400;color:var(--muted);margin-top:3px}
+.flow-arrow{align-self:center;padding:0 8px;font-size:1.3rem;color:var(--accent);animation:nudge 1.4s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+/* ---------- sequence steps (5. posms) ---------- */
+.seq{margin:14px 0;display:flex;flex-direction:column}
+.seq-step{display:flex;gap:13px;position:relative;padding-bottom:18px}
+.seq-step::before{content:"";position:absolute;left:15px;top:34px;bottom:0;width:2px;background:var(--line)}
+.seq-step:last-child::before{display:none}
+.seq-num{flex:0 0 auto;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:grid;place-items:center;font-size:.9rem;z-index:1}
+.seq-step.alt .seq-num{background:var(--act)}
+.seq-step.warnstep .seq-num{background:#dc2626}
+.seq-text{padding-top:5px;line-height:1.5}
+.seq-text small{color:var(--muted)}
+/* ---------- memory card ---------- */
+.memory-card{border:2px solid var(--accent);background:linear-gradient(160deg,var(--card),var(--card2))}
+.memory-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.mem-item{background:color-mix(in srgb,var(--bg2) 65%,transparent);border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+.mem-item b{display:block;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:4px}
+.mem-item .where{font-size:.88rem}
+/* ---------- troubleshooting ---------- */
+.ts-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.ts-tools input{flex:1 1 240px;background:var(--code-bg);color:var(--code-text);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-size:.95rem}
+.ts-count{color:var(--muted);font-size:.88rem}
+tr.ts-hide{display:none}
+.ts-empty{display:none;color:var(--muted);font-style:italic}
+/* ---------- misc ---------- */
+.done-banner{display:none;margin:18px auto 0;max-width:1280px;padding:0 18px}
+.done-banner.show{display:block}
+.done-banner .inner{background:linear-gradient(90deg,rgba(16,185,129,.18),rgba(52,211,153,.28));border:2px solid var(--ok);border-radius:14px;padding:16px 20px;font-weight:700;font-size:1.05rem;text-align:center;animation:pop .5s cubic-bezier(.22,1.4,.36,1)}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+canvas#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:200;display:none}
+.kbd{font-family:ui-monospace,Consolas,monospace;background:var(--card2);border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:1px 8px;font-size:.88em}
+/* ---------- developer logo: orbita, badge, modālis ---------- */
+.logo-orbit{position:relative;display:inline-block;border-radius:12px;padding:2px;overflow:hidden;flex:0 0 auto;transform-style:preserve-3d;will-change:transform}
+button.logo-orbit{background:transparent;border:none;cursor:pointer;font:inherit;color:inherit}
+.logo-orbit::before{content:"";position:absolute;inset:-75%;background:conic-gradient(from 0deg,transparent 0deg,rgba(91,140,255,.95) 65deg,rgba(139,92,246,.95) 135deg,rgba(236,72,153,.9) 205deg,rgba(245,158,11,.9) 275deg,transparent 340deg);animation:orbitspin 7s linear infinite;pointer-events:none}
+@keyframes orbitspin{to{transform:rotate(360deg)}}
+.logo-plate{position:relative;display:grid;place-items:center;border-radius:10px;background:#05070d;overflow:hidden;line-height:0}
+.logo-plate img{display:block}
+.logo-fallback{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;letter-spacing:.08em;background:linear-gradient(120deg,#60a5fa,#a78bfa,#f472b6,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo-shine{position:absolute;inset:0;pointer-events:none;background:radial-gradient(130px 130px at var(--mx,30%) var(--my,30%),rgba(255,255,255,.30),transparent 62%);opacity:0;transition:opacity .25s}
+.logo-orbit:hover .logo-shine{opacity:1}
+.topbar .logo-orbit{width:108px;height:40px}
+.topbar .logo-plate{height:100%;width:100%;background:#05070d}
+.topbar .logo-plate img{width:100%;height:100%;object-fit:contain}
+.topbar .logo-fallback{font-size:.95rem}
+.logo-modal{position:fixed;inset:0;z-index:300;display:none;place-items:center;padding:18px}
+.logo-modal.open{display:grid}
+.logo-modal .backdrop{position:absolute;inset:0;background:rgba(3,6,16,.68);backdrop-filter:blur(4px)}
+.logo-card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);max-width:540px;width:100%;padding:28px 30px;text-align:center;animation:pop .35s cubic-bezier(.22,1.2,.36,1)}
+.logo-card .logo-close{position:absolute;top:10px;right:10px}
+.logo-card .modal-orbit{margin:0 auto}
+.logo-card .logo-plate{height:118px;padding:0 14px}
+.logo-card .logo-plate img{height:100%;width:auto;max-width:100%;object-fit:contain}
+.logo-card .logo-fallback{font-size:2.2rem}
+.logo-card h3{margin:18px 0 2px;font-size:1.25rem}
+.logo-card .dev-name{font-weight:800;font-size:1.02rem;margin:0 0 10px;background:linear-gradient(90deg,#60a5fa,#a78bfa,#f472b6,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo-card p{color:var(--muted);line-height:1.6;margin:8px 0}
+.logo-card p a{font-weight:700}
+.logo-card .dev-contacts{font-weight:700;font-size:1.02rem;line-height:1.7}
+.logo-card .dev-contacts a{color:var(--text);text-decoration:none;border-bottom:1px dashed var(--accent)}
+.logo-card .dev-contacts a:hover{color:var(--accent)}
+.logo-card .logo-modal-note{font-size:.86rem}
+@media (max-width:640px){ .topbar .logo-orbit{width:92px;height:34px} .topbar{padding:8px 12px} }
+footer{color:var(--muted);font-size:.88rem;text-align:center;padding:0 18px 40px}
+@media (max-width:960px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{position:static;max-height:none}
+  .sidebar nav{flex-direction:row;flex-wrap:wrap}
+  .fields,.memory-grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  .flow,.topbar .brand .rocket,.flow-arrow,.logo-orbit::before{animation:none!important}
+  .logo-orbit{transition:none!important}
+  html{scroll-behavior:auto}
+}
+/* ---------- print: 1 lapas ATMIŅAS KARTE ---------- */
+@media print{
+  body{background:#fff;color:#111}
+  .topbar,.sidebar,.configurator,.copy-btn,.no-print,.tasks,footer,.done-banner,.logo-modal,details.acc>summary .chev{display:none!important}
+  .layout{display:block;max-width:none;padding:0}
+  main>*{display:none!important}
+  section#memoryCard{display:block!important;box-shadow:none;border:2px solid #111;background:#fff;color:#111}
+  .memory-card .ph{color:#111;border-color:#555;background:#f3f3f3}
+  details.acc{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<header class="topbar">
+  <div class="brand">
+    <button class="logo-orbit tilt" id="topLogoBtn" type="button" title="Par izstrādātāju" aria-label="Par izstrādātāju — sistēmas autors Dāvis Strazds">
+      <span class="logo-plate">
+        <span class="logo-fallback" aria-hidden="true">DS</span>
+        <img src="./logoDS.png" alt="Izstrādātāja logotips (DS) — Dāvis Strazds, sistēmas autors" onerror="this.remove()">
+        <span class="logo-shine" aria-hidden="true"></span>
+      </span>
+    </button>
+    <span>Izvietošanas vednis <span style="color:var(--muted);font-weight:600;font-size:.85rem">· SRS replika</span></span>
+  </div>
+  <div class="progress-wrap" aria-live="polite">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-meta"><span><b id="progressPct">0%</b></span><span id="progressCount">0 / 0 soļi izpildīti</span><span id="progressLeft">≈ atlikušas ~65 min</span></div>
+  </div>
+  <button class="btn ghost-sm" id="themeBtn" type="button" title="Mainīt tumšo/gaišo režīmu">☀️ Gaišais</button>
+  <button class="btn ghost-sm" id="printBtn" type="button" title="Drukāt ATMIŅAS KARTI (1 lapa)">🖨️ Drukāt karti</button>
+  <button class="btn ghost-sm danger" id="resetProgressBtn" type="button" title="Atiestatīt kontrolsarakstu progresu">↺ Atiestatīt progresu</button>
+</header>
+
+<div class="done-banner" id="doneBanner"><div class="inner">🎉 Apsveicam! Visi soļi izpildīti — sistēmas kopija ir gatava! 🎉</div></div>
+
+<div class="layout">
+  <aside class="sidebar no-print">
+    <nav id="toc" aria-label="Saturs">
+      <a class="toc-link" href="#konfigurators"><span class="num">⚙</span>Konfigurators<span class="toc-state">✓</span></a>
+      <a class="toc-link" href="#posms0"><span class="num">0</span>Sistēmas karte<span class="toc-state">✓</span></a>
+      <a class="toc-link" href="#posms1"><span class="num">1</span>Datubāze<span class="toc-state">✓</span></a>
+      <a class="toc-link" href="#posms2"><span class="num">2</span>Galvenais serveris<span class="toc-state">✓</span></a>
+      <a class="toc-link" href="#posms3"><span class="num">3</span>Aktivitātes modulis<span class="toc-state">✓</span></a>
+      <a class="toc-link" href="#posms4"><span class="num">4</span>Saskarne<span class="toc-state">✓</span></a>
+      <a class="toc-link" href="#posms5"><span class="num">5</span>Pirmā palaišana<span class="toc-state">✓</span></a>
+      <a class="toc-link" href="#posms6"><span class="num">6</span>Ātrā palīdzība<span class="toc-state">✓</span></a>
+      <a class="toc-link" href="#pielikums-a"><span class="num">A</span>Drošības minimums<span class="toc-state">✓</span></a>
+      <a class="toc-link" href="#pielikums-b"><span class="num">B</span>Atjaunināšana<span class="toc-state">✓</span></a>
+    </nav>
+    <div class="side-card">
+      <h3>🔒 Drošība</h3>
+      Ja konfiguratorā ieraksti reālos ID un noslēpumu, šis HTML fails kļūst jutīgs — turi to <b>tikai lokāli</b>, nedalies ar to un neaugšupielādē publiskā GitHub repozitorijā.
+    </div>
+  </aside>
+
+  <main>
+    <!-- ================= KONFIGURATORS ================= -->
+    <section class="card configurator" id="konfigurators" data-comp="db srv act web" tabindex="-1">
+      <span class="badge b-red">Dzīvais konfigurators</span>
+      <h2>⚙️ Ievadi savas instalācijas vērtības</h2>
+      <p class="stage-intro">Ieraksti vērtības — visas <b>vietturu vietas visā dokumentā</b> (koda fragmentos, tabulās un atmiņas kartē) aizstāsies automātiski un reāllaikā. Līmējot pilnu Google Sheets URL, sistēma pati izgriezīs tikai tabulas ID. Pēc tam izmanto pogas <b>„📋 Kopēt”</b> pie kodiem.</p>
+      <div class="alert danger" role="alert">
+        <b class="k">⚠ Drošības paziņojums</b>
+        Šajā failā <b>pēc noklusējuma ir tikai vietturi</b> — reālu paroļu, žetonu, tabulu ID, URL vai e-pastu tur nav. Ja ieraksti savus reālos ID/noslēpumu konfiguratorā, aizpildītais HTML fails <b>paliek tikai lokāli</b>: neglabā to publiskā GitHub repozitorijā, nesūti e-pastā un nedalies ar citiem. Drošības dēļ konfiguratora vērtības <b>netiek saglabātas</b> (ne <code>localStorage</code>, ne sīkdatnēs) — pēc lapas pārlādes panelis būs tukšs. Izvēlētās nokopētās vērtības glabā savā paroles pārvaldniekā.
+      </div>
+      <div class="fields">
+        <div class="field" data-comp="db">
+          <span class="chip c-db">Datubāze · 1. posms</span>
+          <label for="cfgSheet">Tabulas ID <span class="ph" data-v="sheet">&lt;TAVS_TABULAS_ID&gt;</span></label>
+          <p class="hint">Vari ielīmēt pilnu Sheets URL — tiks izgriezts tikai ID starp <code>/d/</code> un <code>/edit</code>.</p>
+          <div class="row"><input id="cfgSheet" type="text" spellcheck="false" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/…/edit vai tikai ID"></div>
+        </div>
+        <div class="field" data-comp="db">
+          <span class="chip c-db">Veidne · 1. posms</span>
+          <label for="cfgTemplate">Veidnes tabulas ID <span class="ph" data-v="template">&lt;VEIDNES_TABULAS_ID&gt;</span></label>
+          <p class="hint">Ja veidne dzīvo tajā pašā tabulā, ID ir tas pats — izmanto pogu.</p>
+          <div class="row"><input id="cfgTemplate" type="text" spellcheck="false" autocomplete="off" placeholder="Veidnes ID (vai datubāzes ID)"><button class="btn ghost-sm" id="sameAsDbBtn" type="button">Tas pats, kas datubāzes ID</button></div>
+        </div>
+        <div class="field" data-comp="srv web">
+          <span class="chip c-srv">Serveris #1 · 2. posms</span>
+          <label for="cfgMainUrl">Galvenā servera URL <span class="ph" data-v="mainUrl">&lt;GALVENA_SKRIPTA_URL&gt;</span></label>
+          <p class="hint">Web app adrese, kas beidzas ar <code>/exec</code> — ielīmēsi <code>js/config.js</code> 1. rindā.</p>
+          <div class="row"><input id="cfgMainUrl" type="text" spellcheck="false" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div>
+        </div>
+        <div class="field" data-comp="act web">
+          <span class="chip c-act">Serveris #2 · 3. posms</span>
+          <label for="cfgTrackerUrl">Aktivitātes moduļa URL <span class="ph" data-v="trackerUrl">&lt;AKTIVITATES_SKRIPTA_URL&gt;</span></label>
+          <p class="hint">Aktivitātes Web app adrese — ielīmēsi <code>js/activity.js</code> 2. rindā.</p>
+          <div class="row"><input id="cfgTrackerUrl" type="text" spellcheck="false" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div>
+        </div>
+        <div class="field wide" data-comp="srv act">
+          <span class="chip c-act">Abu serveru kopīgais noslēpums · 2. un 3. posms</span>
+          <label for="cfgSecret">Kopīgais noslēpums (SHARED_SECRET) <span class="ph" data-v="secret">&lt;KOPIGAIS_NOSLEPUMS&gt;</span></label>
+          <p class="hint">Garš nejaušs teksts (32+ simboli) — tas pats ievietojams <b>abos</b> Apps Script projektos (<i>Project settings → Script properties</i>, atslēga <code>SHARED_SECRET</code>).</p>
+          <div class="row">
+            <input id="cfgSecret" type="password" spellcheck="false" autocomplete="off" placeholder="48 simbolu noslēpums">
+            <button class="btn primary" id="genSecretBtn" type="button">🎲 Ģenerēt drošu 48 simbolu noslēpumu</button>
+            <button class="btn" id="revealSecretBtn" type="button" title="Rādīt/slēpt">👁</button>
+            <button class="btn" id="copySecretBtn" type="button">📋 Kopēt</button>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+        <button class="btn danger" id="clearCfgBtn" type="button">🔄 Notīrīt datus</button>
+        <span style="color:var(--muted);font-size:.88rem;align-self:center">„Notīrīt” atgriež visus vietturus un izdzēš ievadītās vērtības no ekrāna.</span>
+      </div>
+    </section>
+    <!-- ================= 0. KARTE ================= -->
+    <section class="card" id="posms0" data-comp="db srv act web" tabindex="-1">
+      <span class="badge b-gray">Posms 0 · Karte</span>
+      <h2 class="stage-title">0. Vizuālā sistēmas karte — kā viss savienojas</h2>
+      <p class="stage-intro">Četri bloki un septiņas datu plūsmas. Noklikšķini (vai uzbrauc) uz bloka — izgaismosies tieši saistītie konfiguratora lauki un posmi.</p>
+
+      <svg class="arch-svg" id="archMap" viewBox="0 0 920 380" role="img" aria-label="Sistēmas arhitektūras shēma: Sheets datubāze, divi Apps Script serveri un GitHub Pages saskarne">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8ea3c8"/></marker>
+          <marker id="arrAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d97706"/></marker>
+        </defs>
+        <!-- 1 WEB -> SRV pieteikšanās -->
+        <path class="flow" d="M800,138 L800,70 L598,64" fill="none" stroke="#8ea3c8" stroke-width="2" marker-end="url(#arr)"/>
+        <text class="flow-label" x="700" y="58" text-anchor="middle">1 · Pieteikšanās (darbinieks + PIN)</text>
+        <!-- 3 SRV -> WEB tokens -->
+        <path class="flow" d="M592,92 L818,96 L818,134" fill="none" stroke="#8ea3c8" stroke-width="2" marker-end="url(#arr)"/>
+        <text class="flow-label" x="705" y="112" text-anchor="middle">3 · Tokens 8 h + apliecinājums</text>
+        <!-- 2 SRV -> DB pārbaude -->
+        <path class="flow" d="M348,60 C265,78 200,100 152,134" fill="none" stroke="#8ea3c8" stroke-width="2" marker-end="url(#arr)"/>
+        <text class="flow-label" x="252" y="72" text-anchor="middle">2 · PIN hash pārbaude</text>
+        <!-- 7 SRV -> DB eksports -->
+        <path class="flow" d="M348,102 C282,138 262,164 226,180" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#arrAmber)"/>
+        <text class="flow-label" x="300" y="168" text-anchor="middle" style="fill:#d97706">7 · Veidnes eksports</text>
+        <!-- 5 ACT pašpārbaude -->
+        <path class="flow" d="M422,258 C418,216 498,210 502,254" fill="none" stroke="#8ea3c8" stroke-width="2" marker-end="url(#arr)"/>
+        <text class="flow-label" x="462" y="204" text-anchor="middle">5 · Paraksta pārbaude</text>
+        <!-- 6 ACT -> DB sesijas -->
+        <path class="flow" d="M348,322 C262,306 196,282 154,246" fill="none" stroke="#8ea3c8" stroke-width="2" marker-end="url(#arr)"/>
+        <text class="flow-label" x="248" y="308" text-anchor="middle">6 · Darba sesiju ieraksti</text>
+        <!-- 4 WEB -> ACT signāli -->
+        <path class="flow" d="M792,244 L792,304 L598,310" fill="none" stroke="#8ea3c8" stroke-width="2" marker-end="url(#arr)"/>
+        <text class="flow-label" x="695" y="298" text-anchor="middle">4 · Aktivitātes signāli</text>
+
+        <g class="comp-node" data-comp="db" tabindex="0" role="button" aria-label="Google Sheets datubāze">
+          <title>Google Sheets datubāze — saistīts ar 1. posmu</title>
+          <rect x="20" y="140" width="200" height="102" rx="14" fill="#2563eb" stroke="#93c5fd" stroke-width="1.5"/>
+          <text x="120" y="176" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">🗄️ GOOGLE SHEETS</text>
+          <text x="120" y="200" text-anchor="middle" font-size="12.5" fill="#dbeafe">1 · Datubāze</text>
+          <text x="120" y="220" text-anchor="middle" font-size="12" fill="#dbeafe">tikai īpašniekam</text>
+        </g>
+        <g class="comp-node" data-comp="srv" tabindex="0" role="button" aria-label="Galvenais serveris">
+          <title>Galvenais serveris (Apps Script #1) — saistīts ar 2. posmu</title>
+          <rect x="350" y="20" width="240" height="102" rx="14" fill="#d97706" stroke="#fcd34d" stroke-width="1.5"/>
+          <text x="470" y="56" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">⚙️ GALVENAIS SERVERIS</text>
+          <text x="470" y="80" text-anchor="middle" font-size="12.5" fill="#fef3c7">2 · Apps Script #1 (standalone)</text>
+          <text x="470" y="100" text-anchor="middle" font-size="12" fill="#fef3c7">PIN · sesijas · lomas</text>
+        </g>
+        <g class="comp-node" data-comp="act" tabindex="0" role="button" aria-label="Aktivitātes modulis">
+          <title>Aktivitātes modulis (Apps Script #2) — saistīts ar 3. posmu</title>
+          <rect x="350" y="260" width="240" height="102" rx="14" fill="#059669" stroke="#6ee7b7" stroke-width="1.5"/>
+          <text x="470" y="296" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">⏱️ AKTIVITĀTES MODULIS</text>
+          <text x="470" y="320" text-anchor="middle" font-size="12.5" fill="#d1fae5">3 · Apps Script #2 (saistīts)</text>
+          <text x="470" y="340" text-anchor="middle" font-size="12" fill="#d1fae5">darba sesiju uzskaite</text>
+        </g>
+        <g class="comp-node" data-comp="web" tabindex="0" role="button" aria-label="Saskarne">
+          <title>Saskarne (GitHub Pages) — saistīta ar 4. posmu</title>
+          <rect x="700" y="140" width="200" height="102" rx="14" fill="#7c3aed" stroke="#c4b5fd" stroke-width="1.5"/>
+          <text x="800" y="176" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">🌐 SASKARNE</text>
+          <text x="800" y="200" text-anchor="middle" font-size="12.5" fill="#ede9fe">4 · GitHub Pages</text>
+          <text x="800" y="220" text-anchor="middle" font-size="12" fill="#ede9fe">statiski faili</text>
+        </g>
+      </svg>
+      <p class="arch-note">💡 <b>Interaktīvi:</b> uzklikšķini uz bloka — konfiguratorā un saturā izgaismosies saistītie lauki/posmi. Noklikšķini vēlreiz, lai notīrītu. Plūsma „5” ir aktivitātes moduļa iekšējā paraksta pārbaude pirms ieraksta.</p>
+
+      <h3>0.1. Saites bultu tabula — no kurienes ņemam ➡️ ko kopējam ➡️ kur ielīmējam</h3>
+      <div class="table-scroll"><table>
+        <thead><tr><th>#</th><th>No kurienes ņemam</th><th>Ko tieši kopējam</th><th>Kur ielīmējam</th></tr></thead>
+        <tbody>
+          <tr data-comp="db"><td>1</td><td>Jaunās izklājlapas adreses josla</td><td><span class="ph" data-v="sheet">&lt;TAVS_TABULAS_ID&gt;</span> (skat. 1.3.)</td><td>Galvenā servera koda <b>1. rinda</b> (<code>const SS_ID = ...</code>)</td></tr>
+          <tr data-comp="db act"><td>2</td><td>Jaunās izklājlapas adreses josla</td><td>Tas pats <span class="ph" data-v="sheet">&lt;TAVS_TABULAS_ID&gt;</span></td><td>Aktivitātes moduļa koda <b>7. rinda</b> (<code>const TRACKER_SS_ID = ...</code>)</td></tr>
+          <tr data-comp="db"><td>3</td><td>Veidnes izklājlapas adreses josla</td><td><span class="ph" data-v="template">&lt;VEIDNES_TABULAS_ID&gt;</span></td><td>Eksporta moduļa koda <b>8. rinda</b> (<code>const VEIDNE_SS_ID = ...</code>) — ja veidne dzīvo tajā pašā tabulā, ID ir tas pats</td></tr>
+          <tr data-comp="srv web"><td>4</td><td>Galvenā servera publicēšanas logs</td><td><span class="ph" data-v="mainUrl">&lt;GALVENA_SKRIPTA_URL&gt;</span></td><td>Saskarnes failā <code>js/config.js</code>, <b>1. rinda</b> (<code>const WEBAPP_URL = ...</code>)</td></tr>
+          <tr data-comp="act web"><td>5</td><td>Aktivitātes moduļa publicēšanas logs</td><td><span class="ph" data-v="trackerUrl">&lt;AKTIVITATES_SKRIPTA_URL&gt;</span></td><td>Saskarnes failā <code>js/activity.js</code>, <b>2. rinda</b> (TRACKER_URL noklusējums)</td></tr>
+          <tr data-comp="srv act"><td>6</td><td>Savs drošs paroles ģenerators</td><td><span class="ph" data-v="secret">&lt;KOPIGAIS_NOSLEPUMS&gt;</span> (garš nejaušs teksts)</td><td><b>Abu</b> Apps Script projektu <i>Project settings → Script properties</i>, atslēga tieši <code>SHARED_SECRET</code></td></tr>
+        </tbody>
+      </table></div>
+      <div class="alert warn"><b class="k">⚠ Bulta Nr. 6 ir viskritiskākā</b>Abu serveru noslēpumam jābūt <b>vienam un tam pašam</b>, bet <b>katrai organizācijai — savam, jaunam</b>. Nekad nekopē noslēpumu no citas instalācijas.</div>
+
+      <div class="tasks"><h3>✓ Kontrolsaraksts</h3>
+        <label class="task"><input type="checkbox" class="task-check"><span>Esmu izlasījis karti un saprotu, kuras 6 vērtības man būs jāpārkopē</span></label>
+      </div>
+    </section>
+
+    <!-- ================= ATMIŅAS KARTE (print) ================= -->
+    <section class="card memory-card" id="memoryCard" tabindex="-1">
+      <span class="badge b-gray">Drukājama versija · 1 lapa</span>
+      <h2 class="stage-title" style="margin-top:0">📌 ATMIŅAS KARTE <span style="font-size:.95rem;color:var(--muted)">(viena lapa, izdrukā pie sienas)</span></h2>
+      <p class="stage-intro" style="margin-bottom:0">Šī sadaļa izdrukājas atsevišķi (<span class="kbd">Ctrl</span> + <span class="kbd">P</span> vai poga „🖨️ Drukāt karti” augšā). Konfiguratorā ievadītās vērtības šeit parādās automātiski — <b>drukāto lapu ar reālām vērtībām glabā droši un nedalies ar attēliem</b>.</p>
+      <div class="memory-grid">
+        <div class="mem-item" data-comp="db"><b>Datubāzes tabulas ID</b><span class="ph" data-v="sheet">&lt;TAVS_TABULAS_ID&gt;</span><div class="where">→ <code>code.gs</code> 1. rinda · <code>tracker.gs</code> 7. rinda</div></div>
+        <div class="mem-item" data-comp="db"><b>Veidnes tabulas ID</b><span class="ph" data-v="template">&lt;VEIDNES_TABULAS_ID&gt;</span><div class="where">→ <code>excel-veidne.gs</code> 8. rinda (veidne; ja tā pati tabula — tas pats ID)</div></div>
+        <div class="mem-item" data-comp="srv web"><b>Galvenā servera URL</b><span class="ph" data-v="mainUrl">&lt;GALVENA_SKRIPTA_URL&gt;</span><div class="where">→ <code>js/config.js</code> 1. rinda</div></div>
+        <div class="mem-item" data-comp="act web"><b>Aktivitātes moduļa URL</b><span class="ph" data-v="trackerUrl">&lt;AKTIVITATES_SKRIPTA_URL&gt;</span><div class="where">→ <code>js/activity.js</code> 2. rinda</div></div>
+        <div class="mem-item" data-comp="srv act"><b>Kopīgais noslēpums</b><span class="ph" data-v="secret">&lt;KOPIGAIS_NOSLEPUMS&gt;</span><div class="where">→ Script Properties <b>ABOS</b> projektos (<code>SHARED_SECRET</code>) ⚠️ šo vislabāk glabāt tikai paroles pārvaldniekā</div></div>
+        <div class="mem-item"><b>Zelta likumi</b><div class="where">1 izvietojums katram serverim · <code>Me / Anyone</code> · jauns deployment = <i>New deployment</i> · katram PIN savs</div></div>
+      </div>
+    </section>
+
+    <!-- ================= 1. DATABĀZE ================= -->
+    <section class="card" id="posms1" data-comp="db" tabindex="-1">
+      <span class="badge b-db">Posms 1 · ~10 min</span>
+      <h2 class="stage-title">1. Datubāzes (izklājlapas) sagatavošana</h2>
+
+      <h3>1.1. Izveido datubāzi</h3>
+      <ol>
+        <li>Piesakies <b>jaunajā</b> Google kontā (sistēmas īpašnieka konts).</li>
+        <li>Atver <b>Google Sheets</b> → <b>Blank spreadsheet</b> (tukša izklājlapu tabula).</li>
+        <li>Pārsauc to saprotami, piem., „Sociālās rehabilitācijas sistēma”.</li>
+        <li>Pārliecinies, ka kopīgošana ir <b>Restricted</b> (tikai tu): poga <b>Share</b> → <i>General access: Restricted</i>. Nevienam darbiniekam tabula nav jāatver — darbinieki strādā tikai caur saskarni.</li>
+      </ol>
+
+      <h3>1.2. Izveido lapas (tabulas) ar precīziem nosaukumiem</h3>
+      <p>Apakšā pievieno lapas ar <b>tieši šādiem nosaukumiem</b> (simboliem ir nozīme — kods tās meklē pēc vārda):</p>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Lapa</th><th>Galvenes (1. rinda)</th><th>Piezīme</th></tr></thead>
+        <tbody>
+          <tr><td><code>Darbinieki</code></td><td><code>employee_id</code> · <code>employee_name</code> · <code>pin</code> · <code>role</code> · <code>active</code></td><td>Kolonnas F–K (<code>pin_hash</code>, <code>pin_salt</code>, <code>failed_attempts</code>, <code>locked</code>, <code>locked_at</code>, <code>can_change_pin</code>) sistēma pievienos pati pie pirmajām darbībām — tās iepriekš rakstīt nevajag</td></tr>
+          <tr><td><code>Klienti</code></td><td><code>id</code> · <code>vards</code> · <code>statuss</code> · <code>piezimes</code></td><td>Pirmos ierakstus izveidosi caur saskarni</td></tr>
+          <tr><td><code>Nodarbibas</code></td><td><code>id</code> · <code>klients</code> · <code>datums</code> · <code>nodarbiba_nosaukums</code> · <code>merkis</code> · <code>problema</code> · <code>uzdevums</code> · <code>refleksija</code> · <code>motivacija</code> · <code>gaita</code> · <code>garastavoklis</code> · <code>vertejums</code> · <code>pildits</code> · <code>komentars</code> · <code>employee_id</code> · <code>darbinieks</code></td><td>Saraksts paliks tukšs līdz pirmajai nodarbībai</td></tr>
+          <tr><td><code>Nodarbibu_veidi</code></td><td><code>id</code> · <code>nosaukums</code> · <code>aktivs</code></td><td>1. kaskādes līmenis</td></tr>
+          <tr><td><code>Merki</code></td><td><code>id</code> · <code>nv_id</code> · <code>nosaukums</code> · <code>aktivs</code></td><td>2. līmenis — piesaistīts veidam</td></tr>
+          <tr><td><code>Problemas</code></td><td><code>id</code> · <code>merkis_id</code> · <code>nosaukums</code> · <code>aktivs</code></td><td>3. līmenis — piesaistīts mērķim</td></tr>
+          <tr><td><code>Uzdevumi</code></td><td><code>id</code> · <code>problema_id</code> · <code>nosaukums</code> · <code>aktivs</code></td><td>4. līmenis — piesaistīts problēmai</td></tr>
+          <tr><td><code>Iestatijumi</code></td><td><code>atslega</code> · <code>verteba</code> (2 kolonnas: atslēga un vērtība)</td><td>Skat. zemāk par <code>app_version</code></td></tr>
+        </tbody>
+      </table></div>
+
+      <details class="acc"><summary><span class="chev">▶</span> 📋 Kuras lapas sistēma izveido pati (nav jāveido ar roku)?</summary><div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+        <ul>
+          <li><code>Sesijas</code> — izveido galvenais serveris pie pirmās pieteikšanās</li>
+          <li><code>Notikumu_Logs</code> — izveido galvenais serveris pie pirmā audita notikuma</li>
+          <li><code>LietotajuSesijas</code> — izveido aktivitātes modulis pie pirmā aktivitātes ieraksta</li>
+        </ul>
+        <p>Tās nekur manuāli nav jāveido. Ja redzi, ka tās automātiski neparādās pēc pirmās pieteikšanās, skati 6. posma tabulu.</p>
+        <p>Papildinājums: arī 8 pamatlapas (1.2. tabula) var izveidot ar funkciju <code>atjaunotSistemasLapas()</code> galvenajā serverī (<code>code.gs</code> 586. rinda) — Apps Script redaktorā izvēlies šo funkciju un nospied <b>Run</b>. Manuālā izveide paliek ieteicamā, jo tā uzreiz parāda kļūdas nosaukumos.</p>
+      </div></div></div></details>
+
+      <details class="acc"><summary><span class="chev">▶</span> 📋 Iestatījumu lapas saturs</summary><div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+        <p>Pievieno rindas (kolonna A = atslēga, kolonna B = vērtība), vismaz:</p>
+        <div class="table-scroll"><table>
+          <thead><tr><th>atslega</th><th>verteba</th><th>Komentārs</th></tr></thead>
+          <tbody><tr><td><code>app_version</code></td><td>tā pati vērtība kā saskarnes <code>APP_VERSION</code></td><td>Saskarne salīdzina šo kā kešatmiņas versiju; ja rinda nav, sistēma lieto rezervi no koda</td></tr></tbody>
+        </table></div>
+        <p>Pārējās etiķetes un virsrakstus administrators var pievienot vēlāk caur iestatījumu lapu saskarnē.</p>
+      </div></div></div></details>
+
+      <h3>1.3. Atrodi <span class="ph" data-v="sheet">&lt;TAVS_TABULAS_ID&gt;</span></h3>
+      <div class="codewrap"><button class="btn ghost-sm copy-btn" type="button">📋 Kopēt</button><pre><code>Adreses josla izskatās šādi:
+https://docs.google.com/spreadsheets/d/<span class="ph" data-v="sheet">&lt;TAVS_TABULAS_ID&gt;</span>/edit
+
+              adresē starp  /d/  un  /edit  ← šis garais teksts
+              (sākas aptuveni ar "1" un satur burtus, ciparus un - _ )
+              TIE ir tavas tabulas ID — nokopē to veselu.
+(Vai vienkāršāk: ielīmē pilnu URL konfiguratorā augšā — ID izgriezīsies pats.)</code></pre></div>
+
+      <h3>1.4. Veidnes dokuments (eksportam)</h3>
+      <ul>
+        <li>Eksporta funkcija aizpilda vienu <b>veidnes lapu</b>. Nokopē savu veidnes failu (<code>.xlsx</code> paraugu) savā Google diskā un atver to kā izklājlapu <b>vai</b> pievieno veidnes lapu tajā pašā datubāzes tabulā.</li>
+        <li>Veidnes lapas nosaukumam jābūt tieši: <b><code>Nodarbību gaita</code></b> (to nosaka konstante eksporta modulī; ja lapu pārsauc, jānomaina arī konstante <code>VEIDNE_LAPA</code>).</li>
+        <li>Ja veidne ir atsevišķā failā, tā ID ir vietturis <span class="ph" data-v="template">&lt;VEIDNES_TABULAS_ID&gt;</span>; ja tā ir lapa galvenajā tabulā, ID ir tas pats <span class="ph" data-v="sheet">&lt;TAVS_TABULAS_ID&gt;</span>.</li>
+      </ul>
+
+      <h3>1.5. Entītiju relācijas (kā lapas sazinās)</h3>
+      <div class="flow-h" aria-label="Kaskādes hierarhija">
+        <div class="flow-box"><code>Nodarbibu_veidi</code><small>1. līmenis · <code>id</code></small></div><div class="flow-arrow">→</div>
+        <div class="flow-box"><code>Merki</code><small>2. līmenis · <code>id = nv_id</code></small></div><div class="flow-arrow">→</div>
+        <div class="flow-box"><code>Problemas</code><small>3. līmenis · <code>id = merkis_id</code></small></div><div class="flow-arrow">→</div>
+        <div class="flow-box"><code>Uzdevumi</code><small>4. līmenis · <code>id = problema_id</code></small></div>
+      </div>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Saistība</th><th>Lauks</th><th>Piezīme</th></tr></thead>
+        <tbody>
+          <tr><td><code>Darbinieki</code> → <code>Nodarbibas</code></td><td><code>employee_id</code></td><td>autors</td></tr>
+          <tr><td><code>Klienti</code> → <code>Nodarbibas</code></td><td><code>klients</code> (vārds)</td><td>klienta vārds ierakstā</td></tr>
+          <tr><td><code>Darbinieki</code> → <code>Sesijas</code> / <code>Notikumu_Logs</code> / <code>LietotajuSesijas</code></td><td>darbinieka ID</td><td>sesiju vēsture, audits, aktivitāte</td></tr>
+        </tbody>
+      </table></div>
+      <p>Hierarhija ir <b>četru līmeņu kaskāde</b>: Nodarbības veids → Mērķis → Problēma → Uzdevums. Nodarbības ieraksts glabā izvēlēto vērtību tekstu (nevis tikai ID), tāpēc klasifikatoru vēlāka labošana nemaina jau saglabāto ierakstu saturu.</p>
+
+      <div class="tasks"><h3>✓ Kontrolsaraksts</h3>
+        <label class="task"><input type="checkbox" class="task-check"><span>Tabula izveidota, koplietošana = tikai īpašnieks</span></label>
+        <label class="task"><input type="checkbox" class="task-check"><span>Visas 8 lapas izveidotas ar pareiziem nosaukumiem un galvenēm</span></label>
+        <label class="task"><input type="checkbox" class="task-check"><span><span class="ph" data-v="sheet">&lt;TAVS_TABULAS_ID&gt;</span> nokopēts piezīmēs</span></label>
+        <label class="task"><input type="checkbox" class="task-check"><span>Veidnes lapa <code>Nodarbību gaita</code> sagatavota</span></label>
+      </div>
+    </section>
+    <!-- ================= 2. GALVENAIS SERVERIS ================= -->
+    <section class="card" id="posms2" data-comp="srv" tabindex="-1">
+      <span class="badge b-srv">Posms 2 · ~15 min</span>
+      <h2 class="stage-title">2. Galvenā servera loģika (Apps Script #1)</h2>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Kur klikšķināt</th><th>Ko kopēt</th><th>Kur likt</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="4"><code>script.google.com</code> → <b>New project</b></td><td><code>code.gs</code> saturs</td><td>jauns projekts (1. fails)</td></tr>
+          <tr><td><code>excel-veidne.gs</code> saturs</td><td>2. fails tajā pašā projektā</td></tr>
+          <tr><td><span class="ph" data-v="sheet">&lt;TAVS_TABULAS_ID&gt;</span></td><td><code>code.gs</code> 1. rinda</td></tr>
+          <tr><td><span class="ph" data-v="template">&lt;VEIDNES_TABULAS_ID&gt;</span></td><td><code>excel-veidne.gs</code> 8. rinda</td></tr>
+          <tr><td>Projekta iestatījumi</td><td><span class="ph" data-v="secret">&lt;KOPIGAIS_NOSLEPUMS&gt;</span></td><td>Script Properties (2.3.)</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>2.1. Izveido projektu un iekopē kodu</h3>
+      <ol>
+        <li>Atver <code>script.google.com</code> → <b>New project</b> (Jauns projekts). Pārsauc projektu, piem., <code>SRS-production</code>.</li>
+        <li>Atver esošā faila <code>Code.gs</code> saturu (dzēs noklusēto paraugu) un ielīmē <b>visa <code>code.gs</code> faila</b> saturu no savas lokālās kopijas.</li>
+        <li>Kreisajā joslā <b>Files</b> → <b>+</b> → <code>Script</code> → nosaukumam dod <code>excel-veidne</code> un ielīmē visa <code>excel-veidne.gs</code> saturu.</li>
+        <li>Pārbaudi, vai projektā ir tieši šie divi faili un nekādu citu.</li>
+      </ol>
+
+      <h3>2.2. Ievieto tabulas ID</h3>
+      <ul>
+        <li><code>code.gs</code> <b>1. rindā</b> nomaini konstantes <code>SS_ID</code> vērtību pret <span class="ph" data-v="sheet">&lt;TAVS_TABULAS_ID&gt;</span>.</li>
+        <li><code>excel-veidne.gs</code> <b>8. rindā</b> nomaini <code>VEIDNE_SS_ID</code> vērtību pret <span class="ph" data-v="template">&lt;VEIDNES_TABULAS_ID&gt;</span> (ja veidne ir galvenajā tabulā — tas pats ID).</li>
+        <li><code>excel-veidne.gs</code> <b>9. rindā</b> ir <code>VEIDNE_LAPA</code> — atstāj <code>Nodarbību gaita</code>, ja veidnes lapa tā saucas.</li>
+        <li><code>excel-veidne.gs</code> <b>10. rindā</b> ir <code>VEIDNE_GID</code> (lapas gid no URL <code>#gid=...</code>). Pašreizējā kodā šī konstante netiek izmantota — veidne tiek meklēta pēc lapas nosaukuma (<code>VEIDNE_LAPA</code>) — tāpēc to vari atstāt kā ir; ja vēlies, aizstāj to ar savas veidnes lapas gid.</li>
+      </ul>
+      <div class="codewrap"><button class="btn ghost-sm copy-btn" type="button">📋 Kopēt</button><pre><code>// code.gs — 1. rinda
+const SS_ID = "<span class="ph" data-v="sheet">&lt;TAVS_TABULAS_ID&gt;</span>";
+
+// excel-veidne.gs — 8.–9. rindas
+const VEIDNE_SS_ID = "<span class="ph" data-v="template">&lt;VEIDNES_TABULAS_ID&gt;</span>";
+const VEIDNE_LAPA = "Nodarbību gaita";</code></pre></div>
+      <div class="alert info"><b class="k">💡 Padoms</b>ID aizstāj <b>tikai vērtību starp pēdiņām</b> — konstantes nosaukumu un struktūru neaiztiec. <code>code.gs</code> <b>2. rindā</b> ir <code>APP_VERSION</code> — tā ir tikai rezerves vērtība. Aktīvā versija tiek lasīta no lapas <code>Iestatijumi</code> rindas <code>app_version</code> (1.2.), tāpēc tur ieliec to pašu vērtību, kas ir saskarnes <code>APP_VERSION</code>.</div>
+
+      <h3>2.3. Izveido kopīgo noslēpumu</h3>
+      <ol>
+        <li>Izģenerē garu, nejaušu noslēpumu (32+ rakstzīmes; paroles pārvaldnieks vai drošs ģenerators) — vai izmanto konfiguratora pogu augšā. Tas ir <span class="ph" data-v="secret">&lt;KOPIGAIS_NOSLEPUMS&gt;</span> — to izmantosi arī 3. posmā.</li>
+        <li>Šajā (galvenajā) projektā: kreisajā joslā apakšā <b>Project settings</b> (Iestatījumi) → sadaļa <b>Script properties</b> (Skripta rekvizīti) → <b>Add script property</b>: atslēga tieši <code>SHARED_SECRET</code>, vērtība <span class="ph" data-v="secret">&lt;KOPIGAIS_NOSLEPUMS&gt;</span> → <b>Save</b>.</li>
+      </ol>
+      <div class="codewrap"><button class="btn ghost-sm copy-btn" type="button">📋 Kopēt</button><pre><code>// Script Properties (abi projekti, IDENTISKA vērtība):
+SHARED_SECRET = <span class="ph" data-v="secret">&lt;KOPIGAIS_NOSLEPUMS&gt;</span></code></pre></div>
+      <div class="alert danger"><b class="k">⛔ Nekad publiski</b>Neizpaud noslēpumu nekad publiskā repozitorijā, frontend kodā, e-pastā vai šajā instrukcijā. Tas, kurš to uzzina, var viltot aktivitātes apliecinājumus jebkuram darbiniekam.</div>
+
+      <h3>2.4. Publicē serveri</h3>
+      <ol>
+        <li>Augšā pa labi <b>Deploy</b> (Izvietot) → <b>New deployment</b> (Jauns izvietojums).</li>
+        <li>Pie <b>Select type</b> izvēlies <b>Web app</b>.</li>
+        <li><b>Execute as:</b> <code>Me</code> (īpašnieks) · <b>Who has access:</b> <code>Anyone</code> (jebkurš — anonīmi). Tas ir apzināti: drošību nodrošina nevis adrese, bet servera puses pārbaudes katram pieprasījumam.</li>
+        <li><b>Deploy</b> → atļauj piekļuvi (ja Google prasa) → nokopē parādīto <b>Web app URL</b>. Tas ir <span class="ph" data-v="mainUrl">&lt;GALVENA_SKRIPTA_URL&gt;</span> (beidzas ar <code>/exec</code>).</li>
+      </ol>
+      <div class="alert warn"><b class="k">⚠ Publicēšanas piezīmes</b>
+        <ul style="margin:4px 0 0">
+          <li>Vienmēr izmanto <b>New deployment</b> — „Manage deployments → Edit → New version” šajā vidē vairākkārt ir bijis neefektīvs (neradīja izmaiņas).</li>
+          <li>Sistēmai jābūt <b>vienam</b> aktīvam galvenā servera izvietojumam. Vecos izvietojumus arhivē: <i>Deploy → Manage deployments → izvēlies → Archive deployment</i>. Arhivēts izvietojums vairs neatbild — tā ir pareizā pazīme.</li>
+          <li>Ja izvietojumu līmenī izvēlies citus iestatījumus (nevis Me / Anyone), sistēma, visticamāk, nestrādās darbiniekiem bez Google konta.</li>
+        </ul>
+      </div>
+
+      <div class="tasks"><h3>✓ Kontrolsaraksts</h3>
+        <label class="task"><input type="checkbox" class="task-check"><span>Abi faili iekopēti, ID ievietoti</span></label>
+        <label class="task"><input type="checkbox" class="task-check"><span><span class="ph" data-v="secret">&lt;KOPIGAIS_NOSLEPUMS&gt;</span> ielikts Script Properties</span></label>
+        <label class="task"><input type="checkbox" class="task-check"><span>Jauns izvietojums izveidots (Me / Anyone), <span class="ph" data-v="mainUrl">&lt;GALVENA_SKRIPTA_URL&gt;</span> nokopēts</span></label>
+      </div>
+    </section>
+
+    <!-- ================= 3. AKTIVITĀTE ================= -->
+    <section class="card" id="posms3" data-comp="act" tabindex="-1">
+      <span class="badge b-act">Posms 3 · ~10 min</span>
+      <h2 class="stage-title">3. Aktivitātes palīgmoduļa (Apps Script #2) sasaiste</h2>
+      <p class="stage-intro">Aktivitātes modulis reģistrē darbinieku darba sesijas (pieteikšanās, aktivitāte, beigas). Tas dzīvo <b>saistītā projektā</b> tajā pašā tabulā, tāpēc vispirms atver tieši savu jauno tabulu.</p>
+      <div class="flow-h" aria-label="Aktivitātes plūsma">
+        <div class="flow-box">Pieteikšanās<small>galvenajā serverī → apliecinājums pārlūkam</small></div><div class="flow-arrow">→</div>
+        <div class="flow-box">Pārlūks<small>sūta aktivitātes sākumu + apliecinājumu</small></div><div class="flow-arrow">→</div>
+        <div class="flow-box">Aktivitātes modulis<small>pārbauda parakstu ar kopīgo noslēpumu; nederīgs → „nav piekļuves”</small></div><div class="flow-arrow">→</div>
+        <div class="flow-box">Tabula <code>LietotajuSesijas</code><small>derīgs → ieraksta darba sesiju</small></div>
+      </div>
+
+      <h3>3.1. Izveido saistīto projektu tabulā</h3>
+      <ol>
+        <li>Atver savu jauno tabulu (1. posms) → izvēlne <b>Extensions</b> (Paplašinājumi) → <b>Apps Script</b>.</li>
+        <li>Atvērsies jauns saistīts projekts ar vienu noklusēto failu (parasti <code>Code.gs</code>). Izdzēs tā noklusēto saturu un ielīmē visa <b><code>tracker.gs</code></b> saturu — <code>tracker.gs</code> saturs ir <b>vienīgais skripta fails</b> šajā projektā. Faila nosaukums Apps Script saskarnē nav svarīgs; būtiski, lai kodā būtu tieši <code>tracker.gs</code> saturs un nekādu citu <code>.gs</code> failu.</li>
+        <li>Pārbaudi: projektā ir tieši šis viens skripta fails (jaunai replikai nevajag citus failus šajā projektā).</li>
+      </ol>
+
+      <h3>3.2. Ievieto tabulas ID un noslēpumu</h3>
+      <ul>
+        <li><code>tracker.gs</code> <b>7. rindā</b> nomaini <code>TRACKER_SS_ID</code> vērtību pret <span class="ph" data-v="sheet">&lt;TAVS_TABULAS_ID&gt;</span>.</li>
+        <li><b>Project settings → Script properties</b>: pievieno atslēgu <code>SHARED_SECRET</code> ar <b>tieši to pašu</b> <span class="ph" data-v="secret">&lt;KOPIGAIS_NOSLEPUMS&gt;</span> kā 2. posmā.</li>
+      </ul>
+      <div class="codewrap"><button class="btn ghost-sm copy-btn" type="button">📋 Kopēt</button><pre><code>// tracker.gs — 7. rinda
+const TRACKER_SS_ID = "<span class="ph" data-v="sheet">&lt;TAVS_TABULAS_ID&gt;</span>";</code></pre></div>
+      <div class="alert info"><b class="k">ℹ Svarīgi</b>Abu projektu noslēpumiem jāsakrīt burtu pa burtam. Ja tie atšķiras, aktivitātes modulis noraidīs <b>visus</b> signālus (ieraksti neveidosies), lai gan galvenā sistēma strādās normāli — tā ir biežākā replikācijas kļūda.</div>
+
+      <h3>3.3. Publicē aktivitātes moduli</h3>
+      <ol>
+        <li><b>Deploy → New deployment → Web app</b> (tieši tāpat kā 2. posmā): <i>Execute as = Me</i>, <i>Who has access = Anyone</i>.</li>
+        <li>Nokopē URL — tas ir <span class="ph" data-v="trackerUrl">&lt;AKTIVITATES_SKRIPTA_URL&gt;</span>.</li>
+      </ol>
+      <div class="alert warn"><b class="k">⚠ Tikai ar apliecinājumu</b>Modulis pieņem signālus <b>tikai</b> ar derīgu galvenā servera apliecinājumu. Adrese vien nedod neko — tā ir droši zināma arī publiskajā frontend kodā. Vecos šī moduļa izvietojumus arhivē tāpat kā galvenā servera (skat. 2.4.) — aktīvam jābūt tikai vienam.</div>
+
+      <div class="tasks"><h3>✓ Kontrolsaraksts</h3>
+        <label class="task"><input type="checkbox" class="task-check"><span>Saistītam projektam ielīmēts <code>tracker.gs</code> (vienīgais skripta fails)</span></label>
+        <label class="task"><input type="checkbox" class="task-check"><span>Tabulas ID ievietots (7. rinda)</span></label>
+        <label class="task"><input type="checkbox" class="task-check"><span>Tas pats noslēpums ielikts Script Properties</span></label>
+        <label class="task"><input type="checkbox" class="task-check"><span>Jauns izvietojums izveidots, <span class="ph" data-v="trackerUrl">&lt;AKTIVITATES_SKRIPTA_URL&gt;</span> nokopēts</span></label>
+      </div>
+    </section>
+
+    <!-- ================= 4. SASKARNE ================= -->
+    <section class="card" id="posms4" data-comp="web" tabindex="-1">
+      <span class="badge b-web">Posms 4 · ~10 min</span>
+      <h2 class="stage-title">4. Saskarnes (frontend) pielāgošana un publicēšana</h2>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Kur mainīt</th><th>Ko ierakstīt</th></tr></thead>
+        <tbody>
+          <tr><td><code>js/config.js</code> (1. rinda)</td><td><span class="ph" data-v="mainUrl">&lt;GALVENA_SKRIPTA_URL&gt;</span></td></tr>
+          <tr><td><code>js/activity.js</code> (2. rinda)</td><td><span class="ph" data-v="trackerUrl">&lt;AKTIVITATES_SKRIPTA_URL&gt;</span> (TRACKER_URL noklusējums)</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>4.1. Ievieto abas adreses</h3>
+      <ol>
+        <li>Nokopē saskarnes failus savā repozitorijā (GitHub <i>fork</i>/klons vai jauns repozitorijs ar tiem pašiem failiem). Obligāti iekopē arī tukšu failu <b><code>.nojekyll</code></b> repozitorija saknē — bez tā statiskā mitināšana var sagrozīt lapu ceļus.</li>
+        <li>Failā <code>js/config.js</code> <b>1. rindā</b> nomaini <code>WEBAPP_URL</code> vērtību pret <span class="ph" data-v="mainUrl">&lt;GALVENA_SKRIPTA_URL&gt;</span>.</li>
+        <li>Failā <code>js/activity.js</code> <b>2. rindā</b> nomaini <code>TRACKER_URL</code> noklusēto vērtību pret <span class="ph" data-v="trackerUrl">&lt;AKTIVITATES_SKRIPTA_URL&gt;</span>.</li>
+      </ol>
+      <div class="codewrap"><button class="btn ghost-sm copy-btn" type="button">📋 Kopēt</button><pre><code>// js/config.js — 1. rinda
+const WEBAPP_URL = "<span class="ph" data-v="mainUrl">&lt;GALVENA_SKRIPTA_URL&gt;</span>";
+
+// js/activity.js — 2. rinda (TRACKER_URL noklusējums)
+var TRACKER_URL = (typeof window.TRACKER_URL !== 'undefined') ? window.TRACKER_URL : '<span class="ph" data-v="trackerUrl">&lt;AKTIVITATES_SKRIPTA_URL&gt;</span>';</code></pre></div>
+      <div class="alert danger"><b class="k">⛔ Nekad šajos failos</b>Nekad neieliec šajos failos noslēpumu, tabulas ID vai paroles. Adreses ir publiskas pēc konstrukcijas — drošība balstās servera pārbaudēs, nevis adreses slepenībā.</div>
+      <div class="alert info"><b class="k">ℹ Papildu iestatījumu nav</b>Pilns instalācijai specifisko vērtību saraksts frontendā (pārbaudīts pret kodu): mainās tikai abas deployment adreses (<code>WEBAPP_URL</code>, <code>TRACKER_URL</code> noklusējums) un versijas vērtības (4.3.). CDN bibliotēku adreses ar SRI integritātes hashiem (XLSX, Chart.js, datalabels, Font Awesome) ir vienādas visām kopijām — tās nemaini. Visu tīkla pieprasījumu mērķi ir tikai šīs divas adreses; tabulu ID, noslēpumu un e-pastu frontendā nav. Kosmētika: lapu <code>&lt;title&gt;</code> beidzas ar sistēmas nosaukumu — to vari pārsaukt pēc vēlēšanās, funkciju tas neietekmē.</div>
+
+      <h3>4.2. Publicē saskarni</h3>
+      <ol>
+        <li>GitHub: repozitorijs → <b>Settings → Pages</b> → <i>Deploy from a branch</i> → filiāle <code>main</code>, mape <code>/ (root)</code> → <b>Save</b>.</li>
+        <li>Pēc minūtes–pāris minūtēm saskarne būs pieejama mitināšanas adresē. Pārliecinies, ka ielādējas pieteikšanās ekrāns (nevis kļūda 404).</li>
+      </ol>
+
+      <h3>4.3. Kešatmiņas piezīme</h3>
+      <p>Saskarnes faili tiek ielādēti ar versijas parametriem. Pēc jebkādas adreses vai koda maiņas:</p>
+      <ul>
+        <li>palielini <code>APP_VERSION</code> vērtību <code>js/config.js</code> failā (piem., no <code>2.1.14</code> uz <code>2.1.15</code>),</li>
+        <li>visos HTML failos nomaini <code>config.js?v=</code> parametra skaitli par vienu,</li>
+        <li>un pārbaudi pārlūkā ar <b>Ctrl+F5</b> (cietā pārlādēšana).</li>
+      </ul>
+      <p>Bez tam lietotāji var turpināt redzēt veco versiju ar vecajām adresēm.</p>
+
+      <div class="tasks"><h3>✓ Kontrolsaraksts</h3>
+        <label class="task"><input type="checkbox" class="task-check"><span>Abas adreses ievietotas (<code>config.js</code>, <code>activity.js</code>)</span></label>
+        <label class="task"><input type="checkbox" class="task-check"><span><code>.nojekyll</code> ir repozitorija saknē</span></label>
+        <label class="task"><input type="checkbox" class="task-check"><span>GitHub Pages ieslēgts, pieteikšanās ekrāns ielādējas</span></label>
+      </div>
+    </section>
+    <!-- ================= 5. PIRMĀ PALAIŠANA ================= -->
+    <section class="card" id="posms5" data-comp="srv act" tabindex="-1">
+      <span class="badge b-red">Posms 5 · ~15 min</span>
+      <h2 class="stage-title">5. Pirmā palaišana, administrators un „dūmu tests”</h2>
+
+      <h3>5.1. Izveido pirmo administratoru (pirms jebkādas pieteikšanās)</h3>
+      <p>Tā kā īpaša „pirmā darbinieka” iespēja sistēmā vairs nepastāv (drošības iemeslu dēļ), pirmais administrators jāieraksta tabulā <b>manuāli</b>:</p>
+      <ol>
+        <li>Atver lapu <code>Darbinieki</code> savā tabulā un 2. rindā aizpildi:
+          <div class="table-scroll"><table>
+            <thead><tr><th>Kolonna</th><th>Vērtība</th></tr></thead>
+            <tbody>
+              <tr><td><code>employee_id</code></td><td>piemēram, <code>D001</code> (unikāls ID)</td></tr>
+              <tr><td><code>employee_name</code></td><td>Administratora vārds un uzvārds</td></tr>
+              <tr><td><code>pin</code></td><td>Pagaidu PIN (piem., 6 cipari) — <b>tikai sākumam</b></td></tr>
+              <tr><td><code>role</code></td><td><code>ADMIN</code></td></tr>
+              <tr><td><code>active</code></td><td><code>TRUE</code></td></tr>
+            </tbody>
+          </table></div>
+        </li>
+        <li>Piesakies saskarnē ar šo kontu un pagaidu PIN. <b>Pirmajā pieteikšanās reizē</b> sistēma pagaidu PIN pārvērtīs drošā hash formā un <code>pin</code> kolonnu iztīrīs — pārbaudi, ka kolonna C šai rindai kļūst tukša un parādās kolonnas F–K.</li>
+      </ol>
+      <div class="alert warn"><b class="k">⚠ Pagaidu PIN</b>Pagaidu PIN nedrīkst palikt ilgāk par pirmo pieteikšanos. Uzreiz pēc tam administrators caur <b>Lietotāji → Labot</b> uzstāda īstos PIN kodus pārējiem darbiniekiem un tos nodod <b>klātienē</b> (ne e-pastā, ne ziņojumapmaiņā). Jaunu PIN katram darbiniekam personīgi — nekad kopīgu visiem.</div>
+
+      <h3>5.2. Pieteikšanās un sesiju plūsma (ko tu redzēsi)</h3>
+      <div class="seq" aria-label="Pieteikšanās secība">
+        <div class="seq-step"><div class="seq-num">1</div><div class="seq-text"><b>Darbinieks → Galvenais serveris:</b> pieteikšanās (darbinieks + PIN).</div></div>
+        <div class="seq-step"><div class="seq-num">2</div><div class="seq-text"><b>Serveris → Datubāze:</b> PIN hash pārbaude, konta statuss, bloķēšanas skaitītājs → atbilst / neatbilst.</div></div>
+        <div class="seq-step warnstep"><div class="seq-num">✕</div><div class="seq-text"><b>Ja PIN nepareizs:</b> serveris atgriež ģenērisku atteikumu, skaitītājs +1 (pēc 5 neveiksmēm konts tiek bloķēts).</div></div>
+        <div class="seq-step alt"><div class="seq-num">3</div><div class="seq-text"><b>Ja PIN pareizs:</b> serveris izveido Sesijas ierakstu (tikai tokena hash) un atgriež sesijas tokenu (derīgs 8 h) + aktivitātes apliecinājumu.</div></div>
+        <div class="seq-step alt"><div class="seq-num">4</div><div class="seq-text"><b>Pārlūks → Aktivitātes modulis:</b> aktivitātes sākums + apliecinājums → paraksta pārbaude ar kopīgo noslēpumu → darba sesijas ieraksts tabulā.</div></div>
+        <div class="seq-step"><div class="seq-num">5</div><div class="seq-text"><b>Pārlūks:</b> atlikušā laika atskaite (brīdinājumi 10 min / 2 min) → 8 h beigās automātiska izrakstīšanās. <small>Servera tokena derīgums tiek pārbaudīts serverī neatkarīgi no pārlūka taimera.</small></div></div>
+      </div>
+
+      <h3>5.3. Dūmu testa kontrolsaraksts (izpildi visu — tas ir ~15 minūtes)</h3>
+      <p style="color:var(--muted);margin-top:0"><b>Pamata plūsma</b></p>
+      <label class="task"><input type="checkbox" class="task-check"><span>Pieteikšanās ar administratora kontu strādā; izvēlne rāda visas sadaļas</span></label>
+      <label class="task"><input type="checkbox" class="task-check"><span>Izveido testa klientu (statuss <code>Aktīvs</code>) un testa nodarbību ar visu kaskādi (veids → mērķis → problēma → uzdevums); saglabājas bez kļūdas</span></label>
+      <label class="task"><input type="checkbox" class="task-check"><span>Nodarbību vēsturē ieraksts redzams; labošana strādā</span></label>
+      <label class="task"><input type="checkbox" class="task-check"><span>Eksports uz veidni: atveras aizpildīts Excel dokuments ar testa ierakstu</span></label>
+      <label class="task"><input type="checkbox" class="task-check"><span>Statistika atveras un rāda grafikus (pēc testa ierakstiem jābūt redzamiem)</span></label>
+
+      <p style="color:var(--muted);margin:14px 0 0"><b>Lomas un tiesības (izmanto otro, testa kontu ar lomu <code>USER</code>)</b></p>
+      <label class="task"><input type="checkbox" class="task-check"><span><code>USER</code> konts redz tikai savus ierakstus un nevar dzēst nodarbības</span></label>
+      <label class="task"><input type="checkbox" class="task-check"><span><code>USER</code> nevar atvērt lietotāju pārvaldību un iestatījumus (sadaļas nav pieejamas)</span></label>
+      <label class="task"><input type="checkbox" class="task-check"><span>Pagaidu testa kontus pēc pārbaudes deaktivizē vai dzēš</span></label>
+
+      <p style="color:var(--muted);margin:14px 0 0"><b>Drošības mehānismi</b></p>
+      <label class="task"><input type="checkbox" class="task-check"><span><b>Bloķēšana:</b> ar testa kontu 5× ievada nepareizu PIN → 6. mēģinājums (arī ar pareizu PIN) tiek noraidīts kā bloķēts; administrators Lietotāji lapā nospiež <b>Atbloķēt</b> → pieteikšanās atkal strādā. (Nekad nemēģini šo ar īstu kontu!)</span></label>
+      <label class="task"><input type="checkbox" class="task-check"><span><b>Sesijas taimeris:</b> piesakies → jebkurā lapā <b>pēc</b> pieteikšanās (funkcija dzīvo <code>js/layout.js</code> un ir pieejama visās iekšējās lapās; pieteikšanās ekrānā <code>index.html</code> tās nav) nospied <span class="kbd">F12</span> → cilne <b>Console</b> → ieraksti <code>srsSessionTest(0.5)</code> un Enter → pēc ~30 sekundēm programma automātiski izraksta un pieteikšanās lapā rāda paziņojumu par beigušos sesiju. Arguments ir minūtes: <code>0.5</code> = 30 sekundes, pilns scenārijs: <code>srsSessionTest(12)</code>. Testa āķis apzināti atstāts kodā — tas maina tikai sava pārlūka lokālo termiņu un servera sesijas derīgumu neietekmē.</span></label>
+      <label class="task"><input type="checkbox" class="task-check"><span><b>Pārlūka aizvēršana:</b> piesakies → aizver pārlūku pilnībā → atver no jauna → esi izrakstīts (sesija dzīvo tikai atvērtā pārlūkā)</span></label>
+      <label class="task"><input type="checkbox" class="task-check"><span><b>Audits:</b> lapā <code>Notikumu_Logs</code> ir ieraksti par pieteikšanās panākumu, testa bloķēšanu/atbloķēšanu un eksportu</span></label>
+      <label class="task"><input type="checkbox" class="task-check"><span><b>Aktivitāte:</b> lapā <code>LietotajuSesijas</code> ir izveidojusies tava darba sesija ar sākuma laiku un statusu</span></label>
+
+      <details class="acc"><summary><span class="chev">▶</span> 🔍 Detalizēti: ko pārbaudīt tabulās pēc dūmu testa</summary><div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+        <ul>
+          <li><code>Darbinieki</code>: administratora rindā kolonna <code>pin</code> tukša; F–K kolonnas aizpildītas; testa kontam pēc bloķēšanas testa <code>failed_attempts</code> un <code>locked</code> vērtības atbilst notikušajam.</li>
+          <li><code>Sesijas</code>: katrai pieteikšanās reizei jauna rinda ar statusu <code>active</code>, <code>revoked</code> (pēc izrakstīšanās) vai <code>expired</code>.</li>
+          <li><code>Notikumu_Logs</code>: ieraksti par katru nozīmīgo darbību ar laiku, darbinieku un tipu — <b>bez</b> jebkādām kodu/tokenu vērtībām.</li>
+          <li><code>LietotajuSesijas</code>: rindas ar tavu vārdu un ieraksta ID; statuss mainās pēc izrakstīšanās.</li>
+        </ul>
+        <p>Ja kāds no šiem ierakstiem neparādās — skati 6. posma tabulu.</p>
+      </div></div></div></details>
+
+      <div class="tasks" style="border-top:none;padding-top:0;margin-top:0"><h3>✓ Kontrolsaraksts</h3>
+      <label class="task"><input type="checkbox" class="task-check"><span>Viss dūmu tests izpildīts; testa dati sakopti vai deaktivizēti</span></label>
+      </div>
+    </section>
+
+    <!-- ================= 6. PALĪDZĪBA ================= -->
+    <section class="card" id="posms6" data-comp="db srv act web" tabindex="-1">
+      <span class="badge b-gray">Posms 6 · Pēc vajadzības</span>
+      <h2 class="stage-title">6. Ātrā palīdzība — „Ja kaut kas nestrādā”</h2>
+      <p class="stage-intro">Ieraksti simptomu (piem., „PIN”, „aktivitāte”, „eksports”, „versija”) — atbilstošās rindas paliks.</p>
+      <div class="ts-tools no-print">
+        <input id="tsSearch" type="search" placeholder="🔎 Meklēt simptomu…" aria-label="Meklēt problēmu risināšanas tabulā">
+        <span class="ts-count" id="tsCount"></span>
+      </div>
+      <p class="ts-empty" id="tsEmpty">Nekas neatbilst meklēšanai — pamēģini īsāku vārdu (piem., „PIN”, „tukšs”, „adrese”).</p>
+      <div class="table-scroll"><table id="tsTable">
+        <thead><tr><th>Simptoms (ko redz lietotājs)</th><th>Iespējamais iemesls</th><th>Kur skatīties un kā salabot (~1 min)</th></tr></thead>
+        <tbody>
+          <tr class="ts-row"><td>Pieteikšanās ekrānā darbinieku saraksts tukšs</td><td>Saskarne nesasniedz galveno serveri vai adrese nepareiza</td><td>atver <code>js/config.js</code> — salīdzini <code>WEBAPP_URL</code> ar publicēšanas loga URL (2. posms); pārliecinies, ka URL beidzas ar <code>/exec</code> · pašreiz konfiguratorā: <span class="ph" data-v="mainUrl">&lt;GALVENA_SKRIPTA_URL&gt;</span></td></tr>
+          <tr class="ts-row"><td>Vienmēr „Nepareizs PIN” (arī ar pareizu)</td><td>Konts bloķēts, vai migrācija nav notikusi</td><td>Lapa <code>Darbinieki</code>: administrators atbloķē (Lietotāji → Atbloķēt); pārliecinies, ka kolonna <code>pin</code> pagaidu sākumam tika aizpildīta (5.1.)</td></tr>
+          <tr class="ts-row"><td>Pēc dažām minūtēm programma pati izraksta</td><td>Atlikušais „srs_session_deadline” no vecākas sesijas</td><td>Piesakies no jauna — pieteikšanās termiņu pārraksta; pārliecinies, ka jaunā versija ielādēta (Ctrl+F5)</td></tr>
+          <tr class="ts-row"><td>Aktivitātes ieraksti neveidojas, pārējais strādā</td><td>Noslēpumu nesakrišana starp projektiem vai nepareiza aktivitātes adrese</td><td>Script Properties <b>abos</b> projektos — vērtībai jābūt identiskai; <code>js/activity.js</code> 2. rinda = 3. posma URL: <span class="ph" data-v="trackerUrl">&lt;AKTIVITATES_SKRIPTA_URL&gt;</span></td></tr>
+          <tr class="ts-row"><td>Aktivitātes modulis atbild „nav piekļuves” jebkuram signālam</td><td>Tas pats: apliecinājumu paraksta ar citu noslēpumu</td><td>Skati iepriekšējo rindu; pēc noslēpuma labošanas lietotāji piesakās no jauna</td></tr>
+          <tr class="ts-row"><td>Eksports neizdodas / kļūda par veidni</td><td>Veidnes ID vai lapas nosaukums nepareizs</td><td><code>excel-veidne.gs</code> 8. rinda = <span class="ph" data-v="template">&lt;VEIDNES_TABULAS_ID&gt;</span>; lapas nosaukums tabulā = tieši <code>Nodarbību gaita</code></td></tr>
+          <tr class="ts-row"><td>Pārlūkā vecā versija / vecās adreses</td><td>Kešatmiņa</td><td>Palielini <code>APP_VERSION</code> (<code>config.js</code>) un <code>config.js?v=</code> skaitli HTML failos; Ctrl+F5 (skat. 4.3.)</td></tr>
+          <tr class="ts-row"><td>Jaunas lapas (<code>Sesijas</code>, <code>Notikumu_Logs</code>) neparādās</td><td>Serveris nesaņem vai noraida pieprasījumus</td><td>Pārbaudi galvenā servera izvietojumu (2.4.): <i>Execute as = Me</i>, <i>Who has access = Anyone</i>; pārliecinies, ka saskarnes adrese ir jaunākā</td></tr>
+          <tr class="ts-row"><td>Klases (kaskādes) izvēlnes tukšas</td><td>Nav ierakstu klasifikatoros</td><td>Administrators → Kaskāžu pārvaldība: izveido vismaz vienu veidu → mērķi → problēmu → uzdevumu ķēdi</td></tr>
+          <tr class="ts-row"><td>„Aizvērās programma” bez brīdinājumiem</td><td>Agrāks termiņš no cita pārlūka/atvērtās cilnes</td><td>Tā ir norma: termiņš ir viens visam pārlūkam. Piesakies no jauna visās vajadzīgajās cilnēs pēc kārtas</td></tr>
+        </tbody>
+      </table></div>
+      <div class="alert ok"><b class="k">💡 Diagnostikas princips</b>Ja <b>dati neatveras</b> — skaties galveno serveri (2. posms). Ja <b>aktivitāte nestrādā, bet dati strādā</b> — skaties noslēpumu un aktivitātes moduli (3. posms). Ja <b>izskatās veca versija</b> — skaties kešatmiņu (4.3.).</div>
+    </section>
+
+    <!-- ================= PIELIKUMI ================= -->
+    <section class="card" id="pielikums-a" data-comp="db srv act web" tabindex="-1">
+      <span class="badge b-gray">Pielikums A</span>
+      <h2 class="stage-title">A. Jaunas sistēmas kopijas drošības minimums</h2>
+      <div class="tasks" style="border-top:none;padding-top:4px;margin-top:6px">
+        <label class="task"><input type="checkbox" class="task-check"><span>Katrai organizācijai — <b>savs</b> <span class="ph" data-v="secret">&lt;KOPIGAIS_NOSLEPUMS&gt;</span> (nekad nekopē no citas instalācijas)</span></label>
+        <label class="task"><input type="checkbox" class="task-check"><span>Katram darbiniekam — personīgs PIN, nodots klātienē; kopīgas paroles nav</span></label>
+        <label class="task"><input type="checkbox" class="task-check"><span>Tabulas koplietošana — tikai īpašniekam; īpašnieka Google kontam ieslēgta divu faktoru autentifikācija</span></label>
+        <label class="task"><input type="checkbox" class="task-check"><span>Aktīvs ir <b>viens</b> izvietojums katram serverim; vecie arhivēti</span></label>
+        <label class="task"><input type="checkbox" class="task-check"><span>Publiskajā repozitorijā — tikai saskarnes faili un konceptuāla dokumentācija; servera kods un šī instrukcija ar aizpildītām vērtībām paliek lokāli</span></label>
+      </div>
+    </section>
+
+    <section class="card" id="pielikums-b" data-comp="srv act web" tabindex="-1">
+      <span class="badge b-gray">Pielikums B</span>
+      <h2 class="stage-title">B. Sistēmas atjaunināšana vēlāk</h2>
+      <ol>
+        <li>Ielīmē jauno kodu Apps Script redaktorā (pirms tam saglabā lokālu rezerves kopiju).</li>
+        <li><b>Deploy → New deployment</b> ar to pašu konfigurāciju (Me / Anyone) → jauna adrese.</li>
+        <li>Nomaini adresi saskarnē (4.1.), palielini versijas skaitļus (4.3.), publicē.</li>
+        <li>Kad jaunā versija pārbaudīta — arhivē veco izvietojumu.</li>
+        <li>Ja mainījies aktivitātes modulis — atkārto 3. posmu un nomaini otro adresi.</li>
+      </ol>
+      <div class="alert info"><b class="k">ℹ Atgādinājums</b>Instrukcija sagatavota, balstoties uz reālo projekta struktūru. Vietturu aizpildīšanas brīdī dokumentam nekad nepievieno reālus noslēpumus publiski pieejamās vietās.</div>
+    </section>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+(function(){
+"use strict";
+var $=function(s,c){return (c||document).querySelector(s)};
+var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+
+/* ---------- theme ---------- */
+var themeBtn=$('#themeBtn');
+function paintThemeBtn(){ themeBtn.textContent = document.documentElement.dataset.theme==='dark' ? '☀️ Gaišais' : '🌙 Tumšais'; }
+themeBtn.addEventListener('click',function(){
+  var next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=next;
+  try{localStorage.setItem('izv-theme',next)}catch(e){}
+  paintThemeBtn();
+});
+paintThemeBtn();
+
+/* ---------- clipboard helper ---------- */
+function flashBtn(btn,orig){
+  btn.classList.add('copied'); btn.textContent='✓ Nokopēts!';
+  setTimeout(function(){btn.classList.remove('copied'); btn.textContent=orig;},1600);
+}
+function copyText(text,btn){
+  function done(){ if(btn) flashBtn(btn,btn.dataset.orig||btn.textContent); }
+  function fallback(){
+    var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    setTimeout(function(){ta.remove()},50); done();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done,fallback); }
+  else fallback();
+}
+$$('.copy-btn').forEach(function(b){
+  b.dataset.orig=b.textContent;
+  b.addEventListener('click',function(){
+    var w=b.closest('.codewrap'); var pre=w?w.querySelector('pre'):null;
+    if(pre) copyText(pre.innerText,b);
+  });
+});
+
+/* ---------- configurator ---------- */
+var KEYS={
+  sheet:    {input:'cfgSheet',     def:'<TAVS_TABULAS_ID>'},
+  template: {input:'cfgTemplate',  def:'<VEIDNES_TABULAS_ID>'},
+  mainUrl:  {input:'cfgMainUrl',   def:'<GALVENA_SKRIPTA_URL>'},
+  trackerUrl:{input:'cfgTrackerUrl',def:'<AKTIVITATES_SKRIPTA_URL>'},
+  secret:   {input:'cfgSecret',    def:'<KOPIGAIS_NOSLEPUMS>'}
+};
+function extractSheetId(v){
+  if(!v) return v;
+  var m=v.match(/spreadsheets\/d\/([A-Za-z0-9-_]{10,})/) || v.match(/\/d\/([A-Za-z0-9-_]{10,})(?:\/|$)/);
+  if(m) return m[1];
+  return v.trim();
+}
+function applyPlaceholders(){
+  Object.keys(KEYS).forEach(function(k){
+    var inp=document.getElementById(KEYS[k].input);
+    var val=inp?inp.value.trim():'';
+    $$('.ph[data-v="'+k+'"]').forEach(function(el){
+      el.textContent=val||KEYS[k].def;
+      el.classList.toggle('filled',!!val);
+    });
+  });
+}
+Object.keys(KEYS).forEach(function(k){
+  var inp=document.getElementById(KEYS[k].input); if(!inp) return;
+  inp.addEventListener('input',function(){
+    if(k==='sheet'||k==='template'){
+      var ex=extractSheetId(inp.value);
+      if(ex&&ex!==inp.value) inp.value=ex;
+    }
+    applyPlaceholders();
+  });
+  inp.addEventListener('change',function(){
+    if(k==='sheet'||k==='template'){ inp.value=extractSheetId(inp.value); applyPlaceholders(); }
+  });
+});
+$('#sameAsDbBtn').addEventListener('click',function(){
+  var s=document.getElementById('cfgSheet').value;
+  var t=document.getElementById('cfgTemplate');
+  t.value=extractSheetId(s); applyPlaceholders();
+  if(t.value) t.focus();
+});
+function genSecret48(){
+  var chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%^&*_-+=';
+  var len=chars.length, limit=Math.floor(256/len)*len, out='', buf=new Uint8Array(96);
+  while(out.length<48){
+    window.crypto.getRandomValues(buf);
+    for(var i=0;i<buf.length&&out.length<48;i++){ if(buf[i]<limit) out+=chars.charAt(buf[i]%len); }
+  }
+  return out;
+}
+$('#genSecretBtn').addEventListener('click',function(){
+  var inp=document.getElementById('cfgSecret');
+  inp.value=genSecret48(); inp.type='text'; applyPlaceholders();
+  setTimeout(function(){ inp.type='password'; },4000);
+  inp.select&&inp.select();
+});
+$('#revealSecretBtn').addEventListener('click',function(){
+  var inp=document.getElementById('cfgSecret');
+  inp.type=inp.type==='password'?'text':'password';
+});
+var copySecretBtn=$('#copySecretBtn'); copySecretBtn.dataset.orig=copySecretBtn.textContent;
+copySecretBtn.addEventListener('click',function(){
+  var v=document.getElementById('cfgSecret').value;
+  if(v) copyText(v,copySecretBtn);
+});
+$('#clearCfgBtn').addEventListener('click',function(){
+  Object.keys(KEYS).forEach(function(k){ var i=document.getElementById(KEYS[k].input); if(i){i.value=''; if(k==='secret')i.type='password';} });
+  applyPlaceholders();
+  document.getElementById('cfgSheet').focus();
+});
+applyPlaceholders();
+
+/* ---------- progress & tasks ---------- */
+var LS_KEY='izv-progress-v1';
+var checks=$$('.task-check');
+var SECTION_MIN={konfigurators:0,posms0:5,posms1:10,posms2:15,posms3:10,posms4:10,posms5:15,posms6:0,'pielikums-a':0,'pielikums-b':5};
+function loadState(){ try{return JSON.parse(localStorage.getItem(LS_KEY)||'[]')}catch(e){return []} }
+function saveState(){ try{localStorage.setItem(LS_KEY,JSON.stringify(checks.map(function(c){return c.checked})))}catch(e){} }
+var wasComplete=false;
+function updateProgress(fireConfetti){
+  var total=checks.length, done=checks.filter(function(c){return c.checked}).length;
+  var pct=total?Math.round(done/total*100):0;
+  $('#progressFill').style.width=pct+'%';
+  $('#progressPct').textContent=pct+'%';
+  $('#progressCount').textContent=done+' / '+total+' soļi izpildīti';
+  var remaining=0;
+  Object.keys(SECTION_MIN).forEach(function(id){
+    var sec=document.getElementById(id); if(!sec) return;
+    var cs=$$('.task-check',sec);
+    if(!cs.length) return;
+    var undone=cs.filter(function(c){return !c.checked}).length;
+    remaining+=SECTION_MIN[id]*(undone/cs.length);
+  });
+  $('#progressLeft').textContent = pct===100 ? '✓ viss izpildīts' : ('≈ atlikušas ~'+Math.round(remaining)+' min');
+  /* TOC section states */
+  $$('.toc-link').forEach(function(a){
+    var id=(a.getAttribute('href')||'').slice(1);
+    var sec=document.getElementById(id); if(!sec) return;
+    var cs=$$('.task-check',sec);
+    a.classList.toggle('done', cs.length>0 && cs.every(function(c){return c.checked}));
+  });
+  var complete=(total>0&&done===total);
+  $('#doneBanner').classList.toggle('show',complete);
+  if(complete&&!wasComplete&&fireConfetti) burstConfetti();
+  wasComplete=complete;
+}
+checks.forEach(function(c,idx){
+  var st=loadState();
+  if(st[idx]){ c.checked=true; }
+  c.closest('.task').classList.toggle('done',c.checked);
+  c.addEventListener('change',function(){
+    c.closest('.task').classList.toggle('done',c.checked);
+    saveState(); updateProgress(true);
+  });
+});
+$('#resetProgressBtn').addEventListener('click',function(){
+  checks.forEach(function(c){ c.checked=false; c.closest('.task').classList.remove('done'); });
+  try{localStorage.removeItem(LS_KEY)}catch(e){}
+  updateProgress(false);
+});
+updateProgress(false);
+
+/* ---------- confetti ---------- */
+function burstConfetti(){
+  var cv=$('#confetti'), ctx=cv.getContext('2d');
+  cv.width=innerWidth; cv.height=innerHeight; cv.style.display='block';
+  var colors=['#5b8cff','#34d399','#f59e0b','#8b5cf6','#f87171','#fbbf24'];
+  var parts=[];
+  for(var i=0;i<150;i++){
+    parts.push({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*0.4,w:6+Math.random()*7,h:8+Math.random()*9,
+      vy:2+Math.random()*3.2,vx:-1.5+Math.random()*3,r:Math.random()*Math.PI,vr:-0.12+Math.random()*0.24,
+      c:colors[i%colors.length]});
+  }
+  var start=performance.now();
+  (function frame(now){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){
+      p.x+=p.vx; p.y+=p.vy; p.vy+=0.045; p.r+=p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c;
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+    });
+    if(now-start<3200){ requestAnimationFrame(frame); }
+    else { cv.style.display='none'; ctx.clearRect(0,0,cv.width,cv.height); }
+  })(start);
+}
+
+/* ---------- ScrollSpy ---------- */
+var spy=new IntersectionObserver(function(entries){
+  entries.forEach(function(en){
+    if(en.isIntersecting){
+      $$('.toc-link').forEach(function(a){ a.classList.toggle('active',a.getAttribute('href')==='#'+en.target.id); });
+    }
+  });
+},{rootMargin:'-40% 0px -55% 0px'});
+['konfigurators','posms0','posms1','posms2','posms3','posms4','posms5','posms6','pielikums-a','pielikums-b']
+  .forEach(function(id){ var el=document.getElementById(id); if(el) spy.observe(el); });
+
+/* ---------- architecture highlight ---------- */
+var pinned=null;
+function setHighlight(comp){
+  $$('[data-comp]').forEach(function(el){
+    var comps=(el.dataset.comp||'').split(/\s+/);
+    el.classList.toggle('hl', !!comp && comps.indexOf(comp)>-1);
+  });
+  $$('.toc-link').forEach(function(a){
+    var sec=document.getElementById((a.getAttribute('href')||'').slice(1));
+    a.classList.toggle('hl', !!comp && !!sec && (sec.dataset.comp||'').split(/\s+/).indexOf(comp)>-1);
+  });
+  $$('.comp-node').forEach(function(n){ n.classList.toggle('pinned', n.dataset.comp===comp); });
+}
+$$('.comp-node').forEach(function(node){
+  var comp=node.dataset.comp;
+  node.addEventListener('mouseenter',function(){ setHighlight(comp); });
+  node.addEventListener('focus',function(){ setHighlight(comp); });
+  node.addEventListener('mouseleave',function(){ setHighlight(pinned); });
+  node.addEventListener('blur',function(){ setHighlight(pinned); });
+  function toggle(){ pinned=(pinned===comp)?null:comp; setHighlight(pinned); }
+  node.addEventListener('click',toggle);
+  node.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle(); }});
+});
+
+/* ---------- troubleshooting filter ---------- */
+var tsInput=$('#tsSearch');
+function applyTs(){
+  var q=(tsInput.value||'').trim().toLowerCase();
+  var rows=$$('.ts-row'), visible=0;
+  rows.forEach(function(r){
+    var hit=!q||r.innerText.toLowerCase().indexOf(q)>-1;
+    r.classList.toggle('ts-hide',!hit); if(hit) visible++;
+  });
+  $('#tsCount').textContent=q?('Rāda '+visible+' no '+rows.length):(rows.length+' raksti');
+  $('#tsEmpty').style.display=visible?'none':'block';
+}
+tsInput.addEventListener('input',applyTs); applyTs();
+
+/* ---------- print ---------- */
+$('#printBtn').addEventListener('click',function(){ window.print(); });
+
+/* ---------- developer logo: modal + 3D tilt ---------- */
+var logoModal=$('#logoModal'), lastFocus=null;
+function openLogoModal(){
+  if(!logoModal) return;
+  lastFocus=document.activeElement;
+  logoModal.classList.add('open'); logoModal.setAttribute('aria-hidden','false');
+  var c=$('#logoModalClose'); if(c) c.focus();
+}
+function closeLogoModal(){
+  if(!logoModal) return;
+  logoModal.classList.remove('open'); logoModal.setAttribute('aria-hidden','true');
+  if(lastFocus&&lastFocus.focus) lastFocus.focus();
+}
+['topLogoBtn'].forEach(function(id){
+  var b=document.getElementById(id); if(b) b.addEventListener('click',openLogoModal);
+});
+var _lc=$('#logoModalClose'); if(_lc) _lc.addEventListener('click',closeLogoModal);
+var backdrop=$('.logo-modal .backdrop',logoModal);
+if(backdrop) backdrop.addEventListener('click',closeLogoModal);
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&logoModal&&logoModal.classList.contains('open')) closeLogoModal();
+});
+var reduceMotion=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!reduceMotion){
+  $$('.tilt').forEach(function(el){
+    el.addEventListener('mousemove',function(e){
+      var r=el.getBoundingClientRect();
+      var px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
+      var rx=((0.5-py)*8).toFixed(2), ry=((px-0.5)*10).toFixed(2);
+      el.style.transform='perspective(650px) rotateX('+rx+'deg) rotateY('+ry+'deg)';
+      el.style.setProperty('--mx',(px*100).toFixed(1)+'%');
+      el.style.setProperty('--my',(py*100).toFixed(1)+'%');
+    });
+    el.addEventListener('mouseleave',function(){ el.style.transform=''; });
+  });
+}
+})();
+});
+</script>
+  </main>
+</div>
+<div class="logo-modal" id="logoModal" role="dialog" aria-modal="true" aria-labelledby="logoModalTitle" aria-hidden="true">
+  <div class="backdrop" data-close></div>
+  <div class="logo-card">
+    <button class="btn ghost-sm logo-close" id="logoModalClose" type="button" aria-label="Aizvērt">✕</button>
+    <span class="logo-orbit tilt modal-orbit">
+      <span class="logo-plate">
+        <span class="logo-fallback" aria-hidden="true">DS</span>
+        <img src="./logoDS.png" alt="Izstrādātāja logotips (DS) — Dāvis Strazds, sistēmas autors" onerror="this.remove()">
+        <span class="logo-shine" aria-hidden="true"></span>
+      </span>
+    </span>
+    <h3 id="logoModalTitle">Par izstrādātāju</h3>
+    <p class="dev-name">Dāvis Strazds — sistēmas autors un izstrādātājs</p>
+    <p class="dev-contacts">📧 <a href="mailto:davisstrazds@gmail.com">davisstrazds@gmail.com</a><br>📞 <a href="tel:+37126482667">26482667</a></p>
+    <p>Šo sociālās rehabilitācijas prakses atbalsta sistēmu radīja <b>Dāvis</b> — ar mērķi dot mazai komandai profesionālu, ikdienā ērtu rīku bez maksas platformām un sarežģītas infrastruktūras.</p>
+    <p>Veidošanas pieeja: pilnīgi bezmaksas un pārbaudīti rīki (GitHub Pages, Google Apps Script, Google Sheets), drošība pēc konstrukcijas — personīgi PIN, servera sesijas un lomu piespiešana servera pusē — un rūpīga dokumentācija, lai tādu pašu risinājumu varētu droši palaist arī citā organizācijā.</p>
+    <p><a href="../../README.md">📄 Sistēmas pārskats — README.md</a></p>
+    <p class="logo-modal-note">Konceptuālais apraksts par sistēmas arhitektūru, datu modeli un drošības principiem atrodams README dokumentā.</p>
+  </div>
+</div>
+
+<footer>Izvietošanas vednis · saturs pārņemts no <code>IZVIETOSANAS_INSTRUKCIJA.md</code> · vietturi aizstāti tikai pēc tavas ievades</footer>
+</body>
+</html>
