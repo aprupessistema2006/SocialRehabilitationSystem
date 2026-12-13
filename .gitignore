@@ -8,6 +8,7 @@ excel-veidne.gs
 
 *.gs
 *.md
+!tests.md
 test-results/
 tests/reports/
 tests/screenshots/
