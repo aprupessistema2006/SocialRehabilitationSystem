@@ -410,3 +410,7 @@ select option:checked,select option:hover,select option:active{background:var(--
 .pin-chosen{font-size:14px;color:#4b5563;margin-top:3px;line-height:1.35;}
 .pin-chosen strong{color:#111827;}
 .pin-hint{font-size:13px;color:#6b7280;margin:6px 0 0;line-height:1.4;}
+
+.session-expiry-banner{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;pointer-events:none;background:#fdf3d7;color:#6b5410;border:1px solid #e3c96a;border-radius:999px;padding:8px 18px;font-size:14px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.18);white-space:nowrap;max-width:94vw;text-align:center;}
+.session-expiry-banner.is-urgent{background:#f97316;color:#fff;border-color:#ea580c;}
+@media (max-width:640px){.session-expiry-banner{font-size:12px;padding:7px 12px;bottom:10px;}}

@@ -135,6 +135,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (result.tracking_token) { try { sessionStorage.setItem('srs_tracking_token', String(result.tracking_token)); } catch(e) {} }
                     try { sessionStorage.removeItem('srs_session_id'); } catch(e) {}
                     sessionStorage.setItem('currentUser', JSON.stringify({ id:result.employee_id, name:result.employee_name, role:result.role }));
+                    try { var _expSec = result.expires_in ? Number(result.expires_in) : 0; var _expMs = _expSec > 0 ? _expSec * 1000 : (typeof ACCESS_REMEMBER_MS !== 'undefined' ? ACCESS_REMEMBER_MS : 28800000); localStorage.setItem('srs_session_deadline', String(Date.now() + _expMs)); } catch(e) {}
                     try { if (typeof window.activityStartSync === 'function') window.activityStartSync(result.tracking_token); } catch(e) {}
                     try { if (result.app_version) localStorage.setItem('srs_app_version', String(result.app_version)); else if (typeof APP_VERSION !== "undefined") localStorage.setItem('srs_app_version', APP_VERSION); } catch(e) {}
                     window.location.href = 'pages/sakums.html';
@@ -154,4 +155,14 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+});
+
+document.addEventListener('DOMContentLoaded', function(){
+    try{
+        var _reason = new URLSearchParams(window.location.search).get('reason');
+        if(_reason === 'sesija_beigusies'){
+            var _el = document.getElementById('loginError');
+            if(_el){ _el.textContent = 'Jūsu 8 stundu darba sesija ir beigusies. Lai turpinātu darbu, lūdzu, pieslēdzieties vēlreiz.'; _el.style.display = 'block'; }
+        }
+    }catch(e){}
 });

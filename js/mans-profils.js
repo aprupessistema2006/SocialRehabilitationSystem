@@ -10,7 +10,7 @@ async function changeMyPinUI(){
     var res=await api('changeMyPin',{current_pin:eso,new_pin:jauns});
     if(res&&res.ok){
       setMsg('pinMsg','PIN nomainīts. Piesakieties no jauna ar jauno PIN...','');
-      setTimeout(function(){ try{sessionStorage.removeItem('srs_access_token');sessionStorage.removeItem('currentUser');sessionStorage.removeItem('srs_tracking_token');sessionStorage.removeItem('srs_session_id');localStorage.removeItem('srs_access_token');localStorage.removeItem('currentUser');localStorage.removeItem('srs_tracking_token');localStorage.removeItem('srs_session_id');}catch(e){} window.location.href='../index.html'; },1400);
+      setTimeout(function(){ try{sessionStorage.removeItem('srs_access_token');sessionStorage.removeItem('currentUser');sessionStorage.removeItem('srs_tracking_token');sessionStorage.removeItem('srs_session_id');localStorage.removeItem('srs_access_token');localStorage.removeItem('currentUser');localStorage.removeItem('srs_tracking_token');localStorage.removeItem('srs_session_id');localStorage.removeItem('srs_session_deadline');}catch(e){} window.location.href='../index.html'; },1400);
     } else {
       var r=res&&res.reason;
       var msg = r==='maina_nav_atlauta' ? 'Jums nav atļauts pašam mainīt PIN. Sazinieties ar administratoru.' :

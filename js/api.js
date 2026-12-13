@@ -24,7 +24,7 @@
       var hadToken = !!getToken();
       console.warn('[SRS][self-heal] Auth/token problēma:', reason, 'hadToken=', hadToken);
       localStorage.removeItem('srs_access_token'); sessionStorage.removeItem('srs_access_token');
-      localStorage.removeItem('currentUser'); sessionStorage.removeItem('currentUser'); sessionStorage.removeItem('srs_tracking_token'); sessionStorage.removeItem('srs_session_id');
+      localStorage.removeItem('currentUser'); sessionStorage.removeItem('currentUser'); sessionStorage.removeItem('srs_tracking_token'); sessionStorage.removeItem('srs_session_id'); localStorage.removeItem('srs_session_deadline');
       // ja neesam login lapā, pāradresējam uz login ar iemeslu
       var p = String(location.pathname||'');
       if(p.indexOf('index.html')===-1 && p.slice(-1)!=='/'){
