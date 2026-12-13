@@ -29,7 +29,7 @@ function msg(t){ var e = byId('pageMsg'); if (e) e.textContent = t || ''; }
 
 async function initKaskades(){
   var u = requireUser();
-  if (u.role !== 'ADMIN') { byId('adminWarn').style.display = 'block'; byId('kascadeWrap').style.display = 'none'; return; }
+  var kRole=String(u.role||'').toUpperCase(); if (kRole!=='ADMIN'&&kRole!=='KONTROLE'&&kRole!=='VADĪTĀJS') { byId('adminWarn').style.display = 'block'; byId('kascadeWrap').style.display = 'none'; return; } window.K_READONLY=(kRole==='VADĪTĀJS'); if(window.K_READONLY){ var arb=byId('addRootBtn'); if(arb) arb.style.display='none'; }
   byId('reloadK').addEventListener('click', loadK);
   byId('addRootBtn').addEventListener('click', function(){ openAdd('nv', null); });
   var search = byId('kascadeSearch');
@@ -134,6 +134,7 @@ function renderAll(){
   renderPath();
   ORDER.forEach(renderCol);
   updateAddButtons();
+  if(window.K_READONLY){ document.querySelectorAll('[data-act="edit"],[data-act="del"],.k-add-btn').forEach(function(b){ b.style.display='none'; }); }
 }
 function updateAddButtons(){
   document.querySelectorAll('.k-add-btn').forEach(function(btn){
@@ -336,6 +337,7 @@ function jumpToNode(n){
 
 /* Delete / Edit / Add */
 function delItem(id, key){
+  if(window.K_READONLY){ msg('Tikai lasīšana.'); return; }
   var n = getNode(id);
   if (!n) return;
   if (!confirm('Dzēst „' + n.name.slice(0, 80) + '” un visus tā apakšelementus?')) return;
@@ -351,6 +353,7 @@ function delItem(id, key){
 }
 
 function openEdit(id, key){
+  if(window.K_READONLY){ msg('Tikai lasīšana.'); return; }
   var n = getNode(id);
   if (!n) return;
   EDIT.id = id; EDIT.key = key;
@@ -372,6 +375,7 @@ function openEdit(id, key){
 }
 
 function openAdd(key, parentId){
+  if(window.K_READONLY){ msg('Tikai lasīšana.'); return; }
   var L = LVL[key];
   if (!L) return;
   if (L.parentKey && !parentId) {
