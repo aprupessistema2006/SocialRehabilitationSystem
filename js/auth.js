@@ -74,9 +74,7 @@ document.addEventListener('DOMContentLoaded', function() {
     async function gotoEmployeeStep() {
         await loadEmployees();
         if ((_employees || []).length === 0) {
-            if (window.location.pathname.indexOf('pirmais-darbinieks') === -1) {
-                window.location.href = 'pages/pirmais-darbinieks.html';
-            }
+            if (employeeError) { employeeError.textContent = 'Nav pieejamu darbinieku. Sazinieties ar administratoru.'; employeeError.style.display = 'block'; }
             return;
         }
         renderEmployeeSelect();

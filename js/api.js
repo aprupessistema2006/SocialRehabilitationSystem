@@ -27,7 +27,7 @@
       localStorage.removeItem('currentUser');
       // ja neesam login lapā, pāradresējam uz login ar iemeslu
       var p = String(location.pathname||'');
-      if(p.indexOf('index.html')===-1 && p.slice(-1)!=='/' && p.indexOf('pirmais-darbinieks')===-1){
+      if(p.indexOf('index.html')===-1 && p.slice(-1)!=='/'){
         var url = (p.indexOf('/pages/')>=0 ? '../index.html' : 'index.html') + '?reason=' + encodeURIComponent(reason||'auth');
         setTimeout(function(){ window.location.href = url; }, 300);
       }
