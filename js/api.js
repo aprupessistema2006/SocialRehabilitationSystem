@@ -113,6 +113,17 @@
     });
     return match && match.label ? match.label : value;
   };
+  window.srsRole = function(){ try{ var u=window.currentUser(); return String((u&&u.role)||'').toUpperCase(); }catch(e){ return ''; } };
+  window.srsReadonlyNotice = function(msg){
+    try{
+      document.body.classList.add('srs-readonly');
+      if(document.querySelector('.readonly-notice')) return;
+      var d=document.createElement('div'); d.className='readonly-notice';
+      d.innerHTML='\u{1F512} <strong>Tikai skatīšanās režīms.</strong> '+(msg||'Jums ir skatīšanās piekļuve šai sadaļai. Datu labošana un pievienošana nav pieejama.');
+      var host=document.querySelector('.main-body')||document.querySelector('main')||document.body;
+      host.insertBefore(d, host.firstChild);
+    }catch(e){}
+  };
   window.byId = function(id){ return document.getElementById(id); };
 })();
 

@@ -38,6 +38,7 @@ function makeVeidneFileName(rec){
 
 async function initClientProfile(){
   requireUser();
+  if(window.srsRole&&['KONTROLE','VADĪTĀJS'].indexOf(window.srsRole())>=0){ window.srsReadonlyNotice(); ['profileExportFilteredBtn','profileExportAllBtn'].forEach(function(id){ var b=byId(id); if(b) b.style.display='none'; }); }
   bindProfileUi();
   setProfileMsg('', '');
 
@@ -329,6 +330,7 @@ function renderHistory(sessions){
       btn.textContent = 'Lejupielādēt';
       btn.title = 'Lejupielādēt šī ieraksta Excel veidni';
       btn.addEventListener('click', function(){ downloadSingleSession(s, btn); });
+      if(window.srsRole&&['KONTROLE','VADĪTĀJS'].indexOf(window.srsRole())>=0) btn.style.display='none';
       td.appendChild(btn);
       tr.appendChild(td);
       hist.appendChild(tr);

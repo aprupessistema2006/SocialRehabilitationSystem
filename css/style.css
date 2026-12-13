@@ -392,3 +392,5 @@ select option:checked,select option:hover,select option:active{background:var(--
   .step-line{display:none;}
   .cascade-stepper{gap:6px;}
 }
+.readonly-notice{display:flex;align-items:center;gap:.5rem;background:#eef3f8;border:1px solid #c9d8e8;color:#35506b;border-radius:10px;padding:.55rem .85rem;font-size:.92rem;line-height:1.35;margin:0 0 1rem;}
+.readonly-notice strong{color:#24425f;}

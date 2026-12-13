@@ -78,7 +78,9 @@ async function populateCfgSelects(settings){
 }
 
 async function initJauna(){
-  var u=requireUser(); var emp=byId('employee'); if(emp) emp.value=u.name||'';
+  var u=requireUser();
+  if(window.srsRole&&['KONTROLE','VADĪTĀJS'].indexOf(window.srsRole())>=0){ window.srsReadonlyNotice('Jums ir skatīšanās piekļuve. Jaunas nodarbības veidošana nav pieejama.'); var mb=document.querySelector('.main-body'); if(mb){ mb.querySelectorAll('input,select,textarea,button').forEach(function(el){ el.disabled=true; }); } }
+  var emp=byId('employee'); if(emp) emp.value=u.name||'';
   var date=byId('activityDate'); if(date && !date.value){ var d=new Date(); var dd=String(d.getDate()).padStart(2,'0'), mm=String(d.getMonth()+1).padStart(2,'0'); date.value=d.getFullYear()+'-'+mm+'-'+dd; }
   byId('clearForm').addEventListener('click', function(){ if(confirm('Notīrīt formu?')){ clearDirty(); location.reload(); } });
   try{

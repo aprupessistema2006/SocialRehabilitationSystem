@@ -29,7 +29,7 @@ function msg(t){ var e = byId('pageMsg'); if (e) e.textContent = t || ''; }
 
 async function initKaskades(){
   var u = requireUser();
-  var kRole=String(u.role||'').toUpperCase(); if (kRole!=='ADMIN'&&kRole!=='KONTROLE'&&kRole!=='VADĪTĀJS') { byId('adminWarn').style.display = 'block'; byId('kascadeWrap').style.display = 'none'; return; } window.K_READONLY=(kRole==='VADĪTĀJS'); if(window.K_READONLY){ var arb=byId('addRootBtn'); if(arb) arb.style.display='none'; }
+  var kRole=String(u.role||'').toUpperCase(); if (kRole!=='ADMIN'&&kRole!=='KONTROLE'&&kRole!=='VADĪTĀJS') { byId('adminWarn').style.display = 'block'; byId('kascadeWrap').style.display = 'none'; return; } window.K_READONLY=(kRole==='VADĪTĀJS'); if(window.K_READONLY){ window.srsReadonlyNotice(); var arb=byId('addRootBtn'); if(arb) arb.style.display='none'; }
   byId('reloadK').addEventListener('click', loadK);
   byId('addRootBtn').addEventListener('click', function(){ openAdd('nv', null); });
   var search = byId('kascadeSearch');
