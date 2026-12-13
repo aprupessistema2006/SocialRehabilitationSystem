@@ -10,7 +10,6 @@ excel-veidne.gs
 
 *.gs
 *.md
-!tests.md
 !README.md
 test-results/
 tests/reports/
