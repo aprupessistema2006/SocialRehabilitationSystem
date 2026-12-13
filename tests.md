@@ -1,6 +1,6 @@
 # Sociālās rehabilitācijas sistēma — drošības arhitektūra un testu dokumentācija
 
-**Datums:** 2026-12-13 · **Versija:** 1.4 (F/T1 deployoti 2026-12-13 — anonīmie testi R/T PASS; frontends 2.1.13 pārslēgts uz jaunajiem deploymentiem, commit `0d1395e`)
+**Datums:** 2026-12-13 · **Versija:** 1.5 (8 h sesijas taimeris ar brīdinājumiem publicēts 2026-12-13, frontends 2.1.14, commit `af59604`; dzīvā pārbaude ar `srsSessionTest()` vēl veicama)
 **Statusa skala:** `PASS` = pārbaudīts dzīvajā produkcijā un darbojas pareizi ·
 `FAIL` = pārbaudīts un atrasta problēma · `NOT TESTED` = nav pārbaudīts dzīvajā produkcijā
 (ja tests veikts lokālā simulācijā, tas ir skaidri atzīmēts — simulācijas PASS **nav** dzīvs PASS).
@@ -276,6 +276,7 @@ bet **ne** pierāda dzīvo produkciju (dzīvie testi pēc deploy vēl veicami).
 | Servera audits F (`Notikumu_Logs`) | Simulācija 14/14; deployots 2026-12-13 (`AKfycbxOVji…`, R-01…R-09 PASS) | **NOT TESTED** — `Notikumu_Logs` ierakstu dzīvā pārbaude vēl veicama (lapa izveidojas automātiski pie pirmā žurnāla notikuma) |
 | `createFirstEmployee` noņemšana | Lokālais `code.gs` un frontends attīrīti (commits `c7d02b1`, `da2a09b`); dzīvais serveris bija vecs līdz 2026-12-13 redeployam | **PASS** (anonīmi R-09: `nav_piekļuve`, nekas netika izveidots) |
 | Trackera autentifikācija (T1) | Jaunais trackeris pārbauda assertion visās darbībās; anonīmi T-01…T-03 PASS; vecais trackeris vēl jāarhivē | **PASS** (anonīmi); pozitīvā plūsma ar īstu assertion dzīvajā vēl **NOT TESTED** |
+| 8 h sesijas brīdinājums un automātiska izrakstīšanās | Deadline no servera `expires_in` pieslēgšanās brīdī; baneris 10 min (maigs) un 2 min (oranža) pirms beigām ar dzīvu atskaiti; 00:00 → logout uz login lapu ar paziņojumu; deadline `localStorage` sinhronizē cilnes; simulācija 14/14 | **NOT TESTED** — dzīvā pārbaude: konsolē `srsSessionTest(12)` (vai `srsSessionTest(0.5)` ātrāk) |
 
 ---
 
