@@ -1,6 +1,6 @@
 # Sociālās rehabilitācijas sistēma — drošības arhitektūra un testu dokumentācija
 
-**Datums:** 2026-12-13 · **Versija:** 1.0
+**Datums:** 2026-12-13 · **Versija:** 1.1 (D deployots 2026-12-13)
 **Statusa skala:** `PASS` = pārbaudīts dzīvajā produkcijā un darbojas pareizi ·
 `FAIL` = pārbaudīts un atrasta problēma · `NOT TESTED` = nav pārbaudīts dzīvajā produkcijā
 (ja tests veikts lokālā simulācijā, tas ir skaidri atzīmēts — simulācijas PASS **nav** dzīvs PASS).
@@ -49,7 +49,7 @@ darbinieks, jo PIN tiek pārbaudīts pret **tā konkrētā konta** ierakstu serv
 pieteikšanās visas darbības tiek piesaistītas šai sesijai. Telefons/tokena nozagšana pārlūkā
 tomēr nozīmē piekļuvi līdz 8 h — tāpēc tokens ir jāsargā kā parole.
 
-### A.3. PIN drošība (D solis — ieviests lokāli, gaida deploy)
+### A.3. PIN drošība (D solis — deployots 2026-12-13, jaunais deployments sākas ar `AKfycbx8_5Yf…`)
 
 Kad īpašnieks deployēs jauno `code.gs`, PIN aizsardzība būs šāda:
 
@@ -62,9 +62,8 @@ Kad īpašnieks deployēs jauno `code.gs`, PIN aizsardzība būs šāda:
 - **Bloķēšana:** 5 neveiksmīgi PIN pēc kārtas → konts tiek bloķēts (`locked`), pareizais PIN
   arī vairs nedarbojas. Skaitītājs glabājas **servera Sheetā pie konta**, nevis pārlūkā —
   datora/IP/pārlūka maiņa bloķēšanu neapiet. ADMIN atbloķē Lietotāji lapā (poga *Atbloķēt*).
-- **⚠️ Svarīgi:** līdz īpašnieka deploy dzīvojošais serveris vēl izmanto veco kodu —
-  atklātus PIN un **bez bloķēšanas**. Statuss šobrīd: ieviešana pabeigta lokāli un pārbaudīta
-  simulācijā; dzīvā pārbaude veicama pēc deploy (sk. testus D-01…D-04).
+- **Deploy apstiprinājums:** īpašnieks 2026-12-13 deployēja jauno `code.gs`; Darbinieki lapā vizuāli apstiprinātas jaunās kolonnas F–J (`pin_hash, pin_salt, failed_attempts, locked, locked_at`). Anonīmie testi pret jauno deploymentu — N-01…N-07 zemāk (PASS).
+- **⚠️ Dzīvā migrācijas/bloķēšanas pārbaude vēl gaida:** īpašnieka pirmā pieteikšanās migrē viņa kontu (jāpārbauda, ka `pin` šūna kļūst tukša), un bloķēšanas tests veicams ar testa kontu (5 nepareizi PIN → bloķēts → ADMIN *Atbloķēt*). Līdz tam šie punkti ir **NOT TESTED** dzīvajā produkcijā, lai gan simulācija ir 26/26.
 
 **Ko tas nozīmē praksē?** PIN uzminēšana internetā darbojas lēni un pēc 5 kļūdām apstājas —
 neatkarīgi no tā, no kura datora mēģina. Bet kamēr D nav deployots, dzīvoja servera ierobežojuma nav.
@@ -152,6 +151,18 @@ skaidri marķēta trackera testsesija (`AUDITTEST_2026_12_13`) — īpašniekam 
 | L-14 | Trackeris: heartbeat viltotajai sesijai | Noraidījums | `ok:true` | **FAIL** (T1 sekas) |
 | L-15 | Trackeris: `endSession` viltotajai sesijai | Noraidījums | `ok:true` | **FAIL** (T1 sekas) |
 
+#### B.1.1. Jaunais D deployments (2026-12-13, anonīmi testi)
+
+| ID | Tests | Faktiskais | Statuss |
+|---|---|---|---|
+| N-01 | `getAppInfo` jaunajā | `ok:true` | **PASS** |
+| N-02 | `getEmployees` jaunajā | 6 darbinieki, lauki bez PIN | **PASS** |
+| N-03 | `getKlienti` bez tokena jaunajā | `nav_piekļuve` | **PASS** |
+| N-04 | `getNodarbibas` bez tokena jaunajā | `nav_piekļuve` | **PASS** |
+| N-05 | `getKlienti` ar viltotu tokenu jaunajā | `nav_piekļuve` | **PASS** |
+| N-06 | Pieteikšanās neesošam kontam (D kolonnas izveides probes) | `nepareizs_pin`; īpašnieks apstiprināja, ka Sheetā parādījušās kolonnas F–J — jaunais kods darbojas | **PASS** |
+| N-07 | Nezināma darbība ar viltotu tokenu jaunajā | `nav_piekļuve` | **PASS** |
+
 #### Atradums T1 — trackeris bez autentifikācijas (FAIL)
 
 Galvenais serveris pieteikšanās brīdī izsniedz HMAC assertion (`issueTrackingToken`, 8 h),
@@ -192,7 +203,7 @@ bet **ne** pierāda dzīvo produkciju (dzīvie testi pēc deploy vēl veicami).
 |---|---|---|---|---|
 | S-01 | C1 sesijas | Tokena hash, derīgums, revoke, PIN maiņas atsaukšana, expired | 22/22 passed | **NOT TESTED** pēc pēdējām izmaiņām (C1 fāzē bija dzīvs tests ar īpašnieku — logout/revoke strādāja) |
 | S-02 | C2 lomas | 4 lomu matrica serverī, USER datu apjoms, autora piespiešana, `fillVeidne` savs/cits, pašdemotēšanas aizsardzība | 48/48 passed | **NOT TESTED** (ADMIN dzīvi apstiprināts agrāk — “Viss strādā!”; pārējās lomas jāpārbauda dzīvajā UI) |
-| S-03 | D PIN (jaunais) | Legacy migrācija, hash+sāls, nepareizs PIN skaitītājs, bloķēšana pēc 5, pareizs PIN bloķētā kontā noraidīts, ADMIN unlock, PIN maiņa tikai hashā, `getLietotaji` bez noslēpumiem | 26/26 passed | **NOT TESTED** — gaida īpašnieka deploy |
+| S-03 | D PIN (jaunais) | Legacy migrācija, hash+sāls, nepareizs PIN skaitītājs, bloķēšana pēc 5, pareizs PIN bloķētā kontā noraidīts, ADMIN unlock, PIN maiņa tikai hashā, `getLietotaji` bez noslēpumiem | 26/26 passed; deployots 2026-12-13 (N-06 probes + kolonnas apstiprinātas) | **NOT TESTED** — dzīvā migrācija/bloķēšana gaida īpašnieka testa konta pārbaudi |
 | S-04 | Struktūras tests | Failu un maršrutu struktūra | 38/38 PASS | **NOT TESTED** (struktūras pārbaude, ne drošības E2E) |
 
 ### B.4. Obligāto drošības testu pārklājums (C punkts)
@@ -203,8 +214,8 @@ bet **ne** pierāda dzīvo produkciju (dzīvie testi pēc deploy vēl veicami).
 | Piekļuve, zinot tikai Web App adresi | L-04…L-07, L-09 | **PASS** — adrese vien nedod datus |
 | Piekļuve bez PIN | L-04…L-07 | **PASS** |
 | Nepareizs PIN | L-08 (neesošs konts); īstu kontu PIN netika minēts drošības apsvērumu dēļ | **NOT TESTED** (dzīvi ar īstu kontu) |
-| 5 neveiksmīgi PIN + bloķēšana | S-03 simulācija 26/26 | **NOT TESTED** — gaida D deploy |
-| Bloķēta konta izmantošana | S-03 simulācija (pareizs PIN bloķētā kontā noraidīts) | **NOT TESTED** — gaida D deploy |
+| 5 neveiksmīgi PIN + bloķēšana | S-03 simulācija 26/26; D deployots (N-06) | **NOT TESTED** — dzīvā pārbaude ar testa kontu vēl veicama |
+| Bloķēta konta izmantošana | S-03 simulācija (pareizs PIN bloķētā kontā noraidīts) | **NOT TESTED** — dzīvā pārbaude vēl veicama |
 | Neesoša/nederīga tokena izmantošana | L-09 | **PASS** |
 | Beidzies sesijas tokens | S-01 simulācija | **NOT TESTED** (dzīvi) |
 | Atceltas sesijas atkārtota izmantošana (pēc logout) | S-01 simulācija; C1 fāzē dzīvi pārbaudīts | **PASS** (C1 dzīvā pārbaude; atkārtot pēc D deploy ieteicams) |
@@ -215,8 +226,8 @@ bet **ne** pierāda dzīvo produkciju (dzīvie testi pēc deploy vēl veicami).
 | Veco deploymentu pieejamība | O-01…O-04 | **FAIL** — vismaz B1 deployments vēl dzīvs; arhivēt |
 | Neautorizēta eksportēšana | S-02 simulācija (`fillVeidneMany` tikai ADMIN; `fillVeidne` USER tikai savs) | **NOT TESTED** (dzīvi) |
 | PIN/tokenu/noslēpumu noplūdes riski | A1 git vēstures audits: `SHARED_SECRET` nekad Gitā; kopējā parole mirusi; Sheet ID vēsturē publisks (pieņemts risks) | **PASS** (izņemot pieņemtos riskus un vecos deploymentus) |
-| PIN minēšanas masveida mēģinājumi | Šobrīd dzīvajā (pre-D) serverī ierobežojuma nav; pēc D — servera bloķēšana pēc 5 (S-03) | **FAIL** šobrīd → **NOT TESTED** pēc deploy līdz dzīvajai pārbaudei |
-| Bloķēšanas apiešana, mainot datoru/IP | Koda analīze: skaitītājs Sheetā pie konta (pēc D); automātiski līdz šim nav bijis dzīvais tests | **NOT TESTED** |
+| PIN minēšanas masveida mēģinājumi | Dzīvajā bija bez ierobežojuma (pre-D); D deployots 2026-12-13 (N-06) — servera bloķēšana pēc 5 pēc koda darbojas | **NOT TESTED** — dzīvā bloķēšanas pārbaude ar testa kontu vēl veicama |
+| Bloķēšanas apiešana, mainot datoru/IP | Koda analīze: skaitītājs Sheetā pie konta; dzīvais tests vēl nav veikts | **NOT TESTED** |
 
 ---
 
@@ -243,21 +254,23 @@ iekšējai sistēmai; uzticības robeža ir PIN slepenība un īpašnieka Google
 ## E. Gala secinājums (2026-12-13)
 
 - **Vai sistēma ir gatava reālai lietošanai?** Nosacīti jā — pamata modelis (PIN + servera sesija +
-  lomas serverī) ir pareizs un dzīvie anonīmie testi L-01…L-11 to apstiprina. **Bet pirms nodošanas
-  darbiniekiem obligāti:** (1) īpašnieks deploy D un veic dzīvās D pārbaudes (T-08/T-09, bloķēšana);
-  (2) arhivē vecos deploymentus (O-01 FAIL); (3) rotē PINus; (4) izlabo trackerī (T1, L-13…L-15 FAIL)
-  un dzēš testa rindu `AUDITTEST_2026_12_13`.
+  lomas serverī) ir pareizs, dzīvie anonīmie testi L-01…L-15/N-01…N-07 to apstiprina, un D ir
+  deployots (kolonnas un jaunais kods apstiprināti). **Pirms nodošanas darbiniekiem obligāti:**
+  (1) īpašnieka dzīvās D pārbaudes ar testa kontu — migrācija (PIN kolonnai jāiztukšojas),
+  bloķēšana pēc 5 un ADMIN unlock; (2) arhivēt vecos deploymentus (O-01 FAIL; tagad arī pre-D
+  deployments `AKfycbzKG…` ir “vecais”); (3) rotēt PINus uz garākiem; (4) izlabot trackerī (T1,
+  L-13…L-15 FAIL) un dzēst testa rindu `AUDITTEST_2026_12_13`.
 - **Vai ir neatrisināti drošības riski?** Jā: vecie deploymenti, trackera autentifikācijas trūkums,
-  līdz D deploy — PIN atklātā tekstā bez bloķēšanas dzīvajā serverī, CDN bez SRI, tokens
-  `localStorage` (E solis), publiska darbinieku enumerācija (mazinās ar D).
+  dzīvās D bloķēšanas/migrācijas pārbaude vēl neveikta, CDN bez SRI, tokens `localStorage` (E solis),
+  publiska darbinieku enumerācija (mazinās ar D bloķēšanu, bet saraksts joprojām publisks).
 - **Vai iespējams pieslēgties no cita datora?** Jā — pēc dizaina, ar darbinieka izvēli + derīgu PIN;
   īpašnieka Google konts nav vajadzīgs (A.2).
 - **Vai Web App adrese ir publiski sasniedzama?** Jā — jebkurš var atvērt saskarni un sasniegt
   serveri, bet bez derīgas PIN-sesijas dati un darbības netiek atdotas (L-04…L-09).
-- **Kas vēl jāizdara pirms nodošanas darbiniekiem:** D dzīvie testi ar testa kontiem (bloķēšana no
-  cita datora, ADMIN unlock, deaktivizēta konta tests, 3 lomu dzīvās pārbaudes), veco deploymentu
-  arhivēšana, PIN rotācija (garāki PIN), trackera labojums, testa rindas dzēšana, tikai pēc tam
-  deployments un frontenda publicēšana ar jauno adresi.
+- **Kas vēl jāizdara pirms nodošanas darbiniekiem:** dzīvās D pārbaudes ar testa kontiem (bloķēšana
+  no cita datora, ADMIN unlock, migrācijas apstiprināšana Sheetā, deaktivizēta konta tests,
+  3 lomu dzīvās pārbaudes), veco deploymentu arhivēšana (t.sk. `AKfycbwwu…`, `AKfycbzKG…`),
+  PIN rotācija uz garākiem, trackera labojums, testa rindas dzēšana.
 - **Dokumenta atjauninātība:** šis fails jāatjauno pēc D deploy ar faktiskajiem dzīvo testu
   rezultātiem. Simulāciju rezultāti nedrīkst pārtapt par dzīvo PASS bez atkārtotas pārbaudes.
 
