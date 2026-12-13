@@ -2,6 +2,7 @@
 <html lang="lv"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mans profils - Sociālās rehabilitācijas sistēma</title>
 <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/mans-profils.css?v=2.1.11">
 <link rel="stylesheet" href="../css/theme.css?v=1.0.1">
 <script>(function(){try{var t=localStorage.getItem('srs_theme')||'dark';document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
 <script src="../js/theme.js?v=1.0.1"></script>
@@ -11,17 +12,18 @@
 <nav class="sidebar-nav"><div class="nav-category">Darbi un nodarbības</div><a href="sakums.html" class="nav-link"><span>Sākums</span></a><a href="jauna-nodarbiba.html" class="nav-link"><span>Jauna nodarbība</span></a><a href="nodarbibu-vesture.html" class="nav-link"><span>Nodarbību vēsture</span></a><div class="nav-category">Klienti</div><a href="klienti.html" class="nav-link"><span>Klienti</span></a><a href="klienta-profilis.html" class="nav-link"><span>Klienta profils</span></a><div class="nav-category admin-only">Sistēmas administracija</div><a href="kaskades.html" class="nav-link admin-only"><span>Kaskādes</span></a><a href="lietotaji.html" class="nav-link admin-only"><span>Lietotāji</span></a><a href="iestatijumi.html" class="nav-link admin-only"><span>Iestatījumi</span></a><div class="nav-category">Analīze</div><a href="statistika.html" class="nav-link"><span>Statistika</span></a></nav>
 <div class="sidebar-footer"><a href="#" class="nav-link nav-link-danger" id="logoutBtn">Iziet</a></div></aside>
 <main class="main-content"><header class="main-header"><h1 class="main-header-title">Mans profils</h1></header><div class="main-body">
-<div class="page-header"><h2 class="page-title">Sava PIN maiņa</h2><p class="page-subtitle page-note">PIN var nomainīt tikai tad, ja to atļāvis administrators. Ja PIN esat aizmirstis, administrators Lietotāji lapā uzstāda jaunu PIN.</p><a href="sakums.html" class="btn btn-secondary" style="margin-left:auto;">← Atpakaļ uz sākumu</a></div>
-<div class="card"><div class="card-body" style="max-width:520px;">
-<div class="form-group"><label class="form-label">Esošais PIN</label><input id="curPin" type="password" class="form-input" maxlength="20" inputmode="numeric" autocomplete="off"></div>
-<div class="form-group"><label class="form-label">Jaunais PIN (4–20 cipari)</label><input id="newPin" type="password" class="form-input" maxlength="20" inputmode="numeric" autocomplete="off"></div>
-<div class="form-group"><label class="form-label">Jaunais PIN vēlreiz</label><input id="newPin2" type="password" class="form-input" maxlength="20" inputmode="numeric" autocomplete="off"></div>
-<div class="small muted" style="margin:12px 0;">Pēc PIN maiņas visas jūsu sesijas tiks atsauktas — būs jāpiesakās no jauna ar jauno PIN.</div>
-<button class="btn btn-primary" id="pinSaveBtn">Mainīt PIN</button>
+<div class="page-header"><h2 class="page-title">Sava PIN maiņa</h2><a href="sakums.html" class="btn btn-secondary" style="margin-left:auto;">← Atpakaļ uz sākumu</a></div>
+<div class="pin-change-intro">🔐 PIN var nomainīt tikai tad, ja to atļāvis administrators. Ja PIN esat aizmirstis, administrators Lietotāji lapā uzstāda jaunu PIN.</div>
+<div class="pin-change-wrap"><div class="card pin-change-card">
+<div class="form-group"><label class="form-label">Esošais PIN</label><input id="curPin" type="password" class="form-input pin-input" maxlength="20" inputmode="numeric" autocomplete="off"></div>
+<div class="form-group"><label class="form-label">Jaunais PIN (4–20 cipari)</label><input id="newPin" type="password" class="form-input pin-input" maxlength="20" inputmode="numeric" autocomplete="off"></div>
+<div class="form-group"><label class="form-label">Jaunais PIN vēlreiz</label><input id="newPin2" type="password" class="form-input pin-input" maxlength="20" inputmode="numeric" autocomplete="off"></div>
+<div class="pin-change-note">⚠️ Pēc PIN maiņas visas jūsu sesijas tiks atsauktas — būs jāpiesakās no jauna ar jauno PIN.</div>
+<button class="btn btn-primary pin-change-btn" id="pinSaveBtn">Mainīt PIN</button>
 <div id="pinMsg" class="page-msg"></div>
 </div></div>
 </div><footer class="app-footer">Sociālās rehabilitācijas sistēma | Versija <span class="app-version-num"></span></footer></main></div>
-<script src="../js/config.js?v=2.0.33"></script>
+<script src="../js/config.js?v=2.0.34"></script>
 <script>
 (function(){var v=(typeof APP_VERSION!=="undefined"?APP_VERSION:(localStorage.getItem("srs_app_version")||Date.now()));var s=["../js/version.js","../js/api.js","../js/layout.js","../js/mans-profils.js"];for(var i=0;i<s.length;i++)document.write('<script src="'+s[i]+'?v='+encodeURIComponent(v)+'"><\/script>');})();
 </script></body></html>

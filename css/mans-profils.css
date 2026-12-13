@@ -1,0 +1,15 @@
+.pin-change-intro{max-width:680px;margin:0 0 20px;padding:14px 18px;border:1px solid rgba(168,85,247,.35);background:rgba(168,85,247,.10);border-radius:12px;color:#ddd6fe;font-size:14px;line-height:1.55;}
+[data-theme="light"] .pin-change-intro{color:#4c1d95;background:rgba(168,85,247,.08);}
+.pin-change-wrap{max-width:580px;}
+.pin-change-card{padding:28px;}
+.pin-change-card .form-group{margin-bottom:18px;}
+.pin-change-card .form-label{margin-bottom:2px;}
+.pin-input{font-size:16px;letter-spacing:2px;text-align:center;}
+.pin-change-note{margin:4px 0 18px;padding:12px 14px;border-radius:12px;background:rgba(244,63,94,.10);border:1px solid rgba(244,63,94,.30);color:#fecdd3;font-size:13px;line-height:1.5;}
+[data-theme="light"] .pin-change-note{color:#881337;}
+.pin-change-btn{width:100%;margin-top:2px;}
+.pin-change-card #pinMsg{min-height:20px;margin-top:14px;font-size:14px;}
+@media(max-width:640px){
+  .pin-change-card{padding:20px 16px;}
+  .pin-change-intro{padding:12px 14px;font-size:13px;}
+}
