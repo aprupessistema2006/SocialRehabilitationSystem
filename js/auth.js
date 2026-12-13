@@ -11,11 +11,9 @@ function updatePinGreeting(emp) {
     var initials = parts.slice(0, 2).map(function(p) { return p.charAt(0).toUpperCase(); }).join('') || '?';
     var helloEl = document.getElementById('pinHello');
     var nameEl = document.getElementById('pinEmpName');
-    var loginEl = document.getElementById('pinEmpLogin');
     var avEl = document.getElementById('pinAvatar');
     if (helloEl) helloEl.textContent = '🔐 Sveicināts' + (first ? ', ' + first : '') + '!';
     if (nameEl) nameEl.textContent = full || emp.employee_id;
-    if (loginEl) loginEl.textContent = emp.employee_id;
     if (avEl) avEl.textContent = initials;
 }
 
