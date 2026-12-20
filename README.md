@@ -136,7 +136,7 @@ pārbaudes (5. sadaļa).
 | Nodarbības veids | Nodarbību klasifikators (formas un rakstura kategorijas) |
 | Mērķis | Rehabilitācijas mērķu klasifikators |
 | Problēma | Adresējamās problēmas klasifikators |
-| Uzdevums | Veicamo uzdevumu klasifikators |
+| Uzdevums | Veicamo uzdevumu klasifikators | 4. kaskādes līmenis, piesaistīts Problēmai; ir ar **Loma** atribūtu (SA / SR / SD) |
 | Iestatījumi | Konfigurējamie etiķešu un klasifikatoru teksti |
 | Sesija | Autentifikācijas sesijas ieraksts (drošības kontrolei) |
 | Audita notikums | Apend-only (append-only) drošības un darbību žurnāla ieraksts |

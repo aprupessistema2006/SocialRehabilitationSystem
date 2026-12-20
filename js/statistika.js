@@ -507,7 +507,7 @@ function initExport(){
     var csv = [headers.join(';')].concat(rows.map(function(row){
       return row.map(function(cell){ return '"' + String(cell || '').replace(/"/g, '""') + '"'; }).join(';');
     })).join('\n');
-    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
