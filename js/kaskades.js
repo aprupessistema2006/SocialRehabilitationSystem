@@ -58,7 +58,7 @@ async function loadK(){
     K.nv = ((ok && res.nodarbibu_veidi) || []).map(function(x){ return { id: x.id, name: x.nosaukums || '', aktiv: isAktiv(x.aktivs), parentId: null, key: 'nv' }; });
     K.m  = ((ok && res.merki) || []).map(function(x){ return { id: x.id, name: x.nosaukums || '', aktiv: isAktiv(x.aktivs), parentId: x.nv_id || null, key: 'm' }; });
     K.p  = ((ok && res.problemas) || []).map(function(x){ return { id: x.id, name: x.nosaukums || '', aktiv: isAktiv(x.aktivs), parentId: x.merkis_id || null, key: 'p' }; });
-    K.u  = ((ok && res.uzdevumi) || []).map(function(x){ return { id: x.id, name: x.nosaukums || '', aktiv: isAktiv(x.aktivs), parentId: x.problema_id || null, key: 'u' }; });
+    K.u  = ((ok && res.uzdevumi) || []).map(function(x){ return { id: x.id, name: x.nosaukums || '', aktiv: isAktiv(x.aktivs), parentId: x.problema_id || null, key: 'u', loma: String(x.loma||'').trim() }; });
     rebuildIndex();
     validateSelection();
     renderAll();
@@ -204,9 +204,10 @@ function renderItem(key, n){
   var statusCls = n.aktiv ? 'k-status-ok' : 'k-status-off';
   var statusTxt = n.aktiv ? 'Aktīvs' : 'Neaktīvs';
   var childHtml = L.childKey ? '<span class="k-child-count" title="Apakšelementi nākamajā līmenī">' + cc + ' ' + esc(LVL[L.childKey].label.toLowerCase()) + '</span>' : '';
+  var lomaHtml = (key === 'u' && n.loma) ? '<span class="k-loma-badge" title="Loma">' + esc(n.loma) + '</span>' : '';
   wrap.innerHTML =
     '<div class="k-item-main">' +
-      '<div class="k-item-top"><span class="k-id">' + esc(n.id) + '</span><span class="k-status ' + statusCls + '">' + statusTxt + '</span>' + childHtml + '</div>' +
+      '<div class="k-item-top"><span class="k-id">' + esc(n.id) + '</span><span class="k-status ' + statusCls + '">' + statusTxt + '</span>' + lomaHtml + childHtml + '</div>' +
       '<div class="k-item-name">' + esc(n.name) + '</div>' +
     '</div>' +
     '<div class="k-item-actions">' +
@@ -361,6 +362,8 @@ function openEdit(id, key){
   byId('editModalTitle').textContent = 'Labot: ' + L.label + ' (' + n.id + ')';
   byId('editName').value = n.name || '';
   byId('editActive').value = n.aktiv ? 'true' : 'false';
+  var lomaGroup = byId('editLomaGroup');
+  if (lomaGroup) { lomaGroup.style.display = (key === 'u') ? 'block' : 'none'; byId('editLoma').value = n.loma || ''; }
   var pg = byId('editParentGroup');
   var ps = byId('editParent');
   if (!L.prop) {
@@ -385,6 +388,8 @@ function openAdd(key, parentId){
   ADD.key = key; ADD.parentId = parentId || null;
   byId('addModalTitle').textContent = 'Pievienot: ' + L.label;
   byId('addName').value = '';
+  var lomaGroup = byId('addLomaGroup');
+  if (lomaGroup) { lomaGroup.style.display = (key === 'u') ? 'block' : 'none'; byId('addLoma').value = ''; }
   var ctx = byId('addContext');
   if (L.parentKey && parentId) {
     var p = getNode(parentId);
@@ -439,6 +444,7 @@ function initModals(){
     var L = LVL[EDIT.key];
     var payload = { id: EDIT.id, nosaukums: name, aktivs: byId('editActive').value === 'true' };
     if (L.prop) payload[L.prop] = byId('editParent').value || '';
+    if (EDIT.key === 'u') payload.loma = byId('editLoma').value || '';
     api(L.save, payload).then(function(res){
       if (res && res.ok) { close('editModal'); msg('Saglabāts.'); loadK(); }
       else { setModalMsg('editModalMsg', 'Kļūda: ' + (res && res.reason ? res.reason : 'nezināma'), true); }
@@ -450,6 +456,7 @@ function initModals(){
     var L = LVL[ADD.key];
     var payload = { nosaukums: name, aktivs: true };
     if (L.prop) payload[L.prop] = byId('addParent').value || ADD.parentId || '';
+    if (ADD.key === 'u') payload.loma = byId('addLoma').value || '';
     if (L.prop && !payload[L.prop]) { setModalMsg('addModalMsg', 'Jānorāda vecāks elements.', true); return; }
     api(L.save, payload).then(function(res){
       if (res && res.ok) {

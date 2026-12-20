@@ -128,6 +128,15 @@
                 <select id="editParent" class="form-select"></select>
                 <div class="small muted" style="margin-top:6px;">Mainot vecāku, elements un viss tā apakškoks pārvietojas uz citu vietu kaskādē.</div>
             </div>
+            <div class="form-group" id="editLomaGroup" style="display:none;">
+                <label class="form-label">Loma</label>
+                <select id="editLoma" class="form-select">
+                    <option value="">Nav lomas</option>
+                    <option value="SA">SA</option>
+                    <option value="SR">SR</option>
+                    <option value="SD">SD</option>
+                </select>
+            </div>
             <div class="form-group">
                 <label class="form-label">Statuss</label>
                 <select id="editActive" class="form-select">
@@ -158,6 +167,15 @@
                 <label class="form-label">Pieder pie (vecāks)</label>
                 <select id="addParent" class="form-select"></select>
             </div>
+            <div class="form-group" id="addLomaGroup" style="display:none;">
+                <label class="form-label">Loma</label>
+                <select id="addLoma" class="form-select">
+                    <option value="">Nav lomas</option>
+                    <option value="SA">SA</option>
+                    <option value="SR">SR</option>
+                    <option value="SD">SD</option>
+                </select>
+            </div>
             <div id="addModalMsg" class="alert" style="display:none;"></div>
         </div>
         <div class="modal-footer">
@@ -166,7 +184,7 @@
         </div>
     </div>
 </div>
-<script src="../js/config.js?v=2.0.40"></script>
+<script src="../js/config.js?v=2.0.41"></script>
 <script>
 (function(){var v=(typeof APP_VERSION!=="undefined"?APP_VERSION:(localStorage.getItem("srs_app_version")||Date.now()));var s=["../js/version.js","../js/api.js","../js/layout.js","../js/kaskades.js"];for(var i=0;i<s.length;i++)document.write('<script src="'+s[i]+'?v='+encodeURIComponent(v)+'"><\/script>');})();
 </script>

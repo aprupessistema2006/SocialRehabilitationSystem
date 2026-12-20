@@ -119,6 +119,20 @@ function initUnsavedGuard(){
 function initCascadePickers(){
   SP.nv.items = spState.k ? (spState.k.nodarbibu_veidi||[]).filter(function(x){return x.aktivs!==false;}) : [];
   SP_ORDER.forEach(function(k){ bindPicker(k); });
+  var lomaSel = byId('taskLoma');
+  if (lomaSel) {
+    lomaSel.addEventListener('change', function(){
+      var loma = String(this.value || '').trim().toUpperCase();
+      var selTask = spState.sel.task;
+      if (selTask && loma && String(selTask.loma || '').trim().toUpperCase() !== loma) {
+        spState.sel.task = null;
+        var hv = byId('task'); if (hv) hv.value = '';
+        setNote('task', 'Uzdevums ir atcelts, jo nav atbilstoši izvēlētajai lomai. Nospiediet „Uzdevums”, lai izvēltu jaunu.');
+      }
+      if (spState.open === 'task') renderList('task');
+      updateSummary(); updateStepper(); updateSaveState();
+    });
+  }
   var modalBackdrop=byId('spModalBackdrop');
   var modalDialog=byId('spModalDialog');
   if(modalDialog){ modalDialog.addEventListener('click', function(e){ if(e.target && e.target.getAttribute('data-modal-close')) requestClose(); }); }
@@ -426,11 +440,19 @@ function closePicker(k){
 function normTxt(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[ā]/g,'a').replace(/[č]/g,'c').replace(/[ē]/g,'e').replace(/[ģ]/g,'g').replace(/[ī]/g,'i').replace(/[ķ]/g,'k').replace(/[ļ]/g,'l').replace(/[ņ]/g,'n').replace(/[š]/g,'s').replace(/[ū]/g,'u').replace(/[ž]/g,'z').replace(/\s+/g,' ').trim(); }
 function matchItem(item, q){ if(!q) return true; var hay=normTxt(item.nosaukums); var words=normTxt(q).split(' ').filter(Boolean); for(var i=0;i<words.length;i++){ if(hay.indexOf(words[i])===-1) return false; } return true; }
 
-function childrenOf(k, parentId){
+function childrenOf(k, parentId, lomaFilter){
   if(!spState.k) return [];
   if(k==='goal') return (spState.k.merki||[]).filter(function(x){return x.aktivs!==false && String(x.nv_id)===String(parentId);});
   if(k==='problem') return (spState.k.problemas||[]).filter(function(x){return x.aktivs!==false && String(x.merkis_id)===String(parentId);});
-  if(k==='task') return (spState.k.uzdevumi||[]).filter(function(x){return x.aktivs!==false && String(x.problema_id)===String(parentId);});
+  if(k==='task') {
+    var f = (lomaFilter === undefined) ? '' : String(lomaFilter || '').trim().toUpperCase();
+    return (spState.k.uzdevumi||[]).filter(function(x){
+      if (x.aktivs === false) return false;
+      if (String(x.problema_id) !== String(parentId)) return false;
+      if (f && String(x.loma || '').trim().toUpperCase() !== f) return false;
+      return true;
+    });
+  }
   return [];
 }
 
@@ -447,7 +469,7 @@ function onSelect(k, item, isAuto){
   console.log('onSelect:', k, item.id, 'isAuto:', isAuto, 'spState.open before:', spState.open);
   markDirty();
   updateSaveState();
-  spState.sel[k]={id:item.id, text:item.nosaukums};
+  spState.sel[k]={id:item.id, text:item.nosaukums, loma:item.loma || ''};
   var hv=byId(SP[k].val); if(hv) hv.value=item.nosaukums;
   SP[k].auto=!!isAuto;
   var justOpen=spState.open;
@@ -493,7 +515,7 @@ function renderField(k){
   trig.setAttribute('aria-expanded','false');
   if(!parentOk){ txt.textContent=def.locked||def.ph; txt.classList.add('is-placeholder'); if(prev){prev.hidden=true;prev.textContent='';} if(pill) pill.textContent=''; if(note){note.hidden=true;note.textContent='';} }
   else if(sel){ txt.textContent=sel.text; txt.classList.remove('is-placeholder'); if(prev){ prev.hidden=false; prev.innerHTML='<div class="sp-preview-label">Pilns teksts</div><div class="sp-preview-text"></div><button type="button" class="sp-link sp-change" data-openx="'+k+'">Mainīt izvēli</button>'; prev.querySelector('.sp-preview-text').textContent=sel.text; prev.querySelector('.sp-change').addEventListener('click', function(){ openPicker(k); }); }
-    if(pill) pill.textContent = def.auto && k!=='nv' ? 'Auto · 1 opcija' : 'Izvēlēts'; if(note){note.hidden=true;note.textContent='';}
+    if(pill) pill.textContent = k==='task' && sel.loma ? ('Izvēlēts · ' + sel.loma) : (def.auto && k!=='nv' ? 'Auto · 1 opcija' : 'Izvēlēts'); if(note){note.hidden=true;note.textContent='';}
   } else { txt.textContent=def.ph; txt.classList.add('is-placeholder'); if(prev){prev.hidden=true;prev.textContent='';} if(pill) pill.textContent = def.items.length? (def.items.length+' opcijas') : 'Atvērt'; if(note){note.hidden=true;note.textContent='';} }
 }
 function setNote(k,msg){ var n=byId('spNote'+cap(k)); if(!n) return; n.textContent=msg||''; n.hidden=!msg; }
@@ -511,6 +533,10 @@ function renderModalList(k){ console.log('renderModalList for:', k, 'items:', SP
 function renderList(k){
   var list=byId(spState.open===k?'spModalList':('spList'+cap(k))), count=byId(spState.open===k?'spModalCount':('spCount'+cap(k))); if(!list) return;
   var def=SP[k], items=def.items||[];
+  if(k==='task'){
+    var lomaSel=byId('taskLoma'); var lomaVal=lomaSel?String(lomaSel.value||'').trim().toUpperCase():'';
+    if(lomaVal) items=items.filter(function(it){return String(it.loma||'').trim().toUpperCase()===lomaVal;});
+  }
   var q=def.search||''; var filtered=items.filter(function(it){ return matchItem(it,q); });
   if(count) count.textContent = q ? ('Atrasti '+filtered.length+' no '+items.length) : (items.length+' opcijas');
   list.innerHTML='';
@@ -549,7 +575,7 @@ function updateSummary(){
   var ok=spState.sel.nv&&spState.sel.goal&&spState.sel.problem&&spState.sel.task;
   var box=byId('cascadeSummary'); if(!box) return; box.hidden=!ok;
   if(!ok) return;
-  [['sumNv','nv'],['sumGoal','goal'],['sumProblem','problem'],['sumTask','task']].forEach(function(p){ var el=byId(p[0]); if(el) el.textContent=spState.sel[p[1]].text; });
+  [['sumNv','nv'],['sumGoal','goal'],['sumProblem','problem'],['sumTask','task']].forEach(function(p){ var el=byId(p[0]); if(el) el.textContent=(p[1]==='task' && spState.sel.task && spState.sel.task.loma) ? spState.sel.task.text + ' [' + spState.sel.task.loma + ']' : spState.sel[p[1]].text; });
 }
 
 async function saveJauna(u){
