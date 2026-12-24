@@ -29,7 +29,7 @@ async function initStatistika(){
   byId('statMsg').textContent = 'Ielādē analītiku...';
   try {
     await Promise.all([
-      api('getSakums', { employee_id: u.id }).then(function(r){ if (r.ok) ST.sakums = r; }),
+      api('getSakums', { employee_id: u.id, stats: true }).then(function(r){ if (r.ok) ST.sakums = r; }),
       api('getIestatijumi').then(function(r){ ST.iestatijumi = (r.ok && r.iestatijumi) ? r.iestatijumi : {}; }),
       api('getNodarbibas', { access_token: getToken(), stats: true }).then(function(r){ ST.nodarbibas = (r.ok && r.nodarbibas) ? r.nodarbibas : []; }),
       api('getKlienti', { access_token: getToken() }).then(function(r){ ST.klienti = (r.ok && r.klienti) ? r.klienti : []; }),
