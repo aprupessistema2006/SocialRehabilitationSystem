@@ -636,19 +636,9 @@ function renderInsights(){
 }
 
 function setupDragAndFullscreen(){
-  // Make sections draggable
-  var sections = document.querySelectorAll('.draggable-section, .filter-container, .chart-card, .section-card');
-  sections.forEach(function(el, idx){
-    if (!el.hasAttribute('draggable')) el.setAttribute('draggable', 'true');
-    // Add drag handle
-    if (!el.querySelector('.drag-handle')) {
-      var handle = document.createElement('div');
-      handle.className = 'drag-handle';
-      handle.innerHTML = '<i class="fas fa-grip-vertical"></i>';
-      handle.setAttribute('title', 'Pārvietot');
-      el.appendChild(handle);
-    }
-    // Add fullscreen button
+  // Only add container fullscreen buttons, no drag handles
+  var sections = document.querySelectorAll('.filter-container, .section-card');
+  sections.forEach(function(el){
     if (!el.querySelector('.container-fullscreen-btn')) {
       var fsBtn = document.createElement('button');
       fsBtn.className = 'container-fullscreen-btn';
@@ -658,46 +648,13 @@ function setupDragAndFullscreen(){
         e.stopPropagation();
         el.classList.toggle('container-fullscreen');
         fsBtn.innerHTML = el.classList.contains('container-fullscreen') ? '<i class="fas fa-compress"></i>' : '<i class="fas fa-expand"></i>';
+        // Resize any charts inside
+        setTimeout(function(){
+          ST.charts.forEach(function(c){ try{ c.resize(); }catch(e){} });
+        }, 100);
       });
       el.appendChild(fsBtn);
     }
-  });
-
-  // Drag and drop handlers
-  var dragSrc = null;
-  sections.forEach(function(el){
-    el.addEventListener('dragstart', function(e){
-      dragSrc = el;
-      el.classList.add('dragging');
-      e.dataTransfer.effectAllowed = 'move';
-      e.dataTransfer.setData('text/plain', '');
-    });
-    el.addEventListener('dragend', function(){
-      el.classList.remove('dragging');
-      sections.forEach(function(s){ s.classList.remove('drag-over'); });
-    });
-    el.addEventListener('dragover', function(e){
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'move';
-      if (el !== dragSrc) el.classList.add('drag-over');
-    });
-    el.addEventListener('dragleave', function(){
-      el.classList.remove('drag-over');
-    });
-    el.addEventListener('drop', function(e){
-      e.preventDefault();
-      el.classList.remove('drag-over');
-      if (dragSrc && dragSrc !== el) {
-        var parent = el.parentNode;
-        var srcIndex = Array.prototype.indexOf.call(parent.children, dragSrc);
-        var targetIndex = Array.prototype.indexOf.call(parent.children, el);
-        if (srcIndex < targetIndex) {
-          parent.insertBefore(dragSrc, el.nextSibling);
-        } else {
-          parent.insertBefore(dragSrc, el);
-        }
-      }
-    });
   });
 }
 function initExport(){

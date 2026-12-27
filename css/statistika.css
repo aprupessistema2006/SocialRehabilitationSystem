@@ -416,7 +416,7 @@ html,body{background:radial-gradient(ellipse at top, #1e1b4b 0%, #0f0a1e 55%), r
   color: #fff;
 }
 
-/* Fullscreen mode for any container */
+/* Fullscreen mode for any container - no blur */
 .container-fullscreen {
   position: fixed !important;
   inset: 20px !important;
@@ -426,11 +426,19 @@ html,body{background:radial-gradient(ellipse at top, #1e1b4b 0%, #0f0a1e 55%), r
   max-width: none !important;
   margin: 0 !important;
   overflow: auto !important;
+  background: linear-gradient(180deg, rgba(27,20,52,0.98), rgba(14,10,28,0.995)) !important;
+  backdrop-filter: none !important;
   animation: fadeIn 0.2s ease both;
+  border-radius: 20px !important;
+  box-shadow: 0 40px 120px rgba(0,0,0,0.8) !important;
 }
 .container-fullscreen .section-body,
-.container-fullscreen .chart-body {
+.container-fullscreen .chart-body,
+.container-fullscreen .filter-container-body {
   height: calc(100vh - 160px) !important;
+}
+.container-fullscreen .drag-handle {
+  display: none;
 }
 
 /* Professional polish */
