@@ -637,7 +637,7 @@ function renderInsights(){
 function setupDragAndFullscreen(){
   var sections = document.querySelectorAll('.filter-container, .chart-card, .section-card');
   sections.forEach(function(el){
-    var fsBtn = el.querySelector('.container-fullscreen-btn');
+    var fsBtn = el.querySelector('.container-fullscreen-btn, .btn-fullscreen');
     if (!fsBtn) {
       fsBtn = document.createElement('button');
       fsBtn.className = 'container-fullscreen-btn';
@@ -661,7 +661,7 @@ function toggleContainerFullscreen(el, fsBtn){
   // close any existing fullscreen
   document.querySelectorAll('.container-fullscreen').forEach(function(c){
     c.classList.remove('container-fullscreen');
-    var b = c.querySelector('.container-fullscreen-btn');
+    var b = c.querySelector('.container-fullscreen-btn, .btn-fullscreen');
     if (b) b.innerHTML = '<i class="fas fa-expand"></i>';
   });
   document.querySelectorAll('.container-fullscreen-overlay').forEach(function(o){ o.remove(); });
