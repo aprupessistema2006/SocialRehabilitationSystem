@@ -302,13 +302,10 @@ function renderYearlyChart(){
   var year = ST.filters.year || String(new Date().getFullYear());
   var monthNames = ['Jan','Feb','Mar','Apr','Mai','Jūn','Jūl','Aug','Sep','Okt','Nov','Dec'];
   var counts = [0,0,0,0,0,0,0,0,0,0,0,0];
-  ST.nodarbibas.forEach(function(r){
+  // lieto vienu un to pašu filtrēšanas apgabalu kā citas diagrammas (gets + mēnesis)
+  getFiltered().forEach(function(r){
     var d = parseDate(r.datums);
     if (!d) return;
-    if (String(d.getFullYear()) !== String(year)) return;
-    // respect client/worker filters
-    if (ST.filters.client && String(r.klients || '') !== ST.filters.client) return;
-    if (ST.filters.worker && String(r.darbinieks || '') !== ST.filters.worker) return;
     counts[d.getMonth()]++;
   });
   var ctx = canvas.getContext('2d');
@@ -367,6 +364,8 @@ function renderYearlyChart(){
     }
   });
   ST.charts.push(chart);
+  canvas.parentElement.style.cursor = 'zoom-in';
+  canvas.parentElement.onclick = function(){ openModal(chart, 'Gada pārskats — ' + year + ' (' + total + ' nodarbības)'); };
 }
 
 function renderCharts(){
