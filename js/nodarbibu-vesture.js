@@ -84,7 +84,7 @@ async function loadKlienti(){
   }catch(e){ _klienti=[]; throw e; }
 }
 async function loadNodarbibas(){
-  var res=await api('getNodarbibas');
+  var res=await api('getNodarbibas', { stats: true });
   if(res && res.ok){ _hist=res.nodarbibas||[]; window._hist=_hist; }
   else { _hist=[]; window._hist=_hist; throw (res || {reason:'nezināma kļūda'}); }
 }
