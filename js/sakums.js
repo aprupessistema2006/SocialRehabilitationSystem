@@ -7,7 +7,7 @@ function loadSakums() {
   if (!token) { window.location.href = '../index.html'; return; }
   if (typeof WEBAPP_URL === 'undefined') { if (msg) msg.textContent = 'Nav konfigurēts WEBAPP_URL.'; return; }
   Promise.all([
-    fetch(WEBAPP_URL, { method:'POST', body:new URLSearchParams({ data: JSON.stringify({ action:'getSakums', access_token:token }) }) }).then(function(r){return r.json();}),
+    fetch(WEBAPP_URL, { method:'POST', body:new URLSearchParams({ data: JSON.stringify({ action:'getSakums', stats: true, access_token:token }) }) }).then(function(r){return r.json();}),
     fetch(WEBAPP_URL, { method:'POST', body:new URLSearchParams({ data: JSON.stringify({ action:'getNodarbibas', access_token:token }) }) }).then(function(r){return r.json();}).catch(function(){return {ok:false};})
   ]).then(function(arr){
     var res=arr[0]||{}, nRes=arr[1]||{};
