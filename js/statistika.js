@@ -660,29 +660,17 @@ function toggleContainerFullscreen(el, fsBtn){
     var b = c.querySelector('.container-fullscreen-btn');
     if (b) b.innerHTML = '<i class="fas fa-expand"></i>';
   });
-  // remove existing overlays
   document.querySelectorAll('.container-fullscreen-overlay').forEach(function(o){ o.remove(); });
-  // remove existing close buttons
   document.querySelectorAll('.container-close-btn').forEach(function(b){ b.remove(); });
 
   if (!isFs) {
-    // create overlay
-    var overlay = document.createElement('div');
-    overlay.className = 'container-fullscreen-overlay';
-    overlay.addEventListener('click', function(e){
-      if (e.target === overlay) toggleContainerFullscreen(el, fsBtn);
-    });
-    document.body.appendChild(overlay);
-    overlay.appendChild(el);
-
     el.classList.add('container-fullscreen');
     fsBtn.innerHTML = '<i class="fas fa-compress"></i>';
 
-    // close button on overlay
     var closeBtn = document.createElement('button');
     closeBtn.className = 'container-close-btn';
     closeBtn.innerHTML = '<i class="fas fa-times"></i>';
-    closeBtn.style.cssText = 'position:fixed;top:32px;right:32px;width:40px;height:40px;border-radius:12px;border:2px solid rgba(239,68,68,0.5);background:rgba(239,68,68,0.3);color:#fca5a5;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;z-index:10001;transition:all 0.2s;backdrop-filter:blur(10px);';
+    closeBtn.style.cssText = 'position:fixed;top:24px;right:24px;width:40px;height:40px;border-radius:12px;border:2px solid rgba(239,68,68,0.5);background:rgba(239,68,68,0.3);color:#fca5a5;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;z-index:10001;transition:all 0.2s;backdrop-filter:blur(10px);';
     closeBtn.addEventListener('click', function(e){
       e.stopPropagation();
       toggleContainerFullscreen(el, fsBtn);
@@ -691,7 +679,6 @@ function toggleContainerFullscreen(el, fsBtn){
     closeBtn.addEventListener('mouseleave', function(){ closeBtn.style.background = 'rgba(239,68,68,0.3)'; closeBtn.style.color = '#fca5a5'; closeBtn.style.transform = 'scale(1)'; });
     document.body.appendChild(closeBtn);
 
-    // ESC handler
     var escHandler = function(e){
       if (e.key === 'Escape') {
         toggleContainerFullscreen(el, fsBtn);
@@ -700,15 +687,10 @@ function toggleContainerFullscreen(el, fsBtn){
     };
     document.addEventListener('keydown', escHandler);
   } else {
-    // restore to original parent (main body)
-    var overlay = document.querySelector('.container-fullscreen-overlay');
-    if (overlay) {
-      var mainBody = document.querySelector('.main-body') || document.body;
-      mainBody.appendChild(el);
-      overlay.remove();
-    }
     el.classList.remove('container-fullscreen');
     fsBtn.innerHTML = '<i class="fas fa-expand"></i>';
+    var closeBtn = document.querySelector('.container-close-btn');
+    if (closeBtn) closeBtn.remove();
   }
   setTimeout(function(){
     ST.charts.forEach(function(c){ try{ c.resize(); }catch(e){} });
