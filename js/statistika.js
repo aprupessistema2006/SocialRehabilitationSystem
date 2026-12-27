@@ -9,6 +9,7 @@ var ST = {
   colors: ['#a855f7','#ec4899','#818cf8','#f472b6','#c4b5fd','#fbcfe8','#22c55e','#f43f5e','#6366f1','#3b82f6'],
   fsTarget: null,
   filters: { dateFrom: '', dateTo: '', client: '', worker: '', year: '', month: '' },
+  chartObservers: [],
   modalChart: null,
   ratingLabels: ['1 – ļoti slikti', '2 – slikti', '3 – vidēji', '4 – labi', '5 – izcili']
 };
@@ -384,6 +385,8 @@ function groupBy(arr, keyFn){
 function destroyCharts(){
   ST.charts.forEach(function(c){ try{ c.destroy(); }catch(e){} });
   ST.charts = [];
+  (ST.chartObservers || []).forEach(function(ro){ try{ ro.disconnect(); }catch(e){} });
+  ST.chartObservers = [];
 }
 
 function renderYearlyChart(){
@@ -678,6 +681,16 @@ function createChart(canvasId, type, title, labels, values, isRound){
   canvas.parentElement.style.cursor = 'zoom-in';
   canvas.parentElement.onclick = function(){ openModal(chart, title); };
   ST.charts.push(chart);
+
+  // ResizeObserver - grafiks pārcalcējas, ja konteinera izmērs mainās
+  if (typeof ResizeObserver !== 'undefined') {
+    var ro = new ResizeObserver(function(){
+      try{ chart.resize(); }catch(e){}
+    });
+    ro.observe(canvas.parentElement);
+    ST.chartObservers = ST.chartObservers || [];
+    ST.chartObservers.push(ro);
+  }
 }
 
 function openModal(chartInstance, title){
