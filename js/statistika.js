@@ -636,18 +636,23 @@ function renderInsights(){
 }
 
 function setupDragAndFullscreen(){
-  var sections = document.querySelectorAll('.filter-container, .section-card');
+  var sections = document.querySelectorAll('.filter-container, .chart-card, .section-card');
   sections.forEach(function(el){
-    if (!el.querySelector('.container-fullscreen-btn')) {
-      var fsBtn = document.createElement('button');
+    var fsBtn = el.querySelector('.container-fullscreen-btn');
+    if (!fsBtn) {
+      fsBtn = document.createElement('button');
       fsBtn.className = 'container-fullscreen-btn';
       fsBtn.innerHTML = '<i class="fas fa-expand"></i>';
       fsBtn.setAttribute('title', 'Pilnekrāns');
+      el.appendChild(fsBtn);
+    }
+    // attach handler (avoid duplicate)
+    if (!fsBtn._handlerAttached) {
+      fsBtn._handlerAttached = true;
       fsBtn.addEventListener('click', function(e){
         e.stopPropagation();
         toggleContainerFullscreen(el, fsBtn);
       });
-      el.appendChild(fsBtn);
     }
   });
 }
