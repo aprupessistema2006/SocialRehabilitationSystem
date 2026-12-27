@@ -55,33 +55,68 @@ html,body{background:radial-gradient(ellipse at top, #1e1b4b 0%, #0f0a1e 55%), r
 @keyframes glowPulse{
   0%,100%{box-shadow:0 0 0 rgba(34,197,94,0);}50%{box-shadow:0 0 14px rgba(34,197,94,0.35);}}
 
-/* Header */
-.main-header{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:var(--glass);border-bottom:1px solid var(--card-border);backdrop-filter:blur(20px);position:sticky;top:0;z-index:50;animation:fadeIn 0.5s ease both;}
-.main-header-title{margin:0;font-size:19px;font-weight:800;color:#fff;letter-spacing:-.3px;}
-.live-badge{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;color:#22c55e;background:rgba(34,197,94,0.14);border:1px solid rgba(34,197,94,0.3);border-radius:22px;padding:4px 12px;backdrop-filter:blur(10px);animation:glowPulse 2.5s ease-in-out infinite;}
-
-/* ===== Fiksēta augšējā vadības zona (konstanti redzama) ===== */
+/* ===== Vienots fiksēts vadības kontēners (abām rindām) ===== */
 .dashboard-header{
   position: fixed;
-  top: var(--nav-h, 56px);
+  top: 0;
   left: 0;
   right: 0;
-  z-index: 40;
+  z-index: 1000;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, rgba(18, 11, 36, 0.97), rgba(10, 5, 20, 0.99));
+  background: #120b24;
   border-bottom: 1px solid var(--card-border);
   backdrop-filter: blur(32px) saturate(200%);
   -webkit-backdrop-filter: blur(32px) saturate(200%);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
   transition: var(--transition);
   animation: fadeIn 0.45s ease both;
   overflow: visible;
 }
 
-/* Satura konteinera augšējā atstarpe, lai fiksētā galvene neaizseg pirmo KPI rindu */
+/* Satura konteineram automātiskā augšējā atstarpe (ResizeObserver iestata reālu augstumu) */
 .main-body{
   padding-top: calc(var(--nav-h, 56px) + var(--stats-header-h, 110px));
+}
+
+/* Pirma rinda: "Statistika" + "Reāllaikā" */
+.dashboard-header-row--main{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 28px;
+  gap: 14px;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.10);
+}
+
+.dashboard-title-main{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 150px;
+}
+
+.dashboard-title-main-text{
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.3px;
+}
+
+.live-badge-main{
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #22c55e;
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  border-radius: 22px;
+  padding: 4px 12px;
+  backdrop-filter: blur(10px);
+  animation: glowPulse 2.5s ease-in-out infinite;
 }
 
 /* Nav horizontālā scroll mobilajā */
