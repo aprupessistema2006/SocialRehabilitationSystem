@@ -635,7 +635,7 @@ function renderInsights(){
 }
 
 function setupDragAndFullscreen(){
-  var sections = document.querySelectorAll('.filter-container, .chart-card, .section-card');
+  var sections = document.querySelectorAll('.chart-card');
   sections.forEach(function(el){
     var fsBtn = el.querySelector('.container-fullscreen-btn, .btn-fullscreen');
     if (!fsBtn) {
@@ -645,12 +645,16 @@ function setupDragAndFullscreen(){
       fsBtn.setAttribute('title', 'Pilnekrāns');
       el.appendChild(fsBtn);
     }
-    // attach handler (avoid duplicate)
+    // attach handler (avoid duplicate) – [] atver pilnekrāna modāli, identiski visām diagrammām
     if (!fsBtn._handlerAttached) {
       fsBtn._handlerAttached = true;
       fsBtn.addEventListener('click', function(e){
         e.stopPropagation();
-        toggleContainerFullscreen(el, fsBtn);
+        var canvasId = fsBtn.getAttribute('data-fs') || (el.id === 'yearlySection' ? 'chartYearly' : null);
+        var chart = canvasId ? ST.charts.find(function(c){ return c.canvas && c.canvas.id === canvasId; }) : null;
+        var titleEl = el.querySelector('.chart-title');
+        var title = titleEl ? titleEl.textContent : 'Diagramma';
+        if (chart) openModal(chart, title);
       });
     }
   });
