@@ -191,7 +191,18 @@ function renderKPI(u){
   animateValue('statClients', getElText('statClients'), activeClients);
   animateValue('statMine', getElText('statMine'), mine);
   setText('statClientActivity', clientActivityPct + '% (' + activeWithActivity + '/' + activeClients + ')');
-  setText('statAvgRating', avgRating === '-' ? '-' : avgRating + '/5 (' + ratingLabel(avgRating) + ')');
+  animateValue('statAvgRating', getElText('statAvgRating'), avgRating === '-' ? 0 : parseFloat(avgRating));
+  var ratingEl = byId('statAvgRating');
+  if (ratingEl) {
+    ratingEl.textContent = avgRating === '-' ? '-' : avgRating + '/5';
+    ratingEl.className = 'kpi-value';
+    if (avgRating !== '-') {
+      var v = parseFloat(avgRating);
+      if (v >= 4) ratingEl.classList.add('stat-rating-good');
+      else if (v >= 2.5) ratingEl.classList.add('stat-rating-medium');
+      else ratingEl.classList.add('stat-rating-bad');
+    }
+  }
 
   setDelta('statTotalDelta', total, s.kopskaits);
   setDelta('statTodayDelta', today, s.sodien);
@@ -653,6 +664,55 @@ function initExport(){
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
   });
+
+  // Copy for presentation button
+  var btnCopy = byId('btnCopyPresentation');
+  if (btnCopy) {
+    btnCopy.addEventListener('click', function(){
+      var nb = getFiltered();
+      var u = requireUser();
+      var s = ST.sakums || {};
+      var total = nb.length;
+      var today = countToday(nb);
+      var allActive = ST.klienti.filter(function(k){ return String(k.statuss || '').toLowerCase().indexOf('akt') === 0; });
+      var activeClients = allActive.length;
+      var clientsInRecords = new Set();
+      nb.forEach(function(r){ if(r.klients && r.klients !== 'Nezināms') clientsInRecords.add(r.klients); });
+      var activeWithActivity = 0;
+      allActive.forEach(function(k){ var name = k.vards || k.id || ''; if(clientsInRecords.has(name)) activeWithActivity++; });
+      var clientActivityPct = activeClients > 0 ? Math.round((activeWithActivity / activeClients) * 100) : 0;
+      var ratings = nb.map(function(r){ return parseFloat(String(r.vertejums||'').replace(',','.')); }).filter(function(v){ return !isNaN(v) && v > 0; });
+      var avgRating = ratings.length > 0 ? Math.min(5, Math.max(1, (ratings.reduce(function(a,b){ return a + b; }, 0) / ratings.length))).toFixed(1) : '-';
+      var period = ST.filters.year + (ST.filters.month ? '-' + ST.filters.month : '');
+      var text = '=== STATISTIKAS PĀRSKATS ===\n';
+      text += 'Periods: ' + period + '\n';
+      text += 'Kopējais nodarbību skaits: ' + total + '\n';
+      text += 'Šodienas nodarbības: ' + today + '\n';
+      text += 'Aktīvie klienti: ' + activeClients + '\n';
+      text += 'Klientu aktivitāte: ' + clientActivityPct + '% (' + activeWithActivity + '/' + activeClients + ')\n';
+      text += 'Vidējais vērtējums: ' + avgRating + '/5\n';
+      text += 'Mani ieraksti: ' + nb.filter(function(r){ return String(r.employee_id || r.darbinieks_id || '') === String(u.id || ''); }).length + '\n';
+      text += '\n--- Darbinieku darba apjoms ---\n';
+      var byWorker = {};
+      nb.forEach(function(r){ var w = r.darbinieks || 'Nezināms'; byWorker[w] = (byWorker[w] || 0) + 1; });
+      Object.keys(byWorker).sort(function(a,b){ return byWorker[b]-byWorker[a]; }).forEach(function(w){
+        text += w + ': ' + byWorker[w] + ' (' + Math.round(byWorker[w]*100/total) + '%)\n';
+      });
+      text += '\n--- Nodarbību veidu sadalījums ---\n';
+      var byType = {};
+      nb.forEach(function(r){ var t = r.nodarbiba_nosaukums || 'Nezināms'; byType[t] = (byType[t] || 0) + 1; });
+      Object.keys(byType).sort(function(a,b){ return byType[b]-byType[a]; }).forEach(function(t){
+        text += t + ': ' + byType[t] + ' (' + Math.round(byType[t]*100/total) + '%)\n';
+      });
+      text += '\nĢenerēts: ' + new Date().toLocaleString('lv-LV');
+      navigator.clipboard.writeText(text).then(function(){
+        btnCopy.innerHTML = '<i class="fas fa-check"></i> Nokopēts!';
+        setTimeout(function(){ btnCopy.innerHTML = '<i class="fas fa-copy"></i> Kopēt prezentācijai'; }, 2000);
+      }).catch(function(){
+        alert(text);
+      });
+    });
+  }
 }
 
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
