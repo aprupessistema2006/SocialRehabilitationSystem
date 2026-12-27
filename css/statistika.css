@@ -413,7 +413,7 @@ html, body{
 }
 
 @media(max-width: 640px){
-  .dashboard-header{ top: var(--ds-top, 50px); }
+  .dashboard-header{ top: 0 !important; }
   .dashboard-header-row{ padding: 8px 16px; gap: 10px; }
   .dashboard-header-row--title{
     padding: 8px 16px 9px 16px;
@@ -756,4 +756,14 @@ html, body{
   @keyframes fadeUp, fadeIn, glowPulse, wowPulse, shimmer, pageFade{from{opacity:1;}to{opacity:1;}}
   .kpi-card:hover{transform:none;box-shadow:none;}
   .chart-card:hover{transform:none;box-shadow:none;}
+}
+
+/* ===== Stārgie fiksētā kontēnera iestatījumi (nekad netiek pārraksti) ===== */
+#dashboardHeader.dashboard-header{
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 1000 !important;
+  background: #120b24 !important;
 }
