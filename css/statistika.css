@@ -342,24 +342,19 @@ html,body{background:radial-gradient(ellipse at top, #1e1b4b 0%, #0f0a1e 55%), r
 }
 
 /* Draggable sections */
-.draggable-section {
   cursor: grab;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   position: relative;
 }
-.draggable-section:active {
   cursor: grabbing;
 }
-.draggable-section.dragging {
   opacity: 0.5;
   transform: scale(0.98);
   box-shadow: 0 20px 60px rgba(168,85,247,0.3);
 }
-.draggable-section.drag-over {
   border-color: var(--primary);
   box-shadow: 0 0 20px rgba(168,85,247,0.4);
 }
-.drag-handle {
   position: absolute;
   top: 8px;
   right: 8px;
@@ -378,14 +373,11 @@ html,body{background:radial-gradient(ellipse at top, #1e1b4b 0%, #0f0a1e 55%), r
   transition: var(--transition);
   opacity: 0;
 }
-.draggable-section:hover .drag-handle {
   opacity: 1;
 }
-.drag-handle:hover {
   background: rgba(168,85,247,0.35);
   color: #fff;
 }
-.drag-handle:active {
   cursor: grabbing;
 }
 
@@ -417,7 +409,6 @@ html,body{background:radial-gradient(ellipse at top, #1e1b4b 0%, #0f0a1e 55%), r
   transform: scale(1.06);
   border-color: var(--primary);
 }
-.draggable-section:hover .container-fullscreen-btn,
 .filter-container:hover .container-fullscreen-btn {
   opacity: 1;
 }
@@ -452,7 +443,6 @@ html,body{background:radial-gradient(ellipse at top, #1e1b4b 0%, #0f0a1e 55%), r
   height: 400px !important;
   max-height: 400px !important;
 }
-.container-fullscreen .drag-handle {
   display: none;
 }
 
