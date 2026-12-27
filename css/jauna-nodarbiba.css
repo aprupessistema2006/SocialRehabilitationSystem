@@ -63,15 +63,10 @@ body.sp-modal-open{overflow:hidden;}
   pointer-events:auto;
 }
 .sp-modal-dialog{
-  position:relative;
+  position:fixed;
   pointer-events:auto;
-  width:min(980px,calc(100% - 48px));
-  max-height:min(90vh,920px);
-  min-width:clamp(480px,90vw,520px);
-  min-height:clamp(360px,70vh,420px);
-  display:flex;
-  flex-direction:column;
-  margin:auto;
+  margin:0;
+  transform:none;
   border-radius:22px;
   border:1px solid rgba(168,85,247,.38);
   background:linear-gradient(180deg,rgba(27,20,52,.99),rgba(14,10,28,.995));
