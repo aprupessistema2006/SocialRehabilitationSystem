@@ -248,6 +248,18 @@ function getFiltered(){
   return (ST.nodarbibas || []).filter(isRecordIncluded);
 }
 
+function fmtNum(n){
+  var v = parseFloat(n);
+  if (isNaN(v)) return '-';
+  return v.toLocaleString('lv-LV');
+}
+
+function fmtPct(n, dec){
+  var v = parseFloat(n);
+  if (isNaN(v)) return '-';
+  return v.toLocaleString('lv-LV', { minimumFractionDigits: dec == null ? 0 : dec, maximumFractionDigits: dec == null ? 0 : dec }) + '%';
+}
+
 function renderKPI(u){
   var nb = getFiltered();
   var s = ST.sakums || {};
@@ -270,11 +282,11 @@ function renderKPI(u){
   animateValue('statToday', getElText('statToday'), today);
   animateValue('statClients', getElText('statClients'), activeClients);
   animateValue('statMine', getElText('statMine'), mine);
-  setText('statClientActivity', clientActivityPct + '% (' + activeWithActivity + '/' + activeClients + ')');
+  setText('statClientActivity', fmtPct(clientActivityPct) + ' (' + fmtNum(activeWithActivity) + '/' + fmtNum(activeClients) + ')');
   animateValue('statAvgRating', getElText('statAvgRating'), avgRating === '-' ? 0 : parseFloat(avgRating));
   var ratingEl = byId('statAvgRating');
   if (ratingEl) {
-    ratingEl.textContent = avgRating === '-' ? '-' : avgRating + '/5';
+    ratingEl.textContent = avgRating === '-' ? '-' : avgRating.replace('.', ',') + '/5';
     ratingEl.className = 'kpi-value';
     if (avgRating !== '-') {
       var v = parseFloat(avgRating);
@@ -307,8 +319,12 @@ function animateValue(id, start, end, duration){
   function step(timestamp){
     if (!startTime) startTime = timestamp;
     var progress = Math.min((timestamp - startTime) / duration, 1);
-    var current = Math.floor(progress * (end - start) + start);
-    el.textContent = current;
+    var current = progress * (end - start) + start;
+    if (Math.abs(end - Math.round(end)) < 1e-6) {
+      el.textContent = fmtNum(Math.round(current));
+    } else {
+      el.textContent = fmtNum(Math.round(current * 10) / 10);
+    }
     if (progress < 1) { window.requestAnimationFrame(step); }
   }
   window.requestAnimationFrame(step);
@@ -328,7 +344,7 @@ function setDelta(id, current, baseline){
   var sign = '';
   if (diff > 0) { cls = 'kpi-delta kpi-delta-up'; sign = '+'; }
   else if (diff < 0) { cls = 'kpi-delta kpi-delta-down'; sign = ''; }
-  el.textContent = sign + pct + '%';
+  el.textContent = sign + fmtPct(pct);
   el.className = cls;
 }
 
@@ -549,7 +565,14 @@ function createChart(canvasId, type, title, labels, values, isRound){
       responsive: true,
       maintainAspectRatio: false,
       indexAxis: (type === 'bar') ? 'y' : undefined,
-      layout: { padding: { top: 8, right: 8, bottom: 8, left: 8 } },
+      layout: {
+        padding: {
+          top: 26,
+          right: type === 'bar' ? 115 : (isRound ? 40 : 40),
+          bottom: isRound ? 80 : (type === 'bar' ? 30 : 40),
+          left: type === 'bar' ? 100 : (isRound ? 40 : 60)
+        }
+      },
       plugins: {
         legend: isRound ? {
           display: true,
@@ -559,21 +582,27 @@ function createChart(canvasId, type, title, labels, values, isRound){
             color: '#cbd5e1',
             usePointStyle: true,
             pointStyle: 'circle',
-            boxWidth: 8,
-            boxHeight: 8,
-            padding: 12,
-            font: { size: 11, weight: '600' }
+            boxWidth: 10,
+            boxHeight: 10,
+            padding: 16,
+            font: { size: 12, weight: '600' }
           }
         } : { display: false },
-        title: { display: false },
+        title: {
+          display: true,
+          text: title,
+          font: { size: 15, weight: '800' },
+          color: '#f8fafc',
+          padding: { top: 4, bottom: 16 }
+        },
         datalabels: {
           color: '#fff',
-          font: { weight: '700', size: 10 },
+          font: { weight: '800', size: 11 },
           formatter: function(value, ctx){
             var sum = ctx.chart.data.datasets[0].data.reduce(function(a,b){ return a + b; }, 0);
             if (!sum || value <= 0) return '';
             var pct = (value * 100 / sum);
-            return pct >= 5 ? pct.toFixed(0) + '%' : '';
+            return pct >= 5 ? fmtPct(Math.round(pct), 0) : '';
           },
           display: function(ctx){
             if (!isRound) return ctx.dataset.data[ctx.dataIndex] > 0;
@@ -583,9 +612,10 @@ function createChart(canvasId, type, title, labels, values, isRound){
           },
           anchor: isRound ? 'center' : 'end',
           align: isRound ? 'center' : 'right',
-          offset: isRound ? 0 : 4,
+          offset: isRound ? 0 : 6,
           clamp: true,
-          clip: false
+          clip: false,
+          padding: 4
         },
         tooltip: {
           enabled: true,
@@ -602,14 +632,23 @@ function createChart(canvasId, type, title, labels, values, isRound){
               var label = ctx.label || '';
               var val = (type === 'bar') ? ctx.parsed.x : (type === 'line' ? ctx.parsed.y : ctx.parsed);
               var pct = total > 0 ? ((val / total) * 100).toFixed(1) : '0.0';
-              return label + ': ' + val + ' (' + pct + '%)';
+              return label + ': ' + fmtNum(val) + ' (' + pct.replace('.', ',') + '%)';
             }
           }
         }
       },
       scales: isRound ? undefined : {
-        x: { beginAtZero: true, grid: { color: 'rgba(168,85,247,0.10)', drawBorder: false }, ticks: { color: '#94a3b8', font: { size: 10 }, maxTicksLimit: 8 } },
-        y: { grid: { display: false }, ticks: { color: '#cbd5e1', font: { size: 11 }, autoSkip: true, maxTicksLimit: 8 } }
+        x: {
+          beginAtZero: true,
+          title: { display: true, text: type === 'line' ? 'Datums' : 'Skaits', color: '#cbd5e1', font: { size: 11, weight: '700' } },
+          grid: { color: 'rgba(168,85,247,0.10)', drawBorder: false },
+          ticks: { color: '#94a3b8', font: { size: 10 }, maxTicksLimit: 8, autoSkip: true, padding: 6 }
+        },
+        y: {
+          title: { display: true, text: type === 'line' ? 'Skaits' : 'Kategorija', color: '#cbd5e1', font: { size: 11, weight: '700' } },
+          grid: { display: false },
+          ticks: { color: '#cbd5e1', font: { size: 11 }, autoSkip: true, maxTicksLimit: 8, padding: 6 }
+        }
       },
       animation: { duration: 1000, easing: 'easeOutQuart' }
     }
@@ -640,14 +679,29 @@ function openModal(chartInstance, title){
         responsive: true,
         maintainAspectRatio: false,
         indexAxis: chartInstance.config.options.indexAxis,
-        layout: { padding: 20 },
+        layout: { padding: 32 },
         plugins: {
-          legend: chartInstance.config.options.plugins.legend,
-          title: { display: true, text: title, font: { size: 20, weight: 'bold' }, color: '#f8fafc', padding: 16 },
-          datalabels: chartInstance.config.options.plugins.datalabels,
+          legend: chartInstance.config.options.plugins.legend ? Object.assign({}, chartInstance.config.options.plugins.legend, {
+            labels: Object.assign({}, chartInstance.config.options.plugins.legend && chartInstance.config.options.plugins.legend.labels ? chartInstance.config.options.plugins.legend.labels : {}, { font: { size: 14, weight: '700' }, padding: 20 })
+          }) : chartInstance.config.options.plugins.legend,
+          title: { display: true, text: title, font: { size: 26, weight: '900' }, color: '#f8fafc', padding: 20 },
+          datalabels: Object.assign({}, chartInstance.config.options.plugins.datalabels, {
+            font: { weight: '900', size: 14 },
+            offset: 10,
+            padding: 8
+          }),
           tooltip: chartInstance.config.options.plugins.tooltip
         },
-        scales: chartInstance.config.options.scales,
+        scales: chartInstance.config.options.scales ? Object.assign({}, chartInstance.config.options.scales, {
+          x: Object.assign({}, chartInstance.config.options.scales.x, {
+            title: { display: true, text: chartInstance.config.options.scales.x.title ? chartInstance.config.options.scales.x.title.text : '', color: '#f8fafc', font: { size: 14, weight: '800' } },
+            ticks: { color: '#cbd5e1', font: { size: 13 }, maxTicksLimit: 10, autoSkip: true, padding: 10 }
+          }),
+          y: Object.assign({}, chartInstance.config.options.scales.y, {
+            title: { display: true, text: chartInstance.config.options.scales.y.title ? chartInstance.config.options.scales.y.title.text : '', color: '#f8fafc', font: { size: 14, weight: '800' } },
+            ticks: { color: '#cbd5e1', font: { size: 13 }, maxTicksLimit: 10, autoSkip: true, padding: 10 }
+          })
+        }) : chartInstance.config.options.scales,
         animation: { duration: 800, easing: 'easeOutQuart' }
       }
     });
@@ -679,14 +733,14 @@ function renderInsights(){
   var topClient = Object.entries(byClient).sort(function(a,b){ return b[1] - a[1]; })[0];
   if (topClient) {
     var pct = Math.round((topClient[1] / total) * 100);
-    insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Aktīvākais klients:</strong> <strong>' + esc(topClient[0]) + '</strong> veido <strong>' + pct + '%</strong> no visiem ierakstiem (' + topClient[1] + ' nodarbības).</div></div>');
+    insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Aktīvākais klients:</strong> <strong>' + esc(topClient[0]) + '</strong> veido <strong>' + fmtPct(pct) + '</strong> no visiem ierakstiem (' + fmtNum(topClient[1]) + ' nodarbības).</div></div>');
   }
 
   var byWorker = groupBy(nb, function(r){ return r.darbinieks || 'Nezināms'; });
   var topWorker = Object.entries(byWorker).sort(function(a,b){ return b[1] - a[1]; })[0];
   if (topWorker) {
     var pct = Math.round((topWorker[1] / total) * 100);
-    insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Visaktivākais darbinieks:</strong> <strong>' + esc(topWorker[0]) + '</strong> ir reģistrējis <strong>' + pct + '%</strong> no visiem ierakstiem (' + topWorker[1] + ').</div></div>');
+    insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Visaktivākais darbinieks:</strong> <strong>' + esc(topWorker[0]) + '</strong> ir reģistrējis <strong>' + fmtPct(pct) + '</strong> no visiem ierakstiem (' + fmtNum(topWorker[1]) + ').</div></div>');
   }
 
   var allActive = ST.klienti.filter(function(k){ return String(k.statuss || '').toLowerCase().indexOf('akt') === 0; });
@@ -697,18 +751,18 @@ function renderInsights(){
   allActive.forEach(function(k){ var name = k.vards || k.id || ''; if(withActivity.has(name)) activeWithActivity++; });
   var activeWithoutActivity = allActive.length - activeWithActivity;
   var clientActivityPct = allActive.length > 0 ? Math.round((activeWithActivity / allActive.length) * 100) : 0;
-  insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Klientu aktivitāte:</strong> <strong>' + clientActivityPct + '%</strong> no aktīviem klientiem (' + activeWithActivity + ' no ' + allActive.length + ') ir ierakstīti vismaz viens ieraksts filtrētajā periodā. Bez aktivitātes: ' + activeWithoutActivity + ' klients(-i).</div></div>');
+  insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Klientu aktivitāte:</strong> <strong>' + fmtPct(clientActivityPct) + '</strong> no aktīviem klientiem (' + fmtNum(activeWithActivity) + ' no ' + fmtNum(allActive.length) + ') ir ierakstīti vismaz viens ieraksts filtrētajā periodā. Bez aktivitātes: ' + fmtNum(activeWithoutActivity) + ' klients(-i).</div></div>');
 
   var ratings = nb.map(function(r){ return parseFloat(String(r.vertejums||'').replace(',','.')); }).filter(function(v){ return !isNaN(v) && v > 0; });
   if (ratings.length > 0) {
     var avg = Math.min(5, Math.max(1, ratings.reduce(function(a,b){ return a + b; }, 0) / ratings.length));
     var ratingText = avg >= 4.5 ? 'Izcili' : avg >= 3.5 ? 'Labi' : avg >= 2.5 ? 'Vidēji' : 'Vajag uzlabojumu';
     var pctOfMax = Math.round((avg / 5) * 100);
-    insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Vidējais vērtējums:</strong> <strong>' + avg.toFixed(1) + '/5</strong> (' + ratings.length + ' ieraksti, ' + pctOfMax + '% no maksimālām 5). ' + ratingText + ' — ' + ratingLabel(avg) + '.</div></div>');
+    insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Vidējais vērtējums:</strong> <strong>' + avg.toFixed(1).replace('.', ',') + '/5</strong> (' + fmtNum(ratings.length) + ' ieraksti, ' + fmtPct(pctOfMax) + ' no maksimālām 5). ' + ratingText + ' — ' + ratingLabel(avg) + '.</div></div>');
   }
 
   var today = countToday(nb);
-  insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Šodienas aktivitāte:</strong> <strong>' + today + '</strong> nodarbība(-es) reģistrētas šodien.</div></div>');
+  insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Šodienas aktivitāte:</strong> <strong>' + fmtNum(today) + '</strong> nodarbība(-es) reģistrētas šodien.</div></div>');
 
   container.innerHTML = insights.join('');
 }
@@ -840,23 +894,23 @@ function initExport(){
       var period = ST.filters.year + (ST.filters.month ? '-' + ST.filters.month : '');
       var text = '=== STATISTIKAS PĀRSKATS ===\n';
       text += 'Periods: ' + period + '\n';
-      text += 'Kopējais nodarbību skaits: ' + total + '\n';
-      text += 'Šodienas nodarbības: ' + today + '\n';
-      text += 'Aktīvie klienti: ' + activeClients + '\n';
-      text += 'Klientu aktivitāte: ' + clientActivityPct + '% (' + activeWithActivity + '/' + activeClients + ')\n';
-      text += 'Vidējais vērtējums: ' + avgRating + '/5\n';
-      text += 'Mani ieraksti: ' + nb.filter(function(r){ return String(r.employee_id || r.darbinieks_id || '') === String(u.id || ''); }).length + '\n';
+      text += 'Kopējais nodarbību skaits: ' + fmtNum(total) + '\n';
+      text += 'Šodienas nodarbības: ' + fmtNum(today) + '\n';
+      text += 'Aktīvie klienti: ' + fmtNum(activeClients) + '\n';
+      text += 'Klientu aktivitāte: ' + fmtPct(clientActivityPct) + ' (' + fmtNum(activeWithActivity) + '/' + fmtNum(activeClients) + ')\n';
+      text += 'Vidējais vērtējums: ' + avgRating.replace('.', ',') + '/5\n';
+      text += 'Mani ieraksti: ' + fmtNum(nb.filter(function(r){ return String(r.employee_id || r.darbinieks_id || '') === String(u.id || ''); }).length) + '\n';
       text += '\n--- Darbinieku darba apjoms ---\n';
       var byWorker = {};
       nb.forEach(function(r){ var w = r.darbinieks || 'Nezināms'; byWorker[w] = (byWorker[w] || 0) + 1; });
       Object.keys(byWorker).sort(function(a,b){ return byWorker[b]-byWorker[a]; }).forEach(function(w){
-        text += w + ': ' + byWorker[w] + ' (' + Math.round(byWorker[w]*100/total) + '%)\n';
+        text += w + ': ' + fmtNum(byWorker[w]) + ' (' + fmtPct(Math.round(byWorker[w]*100/total), 0) + ')\n';
       });
       text += '\n--- Nodarbību veidu sadalījums ---\n';
       var byType = {};
       nb.forEach(function(r){ var t = r.nodarbiba_nosaukums || 'Nezināms'; byType[t] = (byType[t] || 0) + 1; });
       Object.keys(byType).sort(function(a,b){ return byType[b]-byType[a]; }).forEach(function(t){
-        text += t + ': ' + byType[t] + ' (' + Math.round(byType[t]*100/total) + '%)\n';
+        text += t + ': ' + fmtNum(byType[t]) + ' (' + fmtPct(Math.round(byType[t]*100/total), 0) + ')\n';
       });
       text += '\nĢenerēts: ' + new Date().toLocaleString('lv-LV');
       navigator.clipboard.writeText(text).then(function(){

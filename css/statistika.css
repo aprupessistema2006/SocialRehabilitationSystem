@@ -16,6 +16,35 @@
   --transition:all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+/* ===== Tipogrāfijas sistēma - Enterprise SaaS standarts ===== */
+.ds-text{font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text);}
+
+/* Galvenie virsraksti */
+.ds-h1,.dashboard-title-text,.main-header-title{font-size:20px;font-weight:800;line-height:1.25;letter-spacing:-0.4px;color:#fff;}
+.ds-h2,.chart-title,.insights-title{font-size:16px;font-weight:800;line-height:1.3;letter-spacing:-0.2px;color:#fff;}
+.ds-h3{font-size:14px;font-weight:700;line-height:1.35;letter-spacing:0;color:#fff;}
+
+/* Teksta līmeņi */
+.ds-body{font-size:13.5px;font-weight:500;line-height:1.6;color:#e2e8f0;}
+.ds-label,.dashboard-filter-label,.kpi-label,.chart-sub{font-size:10px;font-weight:800;line-height:1.2;letter-spacing:0.8px;color:var(--muted);text-transform:uppercase;}
+.ds-caption{font-size:11px;font-weight:600;line-height:1.4;color:var(--muted);}
+.ds-small{font-size:10.5px;font-weight:600;line-height:1.3;color:var(--muted);}
+
+/* Skaitliskās vērtības - tabular cipari, pareizi izlīdzināti */
+.ds-value,.kpi-value{font-variant-numeric:tabular-nums;feature-settings:'tnum';font-size:25px;font-weight:900;line-height:1;letter-spacing:-0.5px;color:#fff;white-space:nowrap;}
+.ds-value-small{font-variant-numeric:tabular-nums;feature-settings:'tnum';font-size:12px;font-weight:700;line-height:1;color:#e2e8f0;white-space:nowrap;}
+.ds-percent{font-variant-numeric:tabular-nums;feature-settings:'tnum';font-weight:800;color:#fff;white-space:nowrap;}
+
+/* Delts / apakšteksts */
+.ds-delta,.kpi-delta{font-size:10.5px;font-weight:700;line-height:1.2;display:flex;align-items:center;gap:5px;}
+
+/* Interfeisa elementi */
+.ds-btn-text,.btn-text,.dashboard-filter-select,.dashboard-filter-search{font-size:12.5px;font-weight:600;line-height:1.2;color:#fff;}
+.ds-tooltip,.chartjs-tooltip{font-size:12px;font-weight:500;line-height:1.4;color:#cbd5e1;}
+
+/* Tooltip attēlošana */
+.chartjs-tooltip{background:rgba(15,10,30,0.95)!important;border:1px solid rgba(168,85,247,0.3);border-radius:10px;padding:10px 14px!important;box-shadow:0 10px 30px rgba(0,0,0,0.6);}
+
 html,body{background:radial-gradient(ellipse at top, #1e1b4b 0%, #0f0a1e 55%), radial-gradient(ellipse at bottom, #312e81 0%, #0f0a1e 55%);background-attachment:fixed;color:var(--text);font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;overflow-x:hidden;}
 .app-layout{display:flex;min-height:100vh;}
 
@@ -383,8 +412,8 @@ html,body{background:radial-gradient(ellipse at top, #1e1b4b 0%, #0f0a1e 55%), r
 .kpi-card:hover .kpi-icon{transform:scale(1.06);}
 .kpi-body{display:flex;flex-direction:column;gap:3px;flex:1;margin-left:16px;}
 .kpi-label{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);}
-.kpi-value{font-size:25px;font-weight:900;color:#fff;line-height:1;letter-spacing:-.5px;}
-.kpi-delta{font-size:10.5px;font-weight:700;display:flex;align-items:center;gap:5px;margin-top:2px;}
+.kpi-value{font-variant-numeric:tabular-nums;feature-settings:'tnum';font-size:25px;font-weight:900;color:#fff;line-height:1;letter-spacing:-.5px;white-space:nowrap;}
+.kpi-delta{font-size:10.5px;font-weight:700;display:flex;align-items:center;gap:5px;line-height:1.2;white-space:nowrap;}
 .kpi-delta-up{color:#22c55e;}
 .kpi-delta-down{color:#f43f5e;}
 .kpi-delta-neutral{color:var(--muted);}
@@ -790,3 +819,37 @@ html,body{background:radial-gradient(ellipse at top, #1e1b4b 0%, #0f0a1e 55%), r
 .insights-section{padding:0 20px 12px 20px !important;}
 .insights-card{padding:14px 18px !important;}
 .page-header{margin-bottom:10px !important;padding:16px 20px 0 20px !important;}
+
+/* ===== Mikrointerakcijas ===== */
+.dashboard-btn:active{
+  transform:translateY(-1px) scale(0.98);
+}
+.dashboard-filter-select:focus-visible,.dashboard-filter-search:focus-visible{
+  outline:2px solid var(--primary);
+  outline-offset:2px;
+}
+.btn-fullscreen:active{transform:scale(0.94);}
+.btn-fullscreen:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.chart-fullscreen .fs-close:active{transform:scale(0.92);}
+
+/* Hover efektus kartītēm un pogām */
+.kpi-card:focus-within,.chart-card:focus-within{
+  outline:2px solid var(--primary);
+  outline-offset:2px;
+  border-radius:16px;
+}
+
+/* ===== Prefers reduced motion ===== */
+@media(prefers-reduced-motion: reduce){
+  *{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;}
+  .dashboard-header{animation:none;}
+  .kpi-card{animation:none;}
+  .chart-card{animation:none;}
+  .insights-card{animation:none;}
+  .insight-item{animation:none;}
+  .live-badge{animation:none;}
+  .dashboard-btn--reset.btn-reset-active{animation:none;}
+  @keyframes fadeUp, fadeIn, glowPulse, wowPulse, shimmer, pageFade{from{opacity:1;}to{opacity:1;}}
+  .kpi-card:hover{transform:none;box-shadow:none;}
+  .chart-card:hover{transform:none;box-shadow:none;}
+}
