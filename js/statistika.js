@@ -700,6 +700,7 @@ function setupDragAndFullscreen(){
     });
   });
 }
+function initExport(){
   var btn = byId('btnExportStats');
   if (!btn) return;
   btn.addEventListener('click', function(){
