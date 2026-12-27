@@ -480,3 +480,15 @@ html,body{background:radial-gradient(ellipse at top, #1e1b4b 0%, #0f0a1e 55%), r
 ::-webkit-scrollbar-track{background:rgba(15,10,30,0.4);}
 ::-webkit-scrollbar-thumb{background:rgba(168,85,247,0.35);border-radius:999px;}
 ::-webkit-scrollbar-thumb:hover{background:var(--primary);}
+
+/* ===== COMPACT LAYOUT ===== */
+.kpi-grid{gap:10px !important;margin-bottom:12px !important;}
+.kpi-card{min-height:68px !important;padding:12px 16px !important;}
+.kpi-value{font-size:clamp(16px,2vw,22px) !important;}
+.charts-grid{gap:10px !important;margin-bottom:12px !important;padding:0 20px !important;}
+.chart-card{height:clamp(240px,28vh,340px) !important;}
+.filter-container{margin:0 20px 10px 20px !important;padding:10px 14px !important;}
+.section-body,.chart-body{padding:10px 14px !important;}
+.insights-section{padding:0 20px 12px 20px !important;}
+.insights-card{padding:14px 18px !important;}
+.page-header{margin-bottom:10px !important;padding:16px 20px 0 20px !important;}
