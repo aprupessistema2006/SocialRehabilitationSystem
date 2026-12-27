@@ -8,7 +8,7 @@ var ST = {
   charts: [],
   colors: ['#a855f7','#ec4899','#818cf8','#f472b6','#c4b5fd','#fbcfe8','#22c55e','#f43f5e','#6366f1','#3b82f6'],
   fsTarget: null,
-  filters: { dateFrom: '', dateTo: '', client: '', worker: '' },
+  filters: { dateFrom: '', dateTo: '', client: '', worker: '', year: '', month: '' },
   modalChart: null,
   ratingLabels: ['1 – ļoti slikti', '2 – slikti', '3 – vidēji', '4 – labi', '5 – izcili']
 };
@@ -35,8 +35,11 @@ async function initStatistika(){
       api('getKlienti', { access_token: getToken() }).then(function(r){ ST.klienti = (r.ok && r.klienti) ? r.klienti : []; }),
       api('getEmployees').then(function(r){ ST.darbinieki = (r.ok && r.employees) ? r.employees : []; })
     ]);
+    populateYearFilter();
     populateFilters();
+    setupPeriodFilters();
     renderKPI(u);
+    renderYearlyChart();
     renderCharts();
     renderInsights();
     initExport();
@@ -44,6 +47,53 @@ async function initStatistika(){
   } catch (e) {
     byId('statMsg').textContent = 'Neizdevās ielādēt analītiku: ' + esc(String(e.message || e));
   }
+}
+
+function populateYearFilter(){
+  var sel = byId('filterYear');
+  if (!sel) return;
+  var years = {};
+  ST.nodarbibas.forEach(function(r){
+    var d = parseDate(r.datums);
+    if (d) years[d.getFullYear()] = true;
+  });
+  var yearKeys = Object.keys(years).sort().reverse();
+  if (!yearKeys.length) yearKeys = [String(new Date().getFullYear())];
+  sel.innerHTML = '';
+  yearKeys.forEach(function(y){
+    var opt = document.createElement('option'); opt.value = y; opt.textContent = y; sel.appendChild(opt);
+  });
+  var curYear = String(new Date().getFullYear());
+  if (yearKeys.indexOf(curYear) >= 0) sel.value = curYear;
+  ST.filters.year = sel.value;
+}
+
+function setupPeriodFilters(){
+  var btnApply = byId('btnApplyPeriod');
+  var btnReset = byId('btnResetPeriod');
+  if (btnApply) btnApply.addEventListener('click', function(){
+    ST.filters.year = byId('filterYear').value;
+    ST.filters.month = byId('filterMonth').value;
+    renderAll();
+  });
+  if (btnReset) btnReset.addEventListener('click', function(){
+    ST.filters.year = byId('filterYear').value;
+    ST.filters.month = '';
+    byId('filterMonth').value = '';
+    renderAll();
+  });
+  var clientSel = byId('filterClient');
+  if (clientSel) clientSel.addEventListener('change', function(){ ST.filters.client = this.value; renderAll(); });
+  var workerSel = byId('filterWorker');
+  if (workerSel) workerSel.addEventListener('change', function(){ ST.filters.worker = this.value; renderAll(); });
+}
+
+function renderAll(){
+  var u = requireUser();
+  renderKPI(u);
+  renderYearlyChart();
+  renderCharts();
+  renderInsights();
 }
 
 function populateFilters(){
@@ -64,9 +114,6 @@ function populateFilters(){
     var opt = document.createElement('option'); opt.value = w; opt.textContent = w + ' (' + workers[w] + ')';
     workerSel.appendChild(opt);
   });
-
-  byId('btnApplyFilters').addEventListener('click', applyFilters);
-  byId('btnResetFilters').addEventListener('click', resetFilters);
 }
 
 function applyFilters(){
@@ -103,6 +150,17 @@ function isRecordIncluded(r){
   }
   if (ST.filters.client && String(r.klients || '') !== ST.filters.client) return false;
   if (ST.filters.worker && String(r.darbinieks || '') !== ST.filters.worker) return false;
+  if (ST.filters.year) {
+    var d = parseDate(r.datums);
+    if (d && String(d.getFullYear()) !== String(ST.filters.year)) return false;
+  }
+  if (ST.filters.month) {
+    var d = parseDate(r.datums);
+    if (d) {
+      var mm = String(d.getMonth() + 1).padStart(2, '0');
+      if (mm !== ST.filters.month) return false;
+    }
+  }
   return true;
 }
 
@@ -219,6 +277,84 @@ function groupBy(arr, keyFn){
 function destroyCharts(){
   ST.charts.forEach(function(c){ try{ c.destroy(); }catch(e){} });
   ST.charts = [];
+}
+
+function renderYearlyChart(){
+  var canvas = byId('chartYearly');
+  if (!canvas) return;
+  // destroy existing yearly chart if any
+  ST.charts = ST.charts.filter(function(c){
+    if (c.canvas && c.canvas.id === 'chartYearly') { try{ c.destroy(); }catch(e){} return false; }
+    return true;
+  });
+  var year = ST.filters.year || String(new Date().getFullYear());
+  var monthNames = ['Jan','Feb','Mar','Apr','Mai','Jūn','Jūl','Aug','Sep','Okt','Nov','Dec'];
+  var counts = [0,0,0,0,0,0,0,0,0,0,0,0];
+  ST.nodarbibas.forEach(function(r){
+    var d = parseDate(r.datums);
+    if (!d) return;
+    if (String(d.getFullYear()) !== String(year)) return;
+    // respect client/worker filters
+    if (ST.filters.client && String(r.klients || '') !== ST.filters.client) return;
+    if (ST.filters.worker && String(r.darbinieks || '') !== ST.filters.worker) return;
+    counts[d.getMonth()]++;
+  });
+  var ctx = canvas.getContext('2d');
+  var total = counts.reduce(function(a,b){ return a + b; }, 0);
+  var maxVal = Math.max.apply(null, counts);
+  var gradient = ctx.createLinearGradient(0, 0, 0, 300);
+  gradient.addColorStop(0, 'rgba(168,85,247,0.9)');
+  gradient.addColorStop(1, 'rgba(236,72,153,0.6)');
+  var chart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: monthNames,
+      datasets: [{
+        label: 'Nodarbības',
+        data: counts,
+        backgroundColor: counts.map(function(v){
+          return v === maxVal && maxVal > 0 ? 'rgba(236,72,153,0.9)' : 'rgba(168,85,247,0.65)';
+        }),
+        borderColor: 'rgba(168,85,247,0.8)',
+        borderWidth: 1,
+        borderRadius: 8,
+        barPercentage: 0.7,
+        categoryPercentage: 0.85
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        title: { display: true, text: 'Gada pārskats — ' + year + ' (' + total + ' nodarbības)', font: { size: 16, weight: 'bold' }, color: '#f8fafc', padding: 12 },
+        datalabels: {
+          color: '#fff',
+          font: { weight: '700', size: 10 },
+          formatter: function(v){ return v > 0 ? v : ''; },
+          anchor: 'end',
+          align: 'top',
+          offset: 2
+        },
+        tooltip: {
+          backgroundColor: 'rgba(15,10,30,0.95)',
+          titleColor: '#f8fafc',
+          bodyColor: '#cbd5e1',
+          padding: 12,
+          cornerRadius: 10,
+          callbacks: {
+            label: function(ctx){ return 'Nodarbības: ' + ctx.parsed.y; }
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#cbd5e1', font: { size: 11, weight: '600' } } },
+        y: { beginAtZero: true, grid: { color: 'rgba(168,85,247,0.10)', drawBorder: false }, ticks: { color: '#94a3b8', font: { size: 10 }, stepSize: 1 } }
+      },
+      animation: { duration: 1200, easing: 'easeOutQuart' }
+    }
+  });
+  ST.charts.push(chart);
 }
 
 function renderCharts(){

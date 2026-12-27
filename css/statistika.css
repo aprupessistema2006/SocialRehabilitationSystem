@@ -168,10 +168,130 @@ html,body{background:radial-gradient(ellipse at top, #1e1b4b 0%, #0f0a1e 55%), r
   .insights-card{padding:18px 20px;}
 }
 
-/* Nav active */
+/* ===== WOW EFFECTS & INDEPENDENT FILTER CONTAINERS ===== */
+
+/* Independent filter containers */
+.filter-container {
+  margin: 0 28px 18px 28px;
+  background: linear-gradient(135deg, rgba(168,85,247,0.08), rgba(30,27,75,0.5));
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 16px 20px;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.3);
+  animation: fadeUp 0.5s ease both;
+  transition: var(--transition);
+}
+.filter-container:hover {
+  border-color: rgba(168,85,247,0.45);
+  box-shadow: 0 12px 36px rgba(168,85,247,0.15);
+}
+.filter-container-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 12px;
+  letter-spacing: -0.2px;
+}
+.filter-container-header i {
+  color: var(--primary);
+  font-size: 14px;
+}
+.filter-container-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+.filter-container .filter-group {
+  min-width: 140px;
+  flex: 1;
+}
+
+/* Yearly section */
+.section-card {
+  margin: 0 28px 24px 28px;
+  background: linear-gradient(135deg, rgba(139,92,246,0.12), rgba(30,27,75,0.6));
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 12px 36px rgba(0,0,0,0.38);
+  backdrop-filter: blur(16px);
+  animation: fadeUp 0.8s ease both;
+  transition: var(--transition);
+}
+.section-card:hover {
+  border-color: rgba(168,85,247,0.5);
+  box-shadow: 0 18px 48px rgba(168,85,247,0.2);
+}
+.section-header {
+  padding: 16px 22px;
+  border-bottom: 1px solid rgba(168,85,247,0.18);
+  background: rgba(168,85,247,0.06);
+}
+.section-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title i { color: var(--primary); }
+.section-sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.section-body {
+  padding: 16px 22px;
+  height: 320px;
+  position: relative;
+}
+
+/* Wow glow pulse on KPI hover */
+.kpi-card:hover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(168,85,247,0.12), transparent 70%);
+  pointer-events: none;
+  border-radius: 16px;
+  animation: fadeIn 0.3s ease both;
+}
+
+/* Smooth scroll for main body */
+.main-body {
+  scroll-behavior: smooth;
+}
+
+/* Wow entrance for section cards */
+.section-card {
+  animation: fadeUp 0.9s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+/* Responsive tweaks for new containers */
+@media(max-width:900px){
+  .filter-container { margin: 0 20px 14px 20px; }
+  .section-card { margin: 0 20px 20px 20px; }
+  .section-body { height: 280px; }
+}
+@media(max-width:640px){
+  .filter-container { margin: 0 16px 12px 16px; padding: 14px 16px; }
+  .section-card { margin: 0 16px 16px 16px; }
+  .section-body { height: 260px; }
+  .filter-container-body { flex-direction: column; }
+  .filter-container .filter-group { min-width: 100%; }
+}
+
+/* Nav active (keep) */
 .nav-link.active{color:#fff;background:rgba(168,85,247,0.15);border-left:3px solid var(--primary);}
 
-/* Utility: hide scrollbar but keep functionality */
+/* Scrollbar (keep) */
 ::-webkit-scrollbar{width:8px;}
 ::-webkit-scrollbar-track{background:rgba(15,10,30,0.4);}
 ::-webkit-scrollbar-thumb{background:rgba(168,85,247,0.35);border-radius:999px;}

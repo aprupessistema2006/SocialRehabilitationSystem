@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="lv"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Statistika - Sociālās rehabilitācijas sistēma</title>
-<link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/statistika.css?v=2.0.23">
+<link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/statistika.css?v=3.0.0">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js" integrity="sha384-9MhbyIRcBVQiiC7FSd7T38oJNj2Zh+EfxS7/vjhBi4OOT78NlHSnzM31EZRWR1LZ" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0" integrity="sha384-M00GJNq2IplZCB3+JOJEl2H0un45ODvqJSSnIc4DvG8gPn8RX5ToITFXcv3AvOx5" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" referrerpolicy="no-referrer">
@@ -16,15 +16,6 @@
 <main class="main-content"><header class="main-header"><h1 class="main-header-title">Statistika</h1><div class="header-actions"><span class="live-badge" id="liveBadge"><i class="fas fa-circle"></i> Reāllaikā</span></div></header><div class="main-body">
 <div class="page-header"><h2 class="page-title">Nodarbību analītikas panelis</h2><p class="page-subtitle page-note">Reāla laika dati, tendences un vizuālā analīze</p><div class="page-actions"><a href="sakums.html" class="btn btn-secondary">← Atpakaļ uz sākumu</a><button type="button" class="btn btn-primary" id="btnExportStats"><i class="fas fa-download"></i> Eksportēts CSV</button></div></div>
 
-<!-- FILTRI -->
-<div class="filter-bar" id="filterBar">
-  <div class="filter-group"><label class="filter-label">Datuma no</label><input type="date" id="filterDateFrom" class="filter-input"></div>
-  <div class="filter-group"><label class="filter-label">Datuma līdz</label><input type="date" id="filterDateTo" class="filter-input"></div>
-  <div class="filter-group"><label class="filter-label">Klients</label><select id="filterClient" class="filter-select"><option value="">Visi klienti</option></select></div>
-  <div class="filter-group"><label class="filter-label">Darbinieks</label><select id="filterWorker" class="filter-select"><option value="">Visi darbinieki</option></select></div>
-  <div class="filter-group filter-actions"><button type="button" class="btn btn-primary" id="btnApplyFilters"><i class="fas fa-filter"></i> Primēti</button><button type="button" class="btn btn-outline" id="btnResetFilters"><i class="fas fa-undo"></i> Atcelt</button></div>
-</div>
-
 <!-- KPI -->
 <div class="kpi-grid" id="statsGrid">
   <div class="kpi-card kpi-primary"><div class="kpi-icon"><i class="fas fa-chart-line"></i></div><div class="kpi-body"><div class="kpi-label">Kopējais skaits</div><div class="kpi-value" id="statTotal">-</div><div class="kpi-delta" id="statTotalDelta"></div></div></div>
@@ -35,11 +26,43 @@
   <div class="kpi-card kpi-dark"><div class="kpi-icon"><i class="fas fa-star"></i></div><div class="kpi-body"><div class="kpi-label">Vidējais vērtējums</div><div class="kpi-value" id="statAvgRating">-</div><div class="kpi-delta" id="statAvgRatingDelta"></div></div></div>
 </div>
 
+<!-- PERIODA FILTRS (neatkarīgs konteiners) -->
+<div class="filter-container filter-period" id="filterPeriod">
+  <div class="filter-container-header"><i class="fas fa-calendar-alt"></i> Periods</div>
+  <div class="filter-container-body">
+    <div class="filter-group"><label class="filter-label">Gads</label><select id="filterYear" class="filter-select"></select></div>
+    <div class="filter-group"><label class="filter-label">Mēnesis</label><select id="filterMonth" class="filter-select"><option value="">Visi mēneši</option><option value="01">Janvāris</option><option value="02">Februāris</option><option value="03">Marts</option><option value="04">Aprīlis</option><option value="05">Maijs</option><option value="06">Jūnijs</option><option value="07">Jūlijs</option><option value="08">Augusts</option><option value="09">Septembris</option><option value="10">Oktobris</option><option value="11">Novembris</option><option value="12">Decembris</option></select></div>
+    <div class="filter-group filter-actions"><button type="button" class="btn btn-primary" id="btnApplyPeriod"><i class="fas fa-filter"></i> Piemērot</button><button type="button" class="btn btn-outline" id="btnResetPeriod"><i class="fas fa-undo"></i> Atcelt</button></div>
+  </div>
+</div>
+
+<!-- KLIENTA FILTRS (neatkarīgs konteiners) -->
+<div class="filter-container filter-client" id="filterClientBox">
+  <div class="filter-container-header"><i class="fas fa-user"></i> Klients</div>
+  <div class="filter-container-body">
+    <div class="filter-group"><label class="filter-label">Izvēlies klientu</label><select id="filterClient" class="filter-select"><option value="">Visi klienti</option></select></div>
+  </div>
+</div>
+
+<!-- DARBINIEKA FILTRS (neatkarīgs konteiners) -->
+<div class="filter-container filter-worker" id="filterWorkerBox">
+  <div class="filter-container-header"><i class="fas fa-user-tie"></i> Darbinieks</div>
+  <div class="filter-container-body">
+    <div class="filter-group"><label class="filter-label">Izvēlies darbinieku</label><select id="filterWorker" class="filter-select"><option value="">Visi darbinieki</option></select></div>
+  </div>
+</div>
+
+<!-- GADA PĀRSKATS (jauna aina) -->
+<div class="section-card section-yearly" id="yearlySection">
+  <div class="section-header"><h3 class="section-title"><i class="fas fa-calendar-alt"></i> Gada pārskats</h3><p class="section-sub">Mēnešu sadalījums pa izvēlēto gadu</p></div>
+  <div class="section-body"><canvas id="chartYearly"></canvas></div>
+</div>
+
 <!-- DIAGRAMMAS -->
 <div class="charts-grid" id="chartsGrid">
-  <div class="chart-card"><div class="chart-header"><h3 class="chart-title">Nodarbības pēc klienta</h3><p class="chart-sub">Cik ierakstu ir katram klientam (8 visaktīvākie klienti)</p><div class="chart-actions"><button type="button" class="btn-fullscreen" data-fs="chartClients" title="Pilnekrāns"><i class="fas fa-expand"></i></button></div></div><div class="chart-body"><canvas id="chartClients"></canvas></div></div>
+  <div class="chart-card"><div class="chart-header"><h3 class="chart-title">Nodarbības pēc klienta</h3><p class="chart-sub">Cik ierakstu ir katram klientam (8 visaktīvākie)</p><div class="chart-actions"><button type="button" class="btn-fullscreen" data-fs="chartClients" title="Pilnekrāns"><i class="fas fa-expand"></i></button></div></div><div class="chart-body"><canvas id="chartClients"></canvas></div></div>
   <div class="chart-card"><div class="chart-header"><h3 class="chart-title">Darbinieku darba apjoms</h3><p class="chart-sub">Cik ierakstu ir reģistrējis katrs darbinieks</p><div class="chart-actions"><button type="button" class="btn-fullscreen" data-fs="chartWorkers" title="Pilnekrāns"><i class="fas fa-expand"></i></button></div></div><div class="chart-body"><canvas id="chartWorkers"></canvas></div></div>
-  <div class="chart-card chart-wide"><div class="chart-header"><h3 class="chart-title">Aktivitātes tendence</h3><p class="chart-sub">Cik nodarbību ir reģistrētas katru dienu (pēdējas 14 dienas)</p><div class="chart-actions"><button type="button" class="btn-fullscreen" data-fs="chartTimeline" title="Pilnekrāns"><i class="fas fa-expand"></i></button></div></div><div class="chart-body"><canvas id="chartTimeline"></canvas></div></div>
+  <div class="chart-card chart-wide"><div class="chart-header"><h3 class="chart-title">Aktivitātes tendence</h3><p class="chart-sub">Cik nodarbību ir reģistrētas katru dienu (pēdējas 30 dienas)</p><div class="chart-actions"><button type="button" class="btn-fullscreen" data-fs="chartTimeline" title="Pilnekrāns"><i class="fas fa-expand"></i></button></div></div><div class="chart-body"><canvas id="chartTimeline"></canvas></div></div>
   <div class="chart-card"><div class="chart-header"><h3 class="chart-title">Nodarbību veidu sadalījums</h3><p class="chart-sub">Cik procenti no visiem ierakstiem patīram katram nodarbības veidam</p><div class="chart-actions"><button type="button" class="btn-fullscreen" data-fs="chartTypes" title="Pilnekrāns"><i class="fas fa-expand"></i></button></div></div><div class="chart-body"><canvas id="chartTypes"></canvas></div></div>
   <div class="chart-card"><div class="chart-header"><h3 class="chart-title">Klientu aktivitāte</h3><p class="chart-sub">Cik aktīviem klientiem ir vismaz viens ieraksts un cik nav neviena</p><div class="chart-actions"><button type="button" class="btn-fullscreen" data-fs="chartClientActivity" title="Pilnekrāns"><i class="fas fa-expand"></i></button></div></div><div class="chart-body"><canvas id="chartClientActivity"></canvas></div></div>
   <div class="chart-card"><div class="chart-header"><h3 class="chart-title">Klienta garastāvoklis</h3><p class="chart-sub">Cik reizes ir ierakstīts katrs garastāvoklis ierakstos</p><div class="chart-actions"><button type="button" class="btn-fullscreen" data-fs="chartMood" title="Pilnekrāns"><i class="fas fa-expand"></i></button></div></div><div class="chart-body"><canvas id="chartMood"></canvas></div></div>
