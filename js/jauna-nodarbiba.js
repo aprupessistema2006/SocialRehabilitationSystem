@@ -157,7 +157,9 @@ var spModalState = {
   dialogStartW: 0,
   dialogStartH: 0,
   resizeDir: null,
-  activePointerId: null
+  activePointerId: null,
+  isFullscreen: false,
+  prevGeometry: null
 };
 
 function initModalDragResize(){
@@ -345,6 +347,26 @@ function initModalDragResize(){
     try { e.target.releasePointerCapture(e.pointerId); } catch(err) {}
   }
 
+  var fsBtn = document.getElementById('spModalFullscreen');
+  if(fsBtn){
+    fsBtn.addEventListener('click', function(){
+      if(spModalState.isFullscreen){
+        if(spModalState.prevGeometry){
+          var g = spModalState.prevGeometry;
+          applyDialogGeometry(g.x, g.y, g.w, g.h);
+        }
+        spModalState.isFullscreen = false;
+        fsBtn.textContent = ' ( ) ';
+      } else {
+        var r = dialog.getBoundingClientRect();
+        spModalState.prevGeometry = { x: r.left, y: r.top, w: r.width, h: r.height };
+        applyDialogGeometry(16, 16, window.innerWidth - 32, window.innerHeight - 32);
+        spModalState.isFullscreen = true;
+        fsBtn.textContent = ' ( ) ';
+      }
+    });
+  }
+
   header.addEventListener('pointerdown', onDragStart);
   header.addEventListener('touchstart', onDragStart, { passive: false });
 
@@ -374,7 +396,12 @@ function initModalDragResize(){
   document.addEventListener('touchend', onDragEnd);
   document.addEventListener('touchend', onResizeEnd);
   document.addEventListener('touchcancel', onDragEnd);
-  document.addEventListener('touchcancel', onResizeEnd);
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape') return;
+    var ms = document.getElementById('spModalSearch');
+    if(ms && ms.value && ms.value.trim() !== ''){ ms.value = ''; if(typeof renderList === 'function' && spState.open){ SP[spState.open].search=''; renderList(spState.open);} return; }
+    if(typeof requestClose === 'function') requestClose();
+  });
 
   }
 
