@@ -487,15 +487,17 @@ function renderCharts(){
   var workerItems = Object.entries(byWorker).sort(function(a, b){ return b[1] - a[1]; }).reverse();
   createChart('chartWorkers', 'bar', 'Darbinieku darba apjoms', workerItems.map(function(i){return i[0];}), workerItems.map(function(i){return i[1];}), false);
 
-  // 3. Line: timeline
+  // 3. Line: timeline - pilns 14 dienu diapazons, tukās dienas ar 0, lai grafiks aizpilda visu platumu
+  var today = new Date();
+  var timelineLabels = [];
+  for (var i = 13; i >= 0; i--) {
+    var d = new Date(today);
+    d.setDate(today.getDate() - i);
+    timelineLabels.push(String(d.getDate()).padStart(2,'0') + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' + d.getFullYear());
+  }
   var byDate = groupBy(nb, function(r){ return r.datums || '-'; });
-  var dates = Object.keys(byDate).filter(function(d){ return d !== '-'; }).sort(function(a, b){
-    var da = parseDate(a), db = parseDate(b);
-    if (da && db) return da.getTime() - db.getTime();
-    return String(a).localeCompare(String(b));
-  }).slice(-14);
-  var dateItems = dates.map(function(d){ return [d, byDate[d] || 0]; });
-  createChart('chartTimeline', 'line', 'Aktivitātes tendence (pēdējās 14 dienas)', dateItems.map(function(i){return i[0];}), dateItems.map(function(i){return i[1];}), false);
+  var timelineValues = timelineLabels.map(function(d){ return byDate[d] || 0; });
+  createChart('chartTimeline', 'line', 'Aktivitātes tendence (pēdējās 14 dienas)', timelineLabels, timelineValues, false);
 
   // 4. Doughnut: types
   var byType = groupBy(nb, function(r){ return r.nodarbiba_nosaukums || 'Nezināms'; });
@@ -659,7 +661,7 @@ function createChart(canvasId, type, title, labels, values, isRound){
           }
         },
         y: {
-          title: { display: true, text: type === 'line' ? 'Skaits' : 'Kategorija', color: '#cbd5e1', font: { size: 11, weight: '700' } },
+          title: { display: type === 'bar' ? false : true, text: type === 'line' ? 'Skaits' : 'Kategorija', color: '#cbd5e1', font: { size: 11, weight: '700' } },
           grid: { display: false },
           ticks: {
             color: '#cbd5e1',
