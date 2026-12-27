@@ -250,7 +250,9 @@ html,body{background:radial-gradient(ellipse at top, #1e1b4b 0%, #0f0a1e 55%), r
 .section-body {
   padding: 16px 22px;
   height: 320px;
+  max-height: 320px;
   position: relative;
+  overflow: hidden;
 }
 
 /* Wow glow pulse on KPI hover */
@@ -447,7 +449,8 @@ html,body{background:radial-gradient(ellipse at top, #1e1b4b 0%, #0f0a1e 55%), r
 .container-fullscreen .section-body,
 .container-fullscreen .chart-body,
 .container-fullscreen .filter-container-body {
-  height: calc(100vh - 160px) !important;
+  height: 400px !important;
+  max-height: 400px !important;
 }
 .container-fullscreen .drag-handle {
   display: none;
@@ -477,7 +480,9 @@ html,body{background:radial-gradient(ellipse at top, #1e1b4b 0%, #0f0a1e 55%), r
   border-radius: 16px;
 }
 
-/* Nav active (keep) */
+.section-body canvas {
+  max-height: 100% !important;
+}
 .nav-link.active{color:#fff;background:rgba(168,85,247,0.15);border-left:3px solid var(--primary);}
 
 /* Scrollbar (keep) */
