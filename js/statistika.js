@@ -548,7 +548,7 @@ function createChart(canvasId, type, title, labels, values, isRound){
     data: {
       labels: labels,
       datasets: [{
-        label: 'Ieraksti',
+        label: isRound ? '' : 'Ieraksti',
         data: values,
         backgroundColor: ST.colors.slice(0, values.length),
         borderColor: isRound ? 'rgba(15,10,30,0.85)' : ST.colors.slice(0, values.length),
@@ -574,8 +574,8 @@ function createChart(canvasId, type, title, labels, values, isRound){
         padding: {
           top: 26,
           right: type === 'bar' ? 115 : (isRound ? 40 : 40),
-          bottom: isRound ? 80 : (type === 'bar' ? 30 : 40),
-          left: type === 'bar' ? 100 : (isRound ? 40 : 60)
+          bottom: isRound ? 90 : (type === 'bar' ? 30 : 40),
+          left: type === 'bar' ? 140 : (isRound ? 40 : 60)
         }
       },
       plugins: {
