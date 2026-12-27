@@ -87,6 +87,10 @@ function setupPeriodFilters(){
   if (btnReset) btnReset.addEventListener('click', function(){
     resetFilters();
   });
+  var yearSel = byId('filterYear');
+  if (yearSel) yearSel.addEventListener('change', function(){ ST.filters.year = this.value; renderAll(); updateResetButtonState(); });
+  var monthSel = byId('filterMonth');
+  if (monthSel) monthSel.addEventListener('change', function(){ ST.filters.month = this.value; renderAll(); updateResetButtonState(); });
   var clientSel = byId('filterClient');
   if (clientSel) clientSel.addEventListener('change', function(){ ST.filters.client = this.value; renderAll(); updateResetButtonState(); });
   var workerSel = byId('filterWorker');
@@ -119,6 +123,7 @@ function setupFilterSearch(searchId, selectId, filterKey){
       ST.filters[filterKey] = '';
       renderAll();
     }
+    renderAll();
     updateResetButtonState();
   });
 }
@@ -728,7 +733,7 @@ function openModal(chartInstance, title){
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        indexAxis: chartInstance.config.options.indexAxis,
+        indexAxis: chartInstance.config.type !== 'doughnut' ? chartInstance.config.options.indexAxis : undefined,
         layout: { padding: 32 },
         plugins: {
           legend: chartInstance.config.options.plugins.legend ? Object.assign({}, chartInstance.config.options.plugins.legend, {
