@@ -47,7 +47,7 @@ async function initClientProfile(){
 
   setPickerMeta('Ielādē klientu sarakstu...');
   try {
-    var results = await Promise.all([api('getKlienti'), api('getNodarbibas')]);
+    var results = await Promise.all([api('getKlienti'), api('getNodarbibas', { stats: true })]);
     var kRes = results[0] || {};
     var nRes = results[1] || {};
     _cpState.clients = Array.isArray(kRes.klienti) ? kRes.klienti.slice() : [];
