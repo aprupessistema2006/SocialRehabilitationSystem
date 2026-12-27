@@ -60,11 +60,13 @@ html,body{background:radial-gradient(ellipse at top, #1e1b4b 0%, #0f0a1e 55%), r
 .main-header-title{margin:0;font-size:19px;font-weight:800;color:#fff;letter-spacing:-.3px;}
 .live-badge{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;color:#22c55e;background:rgba(34,197,94,0.14);border:1px solid rgba(34,197,94,0.3);border-radius:22px;padding:4px 12px;backdrop-filter:blur(10px);animation:glowPulse 2.5s ease-in-out infinite;}
 
-/* ===== Sticky vadības zona - Premium Enterprise Analytics Header ===== */
+/* ===== Fiksēta augšējā vadības zona (konstanti redzama) ===== */
 .dashboard-header{
-  position: sticky;
-  top: var(--ds-top, 64px);
-  z-index: 60;
+  position: fixed;
+  top: var(--nav-h, 56px);
+  left: 0;
+  right: 0;
+  z-index: 40;
   display: flex;
   flex-direction: column;
   background: linear-gradient(180deg, rgba(18, 11, 36, 0.97), rgba(10, 5, 20, 0.99));
@@ -75,6 +77,16 @@ html,body{background:radial-gradient(ellipse at top, #1e1b4b 0%, #0f0a1e 55%), r
   transition: var(--transition);
   animation: fadeIn 0.45s ease both;
   overflow: visible;
+}
+
+/* Satura konteinera augšējā atstarpe, lai fiksētā galvene neaizseg pirmo KPI rindu */
+.main-body{
+  padding-top: calc(var(--nav-h, 56px) + var(--stats-header-h, 110px));
+}
+
+/* Nav horizontālā scroll mobilajā */
+html, body{
+  overflow-x: clip;
 }
 
 .dashboard-header-row{
@@ -408,7 +420,6 @@ html,body{background:radial-gradient(ellipse at top, #1e1b4b 0%, #0f0a1e 55%), r
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   gap: 14px;
-  margin-top: calc(var(--ds-top, 64px) + 22px);
   margin-bottom: 24px;
   padding: 0 28px;
   scroll-margin-top: calc(var(--ds-top, 64px) + 16px);

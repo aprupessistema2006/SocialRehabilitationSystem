@@ -45,8 +45,8 @@ async function initStatistika(){
     renderInsights();
     initExport();
     setupDragAndFullscreen();
-    syncStickyOffset();
-    window.addEventListener('resize', syncStickyOffset);
+    initStatsHeaderPadding();
+    window.addEventListener('resize', initStatsHeaderPadding);
     byId('statMsg').textContent = '';
   } catch (e) {
     byId('statMsg').textContent = 'Neizdevās ielādēt analītiku: ' + esc(String(e.message || e));
@@ -174,10 +174,23 @@ function updateResetButtonState(){
   }
 }
 
-function syncStickyOffset(){
-  var mh = document.querySelector('.main-header');
-  var dh = byId('dashboardHeader');
-  if (mh && dh) dh.style.setProperty('--ds-top', Math.round(mh.getBoundingClientRect().height) + 'px');
+function initStatsHeaderPadding(){
+  var header = byId('dashboardHeader');
+  var content = document.querySelector('.main-body');
+  if (!header || !content) return;
+  var navH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h') || '56', 10);
+  var headerH = Math.round(header.getBoundingClientRect().height);
+  document.documentElement.style.setProperty('--stats-header-h', headerH + 'px');
+  content.style.paddingTop = (navH + headerH) + 'px';
+}
+
+/* ResizeObserver priekš fiksētās galvenes augstumamaiņām */
+if (typeof ResizeObserver !== 'undefined') {
+  var roHeader = new ResizeObserver(function(){
+    initStatsHeaderPadding();
+  });
+  var hdrEl = document.getElementById('dashboardHeader');
+  if (hdrEl) roHeader.observe(hdrEl);
 }
 
 function renderAll(){
