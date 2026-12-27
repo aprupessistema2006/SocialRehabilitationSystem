@@ -39,8 +39,8 @@ async function initStatistika(){
     populateFilters();
     setupPeriodFilters();
     renderKPI(u);
-    renderYearlyChart();
     renderCharts();
+    renderYearlyChart();
     renderInsights();
     initExport();
     byId('statMsg').textContent = '';
@@ -91,8 +91,8 @@ function setupPeriodFilters(){
 function renderAll(){
   var u = requireUser();
   renderKPI(u);
-  renderYearlyChart();
   renderCharts();
+  renderYearlyChart();
   renderInsights();
 }
 
