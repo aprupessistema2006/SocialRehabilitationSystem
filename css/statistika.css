@@ -388,24 +388,32 @@ html,body{background:radial-gradient(ellipse at top, #1e1b4b 0%, #0f0a1e 55%), r
 }
 
 /* Fullscreen button for containers */
+/* Fullscreen button for containers - visible with glass effect */
 .container-fullscreen-btn {
   position: absolute;
   top: 8px;
-  right: 36px;
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  border: none;
-  background: rgba(168,85,247,0.15);
-  color: var(--muted);
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid rgba(168,85,247,0.3);
+  background: rgba(168,85,247,0.18);
+  color: #e2e8f0;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 13px;
   cursor: pointer;
   z-index: 5;
   transition: var(--transition);
-  opacity: 0;
+  opacity: 1;
+  backdrop-filter: blur(10px);
+}
+.container-fullscreen-btn:hover {
+  background: rgba(168,85,247,0.38);
+  color: #fff;
+  transform: scale(1.06);
+  border-color: var(--primary);
 }
 .draggable-section:hover .container-fullscreen-btn,
 .filter-container:hover .container-fullscreen-btn {
