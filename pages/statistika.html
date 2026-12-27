@@ -52,11 +52,9 @@
   </div>
 </div>
 
-<!-- GADA PĀRSKATS (jauna aina) -->
-<div class="chart-card draggable-section" id="yearlySection"><div class="chart-header"><h3 class="chart-title">Gada pārskats</h3><p class="chart-sub">Mēnešu sadalījums pa izvēlēto gadu</p><div class="chart-actions"><button type="button" class="btn-fullscreen container-fullscreen-btn" title="Pilnekrāns"><i class="fas fa-expand"></i></button></div></div><div class="chart-body"><canvas id="chartYearly"></canvas></div></div>
-
 <!-- DIAGRAMMAS -->
 <div class="charts-grid" id="chartsGrid">
+  <div class="chart-card chart-wide" id="yearlySection"><div class="chart-header"><h3 class="chart-title">Gada pārskats</h3><p class="chart-sub">Mēnešu sadalījums pa izvēlēto gadu</p><div class="chart-actions"><button type="button" class="btn-fullscreen container-fullscreen-btn" title="Pilnekrāns"><i class="fas fa-expand"></i></button></div></div><div class="chart-body"><canvas id="chartYearly"></canvas></div></div>
   <div class="chart-card"><div class="chart-header"><h3 class="chart-title">Nodarbības pēc klienta</h3><p class="chart-sub">Cik ierakstu ir katram klientam (8 visaktīvākie)</p><div class="chart-actions"><button type="button" class="btn-fullscreen" data-fs="chartClients" title="Pilnekrāns"><i class="fas fa-expand"></i></button></div></div><div class="chart-body"><canvas id="chartClients"></canvas></div></div>
   <div class="chart-card"><div class="chart-header"><h3 class="chart-title">Darbinieku darba apjoms</h3><p class="chart-sub">Cik ierakstu ir reģistrējis katrs darbinieks</p><div class="chart-actions"><button type="button" class="btn-fullscreen" data-fs="chartWorkers" title="Pilnekrāns"><i class="fas fa-expand"></i></button></div></div><div class="chart-body"><canvas id="chartWorkers"></canvas></div></div>
   <div class="chart-card chart-wide"><div class="chart-header"><h3 class="chart-title">Aktivitātes tendence</h3><p class="chart-sub">Cik nodarbību ir reģistrētas katru dienu (pēdējas 30 dienas)</p><div class="chart-actions"><button type="button" class="btn-fullscreen" data-fs="chartTimeline" title="Pilnekrāns"><i class="fas fa-expand"></i></button></div></div><div class="chart-body"><canvas id="chartTimeline"></canvas></div></div>
@@ -81,3 +79,5 @@
 <script>
 (function(){var v=(typeof APP_VERSION!=='undefined'?APP_VERSION:(localStorage.getItem('srs_app_version')||Date.now()));var s=["../js/version.js","../js/api.js","../js/layout.js","../js/statistika.js"];for(var i=0;i<s.length;i++)document.write('<script src="'+s[i]+'?v='+encodeURIComponent(v)+'"><\/script>');})();
 </script></body></html>
+
+
