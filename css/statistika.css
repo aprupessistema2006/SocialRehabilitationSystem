@@ -107,7 +107,8 @@ html, body{
 .dashboard-header-row--filters{
   padding: 10px 28px 11px 28px;
   min-width: 0;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .dashboard-title{
@@ -261,7 +262,9 @@ html, body{
   outline: none;
   transition: var(--transition);
   cursor: pointer;
-  min-width: 84px;
+  min-width: 0;
+  max-width: 100%;
+  width: auto;
 }
 
 .dashboard-filter-select:focus{
@@ -281,9 +284,9 @@ html, body{
   font-weight: 600;
   outline: none;
   transition: var(--transition);
-  min-width: 150px;
-  width: 170px;
-  max-width: 220px;
+  min-width: 0;
+  max-width: 100%;
+  width: auto;
 }
 
 .dashboard-filter-search::placeholder{
@@ -297,19 +300,16 @@ html, body{
 }
 
 .dashboard-filter--period .dashboard-filter-select{
-  min-width: 78px;
   width: 78px;
 }
 
 .dashboard-filter--period #filterMonth{
-  min-width: 100px;
   width: 100px;
   margin-right: 8px;
 }
 
 .dashboard-filter--client .dashboard-filter-select,
 .dashboard-filter--worker .dashboard-filter-select{
-  min-width: 150px;
   width: 160px;
 }
 
@@ -354,27 +354,24 @@ html, body{
 }
 
 /* Sticky header - responsive */
-@media(max-width: 900px){
+@media(max-width: 1280px){
   .dashboard-header-row{ padding: 9px 20px; gap: 10px; }
   .dashboard-header-row--title{ padding: 9px 20px 10px 20px; }
   .dashboard-header-row--filters{
     padding: 9px 20px 10px 20px;
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: flex-start;
+    flex-wrap: wrap;
     gap: 10px;
   }
-  .dashboard-filter-group{ width: 100%; flex-direction: row; flex-wrap: wrap; gap: 8px; }
-  .dashboard-filter-controls{ flex: 1 1 auto; min-width: 0; flex-wrap: wrap; }
+  .dashboard-filter-group{ width: auto; flex-direction: row; flex-wrap: wrap; gap: 8px; min-width: 0; }
+  .dashboard-filter-controls{ flex: 1 1 auto; min-width: 0; flex-wrap: wrap; gap: 6px; }
   .dashboard-filter-label{ flex: 0 0 auto; }
-  .dashboard-filter--period .dashboard-filter-select,
-  .dashboard-filter--period #filterMonth,
+  .dashboard-filter--period .dashboard-filter-select{ width: 78px; }
+  .dashboard-filter--period #filterMonth{ width: 100px; margin-right: 8px; }
   .dashboard-filter--client .dashboard-filter-select,
-  .dashboard-filter--worker .dashboard-filter-select,
-  .dashboard-filter-search{
-    min-width: auto;
-    width: auto;
-    flex: 1 1 120px;
-  }
+  .dashboard-filter--worker .dashboard-filter-select{ width: 160px; }
+  .dashboard-filter-search{ min-width: 120px; width: auto; max-width: 220px; }
   .dashboard-actions{ gap: 6px; flex-wrap: wrap; }
   .dashboard-btn{ padding: 5px 10px; font-size: 12px; }
   .dashboard-btn .btn-text{ font-size: 11.5px; }
@@ -407,6 +404,7 @@ html, body{
   .dashboard-filter-search{
     min-width: auto;
     width: 100%;
+    max-width: 100%;
     height: 32px;
     font-size: 12px;
     padding: 0 10px;
@@ -415,17 +413,17 @@ html, body{
   .dashboard-btn--reset{ padding: 5px 12px; font-size: 11.5px; width: auto; }
 }
 
-/* KPI grid - 12 kolonnu simetrisks režģis (6 kartītes × span 2) */
+/* KPI grid - responzīvais režģis (2/3/6 kolonnas, gap-3) */
 .kpi-grid{
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: 14px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3px;
   margin-bottom: 24px;
   padding: 0 28px;
-  scroll-margin-top: calc(var(--ds-top, 64px) + 16px);
+  scroll-margin-top: calc(var(--nav-h, 56px) + var(--stats-header-h, 110px));
 }
 .kpi-card{
-  grid-column: span 2;
+  grid-column: span 1;
   position: relative;
   background: linear-gradient(135deg, rgba(139,92,246,0.12), rgba(30,27,75,0.6));
   border: 1px solid var(--card-border);
@@ -467,6 +465,13 @@ html, body{
 .kpi-card.kpi-accent::before{background:linear-gradient(90deg,#f472b6,var(--accent));}
 .kpi-card.kpi-dark .kpi-icon{color:#c084fc;border-color:rgba(192,132,252,0.35);background:rgba(192,132,252,0.16);}
 .kpi-card.kpi-dark::before{background:linear-gradient(90deg,#c084fc,var(--primary));}
+
+@media(min-width: 640px){
+  .kpi-grid{ grid-template-columns: repeat(3, 1fr); gap: 3px; }
+}
+@media(min-width: 1280px){
+  .kpi-grid{ grid-template-columns: repeat(6, 1fr); gap: 3px; }
+}
 
 /* Charts grid - 12 kolonnu Enterprise sistēma */
 .charts-grid{
