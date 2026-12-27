@@ -642,12 +642,34 @@ function createChart(canvasId, type, title, labels, values, isRound){
           beginAtZero: true,
           title: { display: true, text: type === 'line' ? 'Datums' : 'Skaits', color: '#cbd5e1', font: { size: 11, weight: '700' } },
           grid: { color: 'rgba(168,85,247,0.10)', drawBorder: false },
-          ticks: { color: '#94a3b8', font: { size: 10 }, maxTicksLimit: 8, autoSkip: true, padding: 6 }
+          ticks: {
+            color: '#94a3b8',
+            font: { size: 10 },
+            maxTicksLimit: 8,
+            autoSkip: true,
+            padding: 6,
+            callback: function(value){
+              var label = String(this.getLabelForValue(value));
+              if (label.length > 18) return label.slice(0, 15) + '...';
+              return label;
+            }
+          }
         },
         y: {
           title: { display: true, text: type === 'line' ? 'Skaits' : 'Kategorija', color: '#cbd5e1', font: { size: 11, weight: '700' } },
           grid: { display: false },
-          ticks: { color: '#cbd5e1', font: { size: 11 }, autoSkip: true, maxTicksLimit: 8, padding: 6 }
+          ticks: {
+            color: '#cbd5e1',
+            font: { size: 11 },
+            autoSkip: true,
+            maxTicksLimit: 8,
+            padding: 6,
+            callback: function(value){
+              var label = String(this.getLabelForValue(value));
+              if (label.length > 28) return label.slice(0, 25) + '...';
+              return label;
+            }
+          }
         }
       },
       animation: { duration: 1000, easing: 'easeOutQuart' }
