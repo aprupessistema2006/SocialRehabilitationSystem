@@ -44,6 +44,8 @@ async function initStatistika(){
     renderInsights();
     initExport();
     setupDragAndFullscreen();
+    syncStickyOffset();
+    window.addEventListener('resize', syncStickyOffset);
     byId('statMsg').textContent = '';
   } catch (e) {
     byId('statMsg').textContent = 'Neizdevās ielādēt analītiku: ' + esc(String(e.message || e));
@@ -67,6 +69,9 @@ function populateYearFilter(){
   var curYear = String(new Date().getFullYear());
   if (yearKeys.indexOf(curYear) >= 0) sel.value = curYear;
   ST.filters.year = sel.value;
+  ST.filterDefaults = ST.filterDefaults || {};
+  ST.filterDefaults.year = sel.value;
+  ST.filterOptions = ST.filterOptions || {};
 }
 
 function setupPeriodFilters(){
@@ -76,17 +81,102 @@ function setupPeriodFilters(){
     ST.filters.year = byId('filterYear').value;
     ST.filters.month = byId('filterMonth').value;
     renderAll();
+    updateResetButtonState();
   });
   if (btnReset) btnReset.addEventListener('click', function(){
-    ST.filters.year = byId('filterYear').value;
-    ST.filters.month = '';
-    byId('filterMonth').value = '';
-    renderAll();
+    resetFilters();
   });
   var clientSel = byId('filterClient');
-  if (clientSel) clientSel.addEventListener('change', function(){ ST.filters.client = this.value; renderAll(); });
+  if (clientSel) clientSel.addEventListener('change', function(){ ST.filters.client = this.value; renderAll(); updateResetButtonState(); });
   var workerSel = byId('filterWorker');
-  if (workerSel) workerSel.addEventListener('change', function(){ ST.filters.worker = this.value; renderAll(); });
+  if (workerSel) workerSel.addEventListener('change', function(){ ST.filters.worker = this.value; renderAll(); updateResetButtonState(); });
+  setupFilterSearch('searchClient', 'filterClient', 'client');
+  setupFilterSearch('searchWorker', 'filterWorker', 'worker');
+  updateResetButtonState();
+}
+
+function setupFilterSearch(searchId, selectId, filterKey){
+  var input = byId(searchId);
+  var sel = byId(selectId);
+  if (!input || !sel) return;
+  var all = Array.from(sel.options).slice(1).map(function(o){ return o.cloneNode(true); });
+  var first = sel.options[0];
+  ST.filterOptions = ST.filterOptions || {};
+  ST.filterOptions[selectId] = all;
+  input.addEventListener('input', function(){
+    var q = String(input.value || '').toLowerCase().trim();
+    var had = sel.value;
+    sel.innerHTML = '';
+    sel.appendChild(first);
+    all.forEach(function(o){
+      if (q === '' || String(o.textContent || '').toLowerCase().indexOf(q) >= 0) {
+        sel.appendChild(o.cloneNode(true));
+      }
+    });
+    if (had && !Array.from(sel.options).some(function(o){ return o.value === had; })) {
+      sel.value = '';
+      ST.filters[filterKey] = '';
+      renderAll();
+    }
+    updateResetButtonState();
+  });
+}
+
+function restoreFilterOptions(selectId){
+  var sel = byId(selectId);
+  var all = (ST.filterOptions || {})[selectId];
+  if (!sel || !all) return;
+  var first = sel.options[0];
+  sel.innerHTML = '';
+  sel.appendChild(first);
+  all.forEach(function(o){ sel.appendChild(o.cloneNode(true)); });
+}
+
+function resetFilters(){
+  var d = ST.filterDefaults || {};
+  var yearSel = byId('filterYear');
+  var monthSel = byId('filterMonth');
+  var clientSel = byId('filterClient');
+  var workerSel = byId('filterWorker');
+  if (yearSel) yearSel.value = d.year || (yearSel.value || '');
+  if (monthSel) monthSel.value = '';
+  if (clientSel) clientSel.value = '';
+  if (workerSel) workerSel.value = '';
+  var sc = byId('searchClient'); if (sc) sc.value = '';
+  var sw = byId('searchWorker'); if (sw) sw.value = '';
+  restoreFilterOptions('filterClient');
+  restoreFilterOptions('filterWorker');
+  ST.filters = { dateFrom: '', dateTo: '', client: '', worker: '', year: d.year || '', month: '' };
+  renderAll();
+  updateResetButtonState();
+}
+
+function updateResetButtonState(){
+  var btn = byId('btnResetPeriod');
+  if (!btn) return;
+  var d = ST.filterDefaults || {};
+  var f = ST.filters;
+  var sc = byId('searchClient');
+  var sw = byId('searchWorker');
+  var active = (f.month && f.month !== '') ||
+    (f.client && f.client !== '') ||
+    (f.worker && f.worker !== '') ||
+    (d.year && f.year && f.year !== d.year) ||
+    (sc && sc.value.trim() !== '') ||
+    (sw && sw.value.trim() !== '');
+  if (active) {
+    btn.classList.add('btn-reset-active');
+    btn.title = 'Atiestatīt visus filtrus uz noklusējumiem';
+  } else {
+    btn.classList.remove('btn-reset-active');
+    btn.title = 'Atiestatīt visus filtrus uz noklusējumiem';
+  }
+}
+
+function syncStickyOffset(){
+  var mh = document.querySelector('.main-header');
+  var dh = byId('dashboardHeader');
+  if (mh && dh) dh.style.setProperty('--ds-top', Math.round(mh.getBoundingClientRect().height) + 'px');
 }
 
 function renderAll(){
@@ -122,17 +212,6 @@ function applyFilters(){
   ST.filters.dateTo = byId('filterDateTo').value || '';
   ST.filters.client = byId('filterClient').value || '';
   ST.filters.worker = byId('filterWorker').value || '';
-  renderKPI(requireUser());
-  renderCharts();
-  renderInsights();
-}
-
-function resetFilters(){
-  byId('filterDateFrom').value = '';
-  byId('filterDateTo').value = '';
-  byId('filterClient').value = '';
-  byId('filterWorker').value = '';
-  ST.filters = { dateFrom: '', dateTo: '', client: '', worker: '' };
   renderKPI(requireUser());
   renderCharts();
   renderInsights();
@@ -733,6 +812,11 @@ function initExport(){
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+    var msg = byId('statMsg');
+    if (msg) {
+      msg.textContent = 'Dati eksportēti CSV failā.';
+      setTimeout(function(){ msg.textContent = ''; }, 2500);
+    }
   });
 
   // Copy for presentation button
