@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="lv"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Statistika - Sociālās rehabilitācijas sistēma</title>
-<link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/statistika.css?v=4.0.0">
+<link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/statistika.css?v=4.1.0">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js" integrity="sha384-9MhbyIRcBVQiiC7FSd7T38oJNj2Zh+EfxS7/vjhBi4OOT78NlHSnzM31EZRWR1LZ" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0" integrity="sha384-M00GJNq2IplZCB3+JOJEl2H0un45ODvqJSSnIc4DvG8gPn8RX5ToITFXcv3AvOx5" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" referrerpolicy="no-referrer">
@@ -13,7 +13,7 @@
 <aside class="sidebar"><div class="sidebar-header"><div class="sidebar-logo"><svg width="28" height="28" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="url(#grad)"/><defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#a855f7"/><stop offset="100%" style="stop-color:#ec4899"/></linearGradient></defs><path d="M16 8L8 12V24H12V18H20V24H24V12L16 8Z" fill="white"/></svg><span class="sidebar-logo-text">Sociālās rehabilitācijas sistēma</span></div><div class="sidebar-user"><div class="sidebar-user-name" id="userName"></div><div class="sidebar-user-role" id="userRole"></div></div></div>
 <nav class="sidebar-nav"><div class="nav-category">Darbi un nodarbības</div><a href="sakums.html" class="nav-link"><span>Sākums</span></a><a href="jauna-nodarbiba.html" class="nav-link"><span>Jauna nodarbība</span></a><a href="nodarbibu-vesture.html" class="nav-link"><span>Nodarbību vēsture</span></a><div class="nav-category">Klienti</div><a href="klienti.html" class="nav-link"><span>Klienti</span></a><a href="klienta-profilis.html" class="nav-link"><span>Klienta profils</span></a><div class="nav-category admin-only">Sistēmas administracija</div><a href="kaskades.html" class="nav-link admin-only"><span>Kaskādes</span></a><a href="lietotaji.html" class="nav-link admin-only"><span>Lietotāji</span></a><a href="iestatijumi.html" class="nav-link admin-only"><span>Iestatījumi</span></a><div class="nav-category">Analīze</div><a href="statistika.html" class="nav-link active"><span>Statistika</span></a></nav>
 <div class="sidebar-footer"><a href="#" class="nav-link nav-link-danger" id="logoutBtn"><span>Iziet</span></a></div></aside>
-<main class="main-content"><div class="main-body">
+<main class="main-content">
 <div class="dashboard-header" id="dashboardHeader">
   <div class="dashboard-header-row dashboard-header-row--main">
     <div class="dashboard-title-main">
@@ -81,6 +81,7 @@
     </div>
   </div>
 </div>
+<div class="main-body">
 <div class="kpi-grid" id="statsGrid">
   <div class="kpi-card kpi-primary"><div class="kpi-icon"><i class="fas fa-chart-line"></i></div><div class="kpi-body"><div class="kpi-label">Kopējais skaits</div><div class="kpi-value" id="statTotal">-</div><div class="kpi-delta" id="statTotalDelta"></div></div></div>
   <div class="kpi-card kpi-success"><div class="kpi-icon"><i class="fas fa-calendar-day"></i></div><div class="kpi-body"><div class="kpi-label">Šodienas nodarbības</div><div class="kpi-value" id="statToday">-</div><div class="kpi-delta" id="statTodayDelta"></div></div></div>
