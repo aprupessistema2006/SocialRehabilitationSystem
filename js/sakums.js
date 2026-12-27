@@ -17,7 +17,7 @@ function loadSakums() {
     if(list){ sodien = list.filter(function(rw){ return isToday(rw.datums); }).length; mani = list.filter(function(rw){ return String(rw.employee_id||rw.darbinieks_id||'')===String(user.id||''); }).length; }
     setText('statAktivie', res.aktivie);
     setText('statSodien', sodien);
-    setText('statKopa', res.kopskaits != null ? res.kopskaits : (list?list.length:0));
+    setText('statKopa', list ? list.length : (res.kopskaits != null ? res.kopskaits : 0));
     setText('statMani', mani);
     var tbody = document.getElementById('recentBody');
     if (tbody) {
