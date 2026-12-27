@@ -533,7 +533,7 @@ function renderCharts(){
       items.forEach(function(it){ var vv=String(it.value||it.id); var n=parseInt(vv,10); if(!isNaN(n)&&n>=1&&n<=5) ratingLabels[n-1]=it.label||vv; });
     }catch(e){}
   }
-  createChart('chartRating', 'bar', 'Vērtējumu sadalījums', ratingLabels, ratingCounts, false);
+  createChart('chartRating', 'bar', 'Vērtējumu sadalījums', ratingLabels, ratingCounts, true);
 }
 
 function createChart(canvasId, type, title, labels, values, isRound){
