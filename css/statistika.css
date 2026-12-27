@@ -416,11 +416,13 @@ html,body{background:radial-gradient(ellipse at top, #1e1b4b 0%, #0f0a1e 55%), r
   color: #fff;
 }
 
-/* Fullscreen mode for any container - no blur */
+/* Fullscreen mode for any container - stays within viewport */
 .container-fullscreen {
   position: fixed !important;
-  inset: 20px !important;
-  z-index: 9999 !important;
+  top: 20px !important;
+  left: 20px !important;
+  right: 20px !important;
+  bottom: 20px !important;
   width: calc(100vw - 40px) !important;
   height: calc(100vh - 40px) !important;
   max-width: none !important;
@@ -431,6 +433,7 @@ html,body{background:radial-gradient(ellipse at top, #1e1b4b 0%, #0f0a1e 55%), r
   animation: fadeIn 0.2s ease both;
   border-radius: 20px !important;
   box-shadow: 0 40px 120px rgba(0,0,0,0.8) !important;
+  z-index: 9999 !important;
 }
 .container-fullscreen .section-body,
 .container-fullscreen .chart-body,

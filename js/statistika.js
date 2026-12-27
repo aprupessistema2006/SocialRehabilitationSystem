@@ -636,7 +636,6 @@ function renderInsights(){
 }
 
 function setupDragAndFullscreen(){
-  // Only add container fullscreen buttons, no drag handles
   var sections = document.querySelectorAll('.filter-container, .section-card');
   sections.forEach(function(el){
     if (!el.querySelector('.container-fullscreen-btn')) {
@@ -646,16 +645,60 @@ function setupDragAndFullscreen(){
       fsBtn.setAttribute('title', 'Pilnekrāns');
       fsBtn.addEventListener('click', function(e){
         e.stopPropagation();
-        el.classList.toggle('container-fullscreen');
-        fsBtn.innerHTML = el.classList.contains('container-fullscreen') ? '<i class="fas fa-compress"></i>' : '<i class="fas fa-expand"></i>';
-        // Resize any charts inside
-        setTimeout(function(){
-          ST.charts.forEach(function(c){ try{ c.resize(); }catch(e){} });
-        }, 100);
+        toggleContainerFullscreen(el, fsBtn);
       });
       el.appendChild(fsBtn);
     }
   });
+}
+
+function toggleContainerFullscreen(el, fsBtn){
+  var isFs = el.classList.contains('container-fullscreen');
+  document.querySelectorAll('.container-fullscreen').forEach(function(c){
+    c.classList.remove('container-fullscreen');
+    var b = c.querySelector('.container-fullscreen-btn');
+    if (b) b.innerHTML = '<i class="fas fa-expand"></i>';
+    var closeBtn = c.querySelector('.container-close-btn');
+    if (closeBtn) closeBtn.remove();
+  });
+  if (!isFs) {
+    el.classList.add('container-fullscreen');
+    fsBtn.innerHTML = '<i class="fas fa-compress"></i>';
+    var closeBtn = document.createElement('button');
+    closeBtn.className = 'container-close-btn';
+    closeBtn.innerHTML = '<i class="fas fa-times"></i>';
+    closeBtn.style.cssText = 'position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:8px;border:none;background:rgba(239,68,68,0.2);color:#fca5a5;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;z-index:10;transition:all 0.2s;';
+    closeBtn.addEventListener('click', function(e){
+      e.stopPropagation();
+      toggleContainerFullscreen(el, fsBtn);
+    });
+    closeBtn.addEventListener('mouseenter', function(){ closeBtn.style.background = 'rgba(239,68,68,0.5)'; closeBtn.style.color = '#fff'; });
+    closeBtn.addEventListener('mouseleave', function(){ closeBtn.style.background = 'rgba(239,68,68,0.2)'; closeBtn.style.color = '#fca5a5'; });
+    el.appendChild(closeBtn);
+    var escHandler = function(e){
+      if (e.key === 'Escape') {
+        toggleContainerFullscreen(el, fsBtn);
+        document.removeEventListener('keydown', escHandler);
+      }
+    };
+    document.addEventListener('keydown', escHandler);
+    setTimeout(function(){
+      var outsideHandler = function(e){
+        if (!el.contains(e.target)) {
+          toggleContainerFullscreen(el, fsBtn);
+          document.removeEventListener('mousedown', outsideHandler);
+        }
+      };
+      document.addEventListener('mousedown', outsideHandler);
+    }, 100);
+  } else {
+    fsBtn.innerHTML = '<i class="fas fa-expand"></i>';
+    var closeBtn = el.querySelector('.container-close-btn');
+    if (closeBtn) closeBtn.remove();
+  }
+  setTimeout(function(){
+    ST.charts.forEach(function(c){ try{ c.resize(); }catch(e){} });
+  }, 100);
 }
 function initExport(){
   var btn = byId('btnExportStats');
