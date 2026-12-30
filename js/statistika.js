@@ -14,8 +14,13 @@ var ST = {
   ratingLabels: ['1 – ļoti slikti', '2 – slikti', '3 – vidēji', '4 – labi', '5 – izcili']
 };
 
+function isLightTheme(){ return document.documentElement.getAttribute('data-theme') === 'light'; }
+function themeText(){ return isLightTheme() ? '#1f2430' : '#f8fafc'; }
+function themeMuted(){ return isLightTheme() ? '#5b6472' : '#94a3b8'; }
+function themeSub(){ return isLightTheme() ? '#3f4654' : '#cbd5e1'; }
+
 Chart.register(ChartDataLabels);
-Chart.defaults.color = '#94a3b8';
+Chart.defaults.color = themeMuted();
 Chart.defaults.font.family = "'Inter', sans-serif";
 Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(15, 10, 30, 0.92)';
 Chart.defaults.plugins.tooltip.titleColor = '#f8fafc';
@@ -25,8 +30,22 @@ Chart.defaults.plugins.tooltip.bodyFont = { size: 12 };
 Chart.defaults.animation.duration = 1200;
 Chart.defaults.animation.easing = 'easeOutQuart';
 
+// Re-render charts when theme changes so canvas text colors update
+(function(){
+  var obs = new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      if(m.attributeName === 'data-theme'){
+        Chart.defaults.color = themeMuted();
+        Chart.defaults.plugins.tooltip.titleColor = '#f8fafc';
+        Chart.defaults.plugins.tooltip.bodyColor = '#cbd5e1';
+        try{ renderCharts(); }catch(e){}
+        try{ renderYearlyChart(); }catch(e){}
+      }
+    });
+  });
+  obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
 async function initStatistika(){
-  var u = requireUser();
   byId('statMsg').textContent = 'Ielādē analītiku...';
   try {
     await Promise.all([
@@ -452,7 +471,7 @@ function renderYearlyChart(){
       maintainAspectRatio: false,
       plugins: {
         legend: { display: false },
-        title: { display: true, text: 'Gada pārskats — ' + year + ' (' + total + ' nodarbības)', font: { size: 16, weight: 'bold' }, color: '#f8fafc', padding: 12 },
+        title: { display: true, text: 'Gada pārskats — ' + year + ' (' + total + ' nodarbības)', font: { size: 16, weight: 'bold' }, color: themeText(), padding: 12 },
         datalabels: {
           color: '#fff',
           font: { weight: '700', size: 10 },
@@ -473,8 +492,8 @@ function renderYearlyChart(){
         }
       },
       scales: {
-        x: { grid: { display: false }, ticks: { color: '#cbd5e1', font: { size: 11, weight: '600' } } },
-        y: { beginAtZero: true, grid: { color: 'rgba(168,85,247,0.10)', drawBorder: false }, ticks: { color: '#94a3b8', font: { size: 10 }, stepSize: 1 } }
+        x: { grid: { display: false }, ticks: { color: themeSub(), font: { size: 11, weight: '600' } } },
+        y: { beginAtZero: true, grid: { color: 'rgba(168,85,247,0.10)', drawBorder: false }, ticks: { color: themeMuted(), font: { size: 10 }, stepSize: 1 } }
       },
       animation: { duration: 1200, easing: 'easeOutQuart' }
     }
@@ -602,7 +621,7 @@ function createChart(canvasId, type, title, labels, values, isRound){
           position: 'bottom',
           align: 'center',
           labels: {
-            color: '#cbd5e1',
+            color: themeSub(),
             usePointStyle: true,
             pointStyle: 'circle',
             boxWidth: 10,
@@ -615,7 +634,7 @@ function createChart(canvasId, type, title, labels, values, isRound){
           display: true,
           text: title,
           font: { size: 15, weight: '800' },
-          color: '#f8fafc',
+          color: themeText(),
           padding: { top: 4, bottom: 16 }
         },
         datalabels: {
@@ -663,10 +682,10 @@ function createChart(canvasId, type, title, labels, values, isRound){
       scales: isRound ? undefined : {
         x: {
           beginAtZero: true,
-          title: { display: true, text: type === 'line' ? 'Datums' : 'Skaits', color: '#cbd5e1', font: { size: 11, weight: '700' } },
+          title: { display: true, text: type === 'line' ? 'Datums' : 'Skaits', color: themeSub(), font: { size: 11, weight: '700' } },
           grid: { color: 'rgba(168,85,247,0.10)', drawBorder: false },
           ticks: {
-            color: '#94a3b8',
+            color: themeMuted(),
             font: { size: 10 },
             maxTicksLimit: 8,
             autoSkip: true,
@@ -679,10 +698,10 @@ function createChart(canvasId, type, title, labels, values, isRound){
           }
         },
         y: {
-          title: { display: type === 'bar' ? false : true, text: type === 'line' ? 'Skaits' : 'Kategorija', color: '#cbd5e1', font: { size: 11, weight: '700' } },
+          title: { display: type === 'bar' ? false : true, text: type === 'line' ? 'Skaits' : 'Kategorija', color: themeSub(), font: { size: 11, weight: '700' } },
           grid: { display: false },
           ticks: {
-            color: '#cbd5e1',
+            color: themeSub(),
             font: { size: 11 },
             autoSkip: true,
             maxTicksLimit: 8,
@@ -753,7 +772,7 @@ function openModal(chartInstance, title){
         legend: chartInstance.config.options.plugins.legend ? Object.assign({}, chartInstance.config.options.plugins.legend, {
           labels: Object.assign({}, chartInstance.config.options.plugins.legend && chartInstance.config.options.plugins.legend.labels ? chartInstance.config.options.plugins.legend.labels : {}, { font: { size: 14, weight: '700' }, padding: 20 })
         }) : chartInstance.config.options.plugins.legend,
-        title: { display: true, text: title, font: { size: 26, weight: '900' }, color: '#f8fafc', padding: 20 },
+        title: { display: true, text: title, font: { size: 26, weight: '900' }, color: themeText(), padding: 20 },
         datalabels: Object.assign({}, chartInstance.config.options.plugins.datalabels, {
           font: { weight: '900', size: 14 },
           offset: chartInstance.config.type === 'bar' ? 0 : 10,
@@ -772,12 +791,12 @@ function openModal(chartInstance, title){
         var yTitleText = (y.title && y.title.text) ? y.title.text : '';
         return Object.assign({}, s, {
           x: Object.assign({}, x, {
-            title: { display: true, text: xTitleText, color: '#f8fafc', font: { size: 14, weight: '800' } },
-            ticks: { color: '#cbd5e1', font: { size: 13 }, maxTicksLimit: 10, autoSkip: true, padding: 10 }
+            title: { display: true, text: xTitleText, color: themeText(), font: { size: 14, weight: '800' } },
+            ticks: { color: themeSub(), font: { size: 13 }, maxTicksLimit: 10, autoSkip: true, padding: 10 }
           }),
           y: Object.assign({}, y, {
-            title: { display: true, text: yTitleText, color: '#f8fafc', font: { size: 14, weight: '800' } },
-            ticks: { color: '#cbd5e1', font: { size: 13 }, maxTicksLimit: 10, autoSkip: true, padding: 10 }
+            title: { display: true, text: yTitleText, color: themeText(), font: { size: 14, weight: '800' } },
+            ticks: { color: themeSub(), font: { size: 13 }, maxTicksLimit: 10, autoSkip: true, padding: 10 }
           })
         });
       })(),
