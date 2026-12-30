@@ -732,7 +732,6 @@ function openModal(chartInstance, title){
   var _reflow = canvas.offsetHeight;
 
   var ctx = canvas.getContext('2d');
-  canvas.style.overflow = 'hidden';
   var clone = new Chart(ctx, {
     type: chartInstance.config.type,
     data: JSON.parse(JSON.stringify(chartInstance.config.data)),
@@ -744,9 +743,9 @@ function openModal(chartInstance, title){
         var t = chartInstance.config.type;
         var isBar = t === 'bar';
         var isRound = t === 'doughnut';
-        return { padding: isBar ? { top: 30, right: 130, bottom: 50, left: 160 }
-          : isRound ? { top: 30, right: 50, bottom: 110, left: 50 }
-          : { top: 30, right: 60, bottom: 50, left: 80 } };
+        return { padding: isBar ? { top: 40, right: 220, bottom: 70, left: 240 }
+          : isRound ? { top: 40, right: 70, bottom: 160, left: 70 }
+          : { top: 40, right: 120, bottom: 70, left: 100 } };
       })(),
       plugins: {
         legend: chartInstance.config.options.plugins.legend ? Object.assign({}, chartInstance.config.options.plugins.legend, {

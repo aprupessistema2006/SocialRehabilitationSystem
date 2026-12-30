@@ -631,7 +631,7 @@ html, body{
 .chart-fullscreen .fs-title{font-size:18px;font-weight:800;color:#fff;margin:0;}
 .chart-fullscreen .fs-close{width:38px;height:38px;border-radius:12px;border:none;background:rgba(168,85,247,0.2);color:#e2e8f0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:var(--transition);}
 .chart-fullscreen .fs-close:hover{background:rgba(168,85,247,0.45);color:#fff;transform:scale(1.05);}
-.chart-fullscreen .fs-body{flex:1;padding:20px 26px;overflow:hidden;position:relative;min-height:0;}
+.chart-fullscreen .fs-body{flex:1;padding:20px 26px;overflow:hidden !important;position:relative;min-height:0;}
 .chart-fullscreen .fs-body canvas{width:100% !important;height:100% !important;display:block;}
 
 /* Buttons */
