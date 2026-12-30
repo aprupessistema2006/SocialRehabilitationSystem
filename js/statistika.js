@@ -740,7 +740,14 @@ function openModal(chartInstance, title){
       responsive: true,
       maintainAspectRatio: false,
       indexAxis: chartInstance.config.type !== 'doughnut' ? chartInstance.config.options.indexAxis : undefined,
-      layout: { padding: 32 },
+      layout: (function(){
+        var t = chartInstance.config.type;
+        var isBar = t === 'bar';
+        var isRound = t === 'doughnut';
+        return { padding: isBar ? { top: 30, right: 130, bottom: 50, left: 160 }
+          : isRound ? { top: 30, right: 50, bottom: 110, left: 50 }
+          : { top: 30, right: 60, bottom: 50, left: 80 } };
+      })(),
       plugins: {
         legend: chartInstance.config.options.plugins.legend ? Object.assign({}, chartInstance.config.options.plugins.legend, {
           labels: Object.assign({}, chartInstance.config.options.plugins.legend && chartInstance.config.options.plugins.legend.labels ? chartInstance.config.options.plugins.legend.labels : {}, { font: { size: 14, weight: '700' }, padding: 20 })
