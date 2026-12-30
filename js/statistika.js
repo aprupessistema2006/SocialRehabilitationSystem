@@ -732,6 +732,7 @@ function openModal(chartInstance, title){
   var _reflow = canvas.offsetHeight;
 
   var ctx = canvas.getContext('2d');
+  canvas.style.overflow = 'hidden';
   var clone = new Chart(ctx, {
     type: chartInstance.config.type,
     data: JSON.parse(JSON.stringify(chartInstance.config.data)),
@@ -748,7 +749,8 @@ function openModal(chartInstance, title){
         datalabels: Object.assign({}, chartInstance.config.options.plugins.datalabels, {
           font: { weight: '900', size: 14 },
           offset: 10,
-          padding: 8
+          padding: 8,
+          clip: true
         }),
         tooltip: chartInstance.config.options.plugins.tooltip
       },
@@ -769,7 +771,8 @@ function openModal(chartInstance, title){
           })
         });
       })(),
-      animation: { duration: 800, easing: 'easeOutQuart' }
+      animation: { duration: 800, easing: 'easeOutQuart' },
+      clip: true
     }
   });
   ST.modalChart = clone;
