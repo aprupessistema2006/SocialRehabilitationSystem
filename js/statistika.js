@@ -474,7 +474,7 @@ function renderYearlyChart(){
         legend: { display: false },
         title: { display: true, text: 'Gada pārskats — ' + year + ' (' + total + ' nodarbības)', font: { size: 16, weight: 'bold' }, color: themeText(), padding: 12 },
         datalabels: {
-          color: '#fff',
+          color: themeText(),
           font: { weight: '700', size: 10 },
           formatter: function(v){ return v > 0 ? v : ''; },
           anchor: 'end',
@@ -639,7 +639,7 @@ function createChart(canvasId, type, title, labels, values, isRound){
           padding: { top: 4, bottom: 16 }
         },
         datalabels: {
-          color: '#fff',
+          color: themeText(),
           font: { weight: '800', size: 11 },
           formatter: function(value, ctx){
             var sum = ctx.chart.data.datasets[0].data.reduce(function(a,b){ return a + b; }, 0);
