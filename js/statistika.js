@@ -743,8 +743,10 @@ function openModal(chartInstance, title){
         var t = chartInstance.config.type;
         var isBar = t === 'bar';
         var isRound = t === 'doughnut';
+        var isLine = t === 'line';
         return { padding: isBar ? { top: 40, right: 220, bottom: 70, left: 240 }
           : isRound ? { top: 40, right: 70, bottom: 160, left: 70 }
+          : isLine ? { top: 70, right: 120, bottom: 90, left: 120 }
           : { top: 40, right: 120, bottom: 70, left: 100 } };
       })(),
       plugins: {
@@ -758,7 +760,7 @@ function openModal(chartInstance, title){
           padding: 8,
           clip: true,
           anchor: 'center',
-          align: 'center'
+          align: chartInstance.config.type === 'line' ? 'bottom' : 'center'
         }),
         tooltip: chartInstance.config.options.plugins.tooltip
       },
