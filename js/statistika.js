@@ -754,9 +754,11 @@ function openModal(chartInstance, title){
         title: { display: true, text: title, font: { size: 26, weight: '900' }, color: '#f8fafc', padding: 20 },
         datalabels: Object.assign({}, chartInstance.config.options.plugins.datalabels, {
           font: { weight: '900', size: 14 },
-          offset: 10,
+          offset: chartInstance.config.type === 'bar' ? 0 : 10,
           padding: 8,
-          clip: true
+          clip: true,
+          anchor: chartInstance.config.type === 'bar' ? 'center' : 'end',
+          align: chartInstance.config.type === 'bar' ? 'center' : 'right'
         }),
         tooltip: chartInstance.config.options.plugins.tooltip
       },
