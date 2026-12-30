@@ -757,8 +757,8 @@ function openModal(chartInstance, title){
           offset: chartInstance.config.type === 'bar' ? 0 : 10,
           padding: 8,
           clip: true,
-          anchor: chartInstance.config.type === 'bar' ? 'center' : 'end',
-          align: chartInstance.config.type === 'bar' ? 'center' : 'right'
+          anchor: 'center',
+          align: 'center'
         }),
         tooltip: chartInstance.config.options.plugins.tooltip
       },
