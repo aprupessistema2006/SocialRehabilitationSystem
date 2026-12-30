@@ -714,6 +714,7 @@ function createChart(canvasId, type, title, labels, values, isRound){
 }
 
 function openModal(chartInstance, title){
+  if (!chartInstance || !chartInstance.config || !chartInstance.config.data) return;
   var modal = byId('fsModal');
   if (!modal) return;
   var fsBody = byId('fsBody');
@@ -761,7 +762,10 @@ function openModal(chartInstance, title){
       }
     });
     ST.modalChart = clone;
-    setTimeout(function(){ if (ST.modalChart) ST.modalChart.resize(); }, 50);
+    var ensureResize = function(){ try{ if (ST.modalChart) ST.modalChart.resize(); }catch(e){} };
+    ensureResize();
+    setTimeout(ensureResize, 50);
+    setTimeout(ensureResize, 250);
   }, 0);
   byId('fsClose').onclick = closeModal;
   modal.onclick = function(e){ if(e.target === modal) closeModal(); };
@@ -785,17 +789,33 @@ function renderInsights(){
   var insights = [];
 
   var byClient = groupBy(nb, function(r){ return r.klients || 'Nezināms'; });
-  var topClient = Object.entries(byClient).sort(function(a,b){ return b[1] - a[1]; })[0];
-  if (topClient) {
-    var pct = Math.round((topClient[1] / total) * 100);
-    insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Aktīvākais klients:</strong> <strong>' + esc(topClient[0]) + '</strong> veido <strong>' + fmtPct(pct) + '</strong> no visiem ierakstiem (' + fmtNum(topClient[1]) + ' nodarbības).</div></div>');
+  var clientEntries = Object.entries(byClient).sort(function(a,b){ return b[1] - a[1]; });
+  if (clientEntries.length) {
+    var maxClient = clientEntries[0][1];
+    var topClients = clientEntries.filter(function(e){ return e[1] === maxClient; });
+    var pct = Math.round((maxClient / total) * 100);
+    if (topClients.length === 1) {
+      insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Aktīvākais klients:</strong> <strong>' + esc(topClients[0][0]) + '</strong> veido <strong>' + fmtPct(pct) + '</strong> no visiem ierakstiem (' + fmtNum(maxClient) + ' nodarbības).</div></div>');
+    } else {
+      var names = topClients.map(function(e){ return esc(e[0]); });
+      var list = names.slice(0, -1).join(', ') + ' un ' + names[names.length - 1];
+      insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Vienaisticīgi aktīvie klienti:</strong> <strong>' + list + '</strong> — katram <strong>' + fmtNum(maxClient) + ' nodarbības</strong> (' + fmtPct(pct) + ' no visiem ierakstiem).</div></div>');
+    }
   }
 
   var byWorker = groupBy(nb, function(r){ return r.darbinieks || 'Nezināms'; });
-  var topWorker = Object.entries(byWorker).sort(function(a,b){ return b[1] - a[1]; })[0];
-  if (topWorker) {
-    var pct = Math.round((topWorker[1] / total) * 100);
-    insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Visaktivākais darbinieks:</strong> <strong>' + esc(topWorker[0]) + '</strong> ir reģistrējis <strong>' + fmtPct(pct) + '</strong> no visiem ierakstiem (' + fmtNum(topWorker[1]) + ').</div></div>');
+  var workerEntries = Object.entries(byWorker).sort(function(a,b){ return b[1] - a[1]; });
+  if (workerEntries.length) {
+    var maxWorker = workerEntries[0][1];
+    var topWorkers = workerEntries.filter(function(e){ return e[1] === maxWorker; });
+    var pct = Math.round((maxWorker / total) * 100);
+    if (topWorkers.length === 1) {
+      insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Visaktivākais darbinieks:</strong> <strong>' + esc(topWorkers[0][0]) + '</strong> ir reģistrējis <strong>' + fmtPct(pct) + '</strong> no visiem ierakstiem (' + fmtNum(maxWorker) + ').</div></div>');
+    } else {
+      var names = topWorkers.map(function(e){ return esc(e[0]); });
+      var list = names.slice(0, -1).join(', ') + ' un ' + names[names.length - 1];
+      insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Vienaisticīgi visaktivākie darbinieki:</strong> <strong>' + list + '</strong> — katrs reģistrējis <strong>' + fmtNum(maxWorker) + ' ierakstu</strong> (' + fmtPct(pct) + ' no visiem ierakstiem).</div></div>');
+    }
   }
 
   var allActive = ST.klienti.filter(function(k){ return String(k.statuss || '').toLowerCase().indexOf('akt') === 0; });
