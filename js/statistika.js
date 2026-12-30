@@ -46,6 +46,7 @@ Chart.defaults.animation.easing = 'easeOutQuart';
   obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 })();
 async function initStatistika(){
+  var u = requireUser();
   byId('statMsg').textContent = 'Ielādē analītiku...';
   try {
     await Promise.all([
