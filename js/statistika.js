@@ -723,50 +723,66 @@ function openModal(chartInstance, title){
   fsBody.innerHTML = '';
   modal.style.display = 'flex';
   document.body.style.overflow = 'hidden';
-  setTimeout(function(){
-    var canvas = document.createElement('canvas');
-    canvas.id = 'modalCanvas';
-    fsBody.appendChild(canvas);
-    var ctx = canvas.getContext('2d');
-    var clone = new Chart(ctx, {
-      type: chartInstance.config.type,
-      data: JSON.parse(JSON.stringify(chartInstance.config.data)),
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        indexAxis: chartInstance.config.type !== 'doughnut' ? chartInstance.config.options.indexAxis : undefined,
-        layout: { padding: 32 },
-        plugins: {
-          legend: chartInstance.config.options.plugins.legend ? Object.assign({}, chartInstance.config.options.plugins.legend, {
-            labels: Object.assign({}, chartInstance.config.options.plugins.legend && chartInstance.config.options.plugins.legend.labels ? chartInstance.config.options.plugins.legend.labels : {}, { font: { size: 14, weight: '700' }, padding: 20 })
-          }) : chartInstance.config.options.plugins.legend,
-          title: { display: true, text: title, font: { size: 26, weight: '900' }, color: '#f8fafc', padding: 20 },
-          datalabels: Object.assign({}, chartInstance.config.options.plugins.datalabels, {
-            font: { weight: '900', size: 14 },
-            offset: 10,
-            padding: 8
-          }),
-          tooltip: chartInstance.config.options.plugins.tooltip
-        },
-        scales: chartInstance.config.options.scales ? Object.assign({}, chartInstance.config.options.scales, {
-          x: Object.assign({}, chartInstance.config.options.scales.x, {
-            title: { display: true, text: chartInstance.config.options.scales.x.title ? chartInstance.config.options.scales.x.title.text : '', color: '#f8fafc', font: { size: 14, weight: '800' } },
-            ticks: { color: '#cbd5e1', font: { size: 13 }, maxTicksLimit: 10, autoSkip: true, padding: 10 }
-          }),
-          y: Object.assign({}, chartInstance.config.options.scales.y, {
-            title: { display: true, text: chartInstance.config.options.scales.y.title ? chartInstance.config.options.scales.y.title.text : '', color: '#f8fafc', font: { size: 14, weight: '800' } },
-            ticks: { color: '#cbd5e1', font: { size: 13 }, maxTicksLimit: 10, autoSkip: true, padding: 10 }
-          })
-        }) : chartInstance.config.options.scales,
-        animation: { duration: 800, easing: 'easeOutQuart' }
-      }
-    });
-    ST.modalChart = clone;
-    var ensureResize = function(){ try{ if (ST.modalChart) ST.modalChart.resize(); }catch(e){} };
-    ensureResize();
-    setTimeout(ensureResize, 50);
-    setTimeout(ensureResize, 250);
-  }, 0);
+
+  var canvas = document.createElement('canvas');
+  canvas.id = 'modalCanvas';
+  fsBody.appendChild(canvas);
+
+  // force reflow so flex container gives canvas real dimensions before Chart.js reads them
+  var _reflow = canvas.offsetHeight;
+
+  var ctx = canvas.getContext('2d');
+  var clone = new Chart(ctx, {
+    type: chartInstance.config.type,
+    data: JSON.parse(JSON.stringify(chartInstance.config.data)),
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      indexAxis: chartInstance.config.type !== 'doughnut' ? chartInstance.config.options.indexAxis : undefined,
+      layout: { padding: 32 },
+      plugins: {
+        legend: chartInstance.config.options.plugins.legend ? Object.assign({}, chartInstance.config.options.plugins.legend, {
+          labels: Object.assign({}, chartInstance.config.options.plugins.legend && chartInstance.config.options.plugins.legend.labels ? chartInstance.config.options.plugins.legend.labels : {}, { font: { size: 14, weight: '700' }, padding: 20 })
+        }) : chartInstance.config.options.plugins.legend,
+        title: { display: true, text: title, font: { size: 26, weight: '900' }, color: '#f8fafc', padding: 20 },
+        datalabels: Object.assign({}, chartInstance.config.options.plugins.datalabels, {
+          font: { weight: '900', size: 14 },
+          offset: 10,
+          padding: 8
+        }),
+        tooltip: chartInstance.config.options.plugins.tooltip
+      },
+      scales: chartInstance.config.options.scales ? Object.assign({}, chartInstance.config.options.scales, {
+        x: Object.assign({}, chartInstance.config.options.scales.x, {
+          title: { display: true, text: chartInstance.config.options.scales.x.title ? chartInstance.config.options.scales.x.title.text : '', color: '#f8fafc', font: { size: 14, weight: '800' } },
+          ticks: { color: '#cbd5e1', font: { size: 13 }, maxTicksLimit: 10, autoSkip: true, padding: 10 }
+        }),
+        y: Object.assign({}, chartInstance.config.options.scales.y, {
+          title: { display: true, text: chartInstance.config.options.scales.y.title ? chartInstance.config.options.scales.y.title.text : '', color: '#f8fafc', font: { size: 14, weight: '800' } },
+          ticks: { color: '#cbd5e1', font: { size: 13 }, maxTicksLimit: 10, autoSkip: true, padding: 10 }
+        })
+      }) : chartInstance.config.options.scales,
+      animation: { duration: 800, easing: 'easeOutQuart' }
+    }
+  });
+  ST.modalChart = clone;
+
+  var ensureResize = function(){ try{ if (ST.modalChart) ST.modalChart.resize(); }catch(e){} };
+  ensureResize();
+  setTimeout(ensureResize, 50);
+  setTimeout(ensureResize, 250);
+  setTimeout(ensureResize, 500);
+
+    if (typeof ResizeObserver !== 'undefined') {
+      var roModal = new ResizeObserver(function(){
+        ensureResize();
+      });
+      roModal.observe(canvas);
+      ST.modalObserver = roModal;
+      ST.chartObservers = ST.chartObservers || [];
+      ST.chartObservers.push(roModal);
+    }
+
   byId('fsClose').onclick = closeModal;
   modal.onclick = function(e){ if(e.target === modal) closeModal(); };
   document.onkeydown = function(e){ if(e.key === 'Escape') closeModal(); };
@@ -776,6 +792,7 @@ function closeModal(){
   var modal = byId('fsModal');
   if (modal) modal.style.display = 'none';
   document.body.style.overflow = '';
+  if (ST.modalObserver){ try{ ST.modalObserver.disconnect(); }catch(e){} ST.modalObserver = null; }
   if (ST.modalChart){ try{ ST.modalChart.destroy(); }catch(e){} ST.modalChart = null; }
 }
 
