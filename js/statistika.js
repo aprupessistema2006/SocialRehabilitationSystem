@@ -823,7 +823,7 @@ function renderInsights(){
     } else {
       var names = topClients.map(function(e){ return esc(e[0]); });
       var list = names.slice(0, -1).join(', ') + ' un ' + names[names.length - 1];
-      insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Vienaisticīgi aktīvie klienti:</strong> <strong>' + list + '</strong> — katram <strong>' + fmtNum(maxClient) + ' nodarbības</strong> (' + fmtPct(pct) + ' no visiem ierakstiem).</div></div>');
+      insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Vienlīdz aktīvie klienti:</strong> <strong>' + list + '</strong> — katram <strong>' + fmtNum(maxClient) + ' nodarbības</strong> (' + fmtPct(pct) + ' no visiem ierakstiem).</div></div>');
     }
   }
 
@@ -838,7 +838,7 @@ function renderInsights(){
     } else {
       var names = topWorkers.map(function(e){ return esc(e[0]); });
       var list = names.slice(0, -1).join(', ') + ' un ' + names[names.length - 1];
-      insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Vienaisticīgi visaktivākie darbinieki:</strong> <strong>' + list + '</strong> — katrs reģistrējis <strong>' + fmtNum(maxWorker) + ' ierakstu</strong> (' + fmtPct(pct) + ' no visiem ierakstiem).</div></div>');
+      insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Vienlīdz visaktīvākie darbinieki:</strong> <strong>' + list + '</strong> — katrs reģistrējis <strong>' + fmtNum(maxWorker) + ' ierakstu</strong> (' + fmtPct(pct) + ' no visiem ierakstiem).</div></div>');
     }
   }
 
@@ -850,14 +850,14 @@ function renderInsights(){
   allActive.forEach(function(k){ var name = k.vards || k.id || ''; if(withActivity.has(name)) activeWithActivity++; });
   var activeWithoutActivity = allActive.length - activeWithActivity;
   var clientActivityPct = allActive.length > 0 ? Math.round((activeWithActivity / allActive.length) * 100) : 0;
-  insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Klientu aktivitāte:</strong> <strong>' + fmtPct(clientActivityPct) + '</strong> no aktīviem klientiem (' + fmtNum(activeWithActivity) + ' no ' + fmtNum(allActive.length) + ') ir ierakstīti vismaz viens ieraksts filtrētajā periodā. Bez aktivitātes: ' + fmtNum(activeWithoutActivity) + ' klients(-i).</div></div>');
+  insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Klientu aktivitāte:</strong> <strong>' + fmtPct(clientActivityPct) + '</strong> no aktīviem klientiem (' + fmtNum(activeWithActivity) + ' no ' + fmtNum(allActive.length) + ') ir reģistrēts vismaz viens ieraksts filtrētajā periodā. Bez aktivitātes: ' + fmtNum(activeWithoutActivity) + ' klients(-i).</div></div>');
 
   var ratings = nb.map(function(r){ return parseFloat(String(r.vertejums||'').replace(',','.')); }).filter(function(v){ return !isNaN(v) && v > 0; });
   if (ratings.length > 0) {
     var avg = Math.min(5, Math.max(1, ratings.reduce(function(a,b){ return a + b; }, 0) / ratings.length));
     var ratingText = avg >= 4.5 ? 'Izcili' : avg >= 3.5 ? 'Labi' : avg >= 2.5 ? 'Vidēji' : 'Vajag uzlabojumu';
     var pctOfMax = Math.round((avg / 5) * 100);
-    insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Vidējais vērtējums:</strong> <strong>' + avg.toFixed(1).replace('.', ',') + '/5</strong> (' + fmtNum(ratings.length) + ' ieraksti, ' + fmtPct(pctOfMax) + ' no maksimālām 5). ' + ratingText + ' — ' + ratingLabel(avg) + '.</div></div>');
+    insights.push('<div class="insight-item"><span class="insight-dot"></span><div><strong>Vidējais vērtējums:</strong> <strong>' + avg.toFixed(1).replace('.', ',') + '/5</strong> (' + fmtNum(ratings.length) + ' ieraksti, ' + fmtPct(pctOfMax) + ' no maksimālajiem 5). ' + ratingText + ' — ' + ratingLabel(avg) + '.</div></div>');
   }
 
   var today = countToday(nb);
