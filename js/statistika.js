@@ -752,16 +752,23 @@ function openModal(chartInstance, title){
         }),
         tooltip: chartInstance.config.options.plugins.tooltip
       },
-      scales: chartInstance.config.options.scales ? Object.assign({}, chartInstance.config.options.scales, {
-        x: Object.assign({}, chartInstance.config.options.scales.x, {
-          title: { display: true, text: chartInstance.config.options.scales.x.title ? chartInstance.config.options.scales.x.title.text : '', color: '#f8fafc', font: { size: 14, weight: '800' } },
-          ticks: { color: '#cbd5e1', font: { size: 13 }, maxTicksLimit: 10, autoSkip: true, padding: 10 }
-        }),
-        y: Object.assign({}, chartInstance.config.options.scales.y, {
-          title: { display: true, text: chartInstance.config.options.scales.y.title ? chartInstance.config.options.scales.y.title.text : '', color: '#f8fafc', font: { size: 14, weight: '800' } },
-          ticks: { color: '#cbd5e1', font: { size: 13 }, maxTicksLimit: 10, autoSkip: true, padding: 10 }
-        })
-      }) : chartInstance.config.options.scales,
+      scales: (function(){
+        var s = chartInstance.config.options.scales || {};
+        var x = s.x || {};
+        var y = s.y || {};
+        var xTitleText = (x.title && x.title.text) ? x.title.text : '';
+        var yTitleText = (y.title && y.title.text) ? y.title.text : '';
+        return Object.assign({}, s, {
+          x: Object.assign({}, x, {
+            title: { display: true, text: xTitleText, color: '#f8fafc', font: { size: 14, weight: '800' } },
+            ticks: { color: '#cbd5e1', font: { size: 13 }, maxTicksLimit: 10, autoSkip: true, padding: 10 }
+          }),
+          y: Object.assign({}, y, {
+            title: { display: true, text: yTitleText, color: '#f8fafc', font: { size: 14, weight: '800' } },
+            ticks: { color: '#cbd5e1', font: { size: 13 }, maxTicksLimit: 10, autoSkip: true, padding: 10 }
+          })
+        });
+      })(),
       animation: { duration: 800, easing: 'easeOutQuart' }
     }
   });
